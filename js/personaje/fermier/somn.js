@@ -25,7 +25,7 @@ const MAN_SLEEP=spr([
 function sleepLevel(){const d=LEVELS[G.level];return !!theme.night&&!boss&&(!!d.custom||d.id==='noapte');}
 // La începutul nivelului: unii dorm
 function sleepInit(){G.napOk=sleepLevel();if(!G.napOk)return;
-  for(const e of enemies)if(e.type==='man'&&!e.boy&&!e.mole&&!e.plat&&Math.random()<SLEEP_P){e.sleep=1;e.zt=(Math.random()*110)|0;}}
+  for(const e of enemies)if(e.type==='man'&&!e.boy&&!e.mole&&!e.racc&&!e.plat&&Math.random()<SLEEP_P){e.sleep=1;e.zt=(Math.random()*110)|0;}}
 // Felinarul pus jos, în față
 function sleepLight(e){return {x:e.x+5+e.dir*9,y:e.y+e.h-3};}
 // Un zgomot trezește pe cei din jur

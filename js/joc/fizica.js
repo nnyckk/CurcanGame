@@ -60,6 +60,14 @@ function spikeAhead(e,dir){
   for(let ty=Math.floor(e.y/TS);ty<=Math.floor((e.y+e.h-1)/TS);ty++)if(tileAt(tx,ty)==='^')return true;
   return false;
 }
+// Linia de vedere dintre două puncte (verificată din 4 în 4 px): unde se oprește în pământ, sau null dacă trece doar prin aer
+function losRay(a,t){const n=Math.ceil(Math.hypot(t.x-a.x,t.y-a.y)/4);
+  for(let i=1;i<n;i++){const x=a.x+(t.x-a.x)*i/n,y=a.y+(t.y-a.y)*i/n;if(solid(tileAt(Math.floor(x/TS),Math.floor(y/TS))))return {x,y};}
+  return null;}
+// Un punct de pe curcan: capul, mijlocul (de obicei) sau picioarele
+const playerPt=k=>({x:player.x+player.w/2,y:k==='head'?player.y+2:k==='feet'?player.y+player.h-2:player.y+player.h/2});
+// I se pare că te-a văzut: mijlocul ți-e ascuns, dar ți se vede capul sau picioarele (după un colț, peste o margine): unde, sau null
+function losGlimpse(a){if(!losRay(a,playerPt()))return null;for(const k of ['head','feet']){const p=playerPt(k);if(!losRay(a,p))return p;}return null;}
 // E sol sigur în față?
 function groundAhead(e,dir){const ax=dir>0?e.x+e.w+1:e.x-1,tx=Math.floor(ax/TS),ty=Math.floor((e.y+e.h+2)/TS),c=tileAt(tx,ty);
   return (solid(c)&&c!=='^'&&(c!=='I'||onIce(e)))||ledge(tx,ty)||!!platAt(ax,e.y+e.h+2);}

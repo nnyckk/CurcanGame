@@ -26,7 +26,7 @@ function makeCage(m){
   if(G.cageHeld&&!cageSaved(id)){cage.st='out';cage.b={x:cage.x+CAPT_OUT-5,y:cage.y-14,w:10,h:14,vy:0};}
   if(free)return;
   // Cheia: la un ucenic sau fermier, nu în primul sfert (editor: oriunde)
-  const men=enemies.filter(e=>e.type==='man'),road=men.filter(e=>!(under&&e.x>=under.a*TS));
+  const men=enemies.filter(e=>e.type==='man'&&!e.racc),road=men.filter(e=>!(under&&e.x>=under.a*TS));
   let pool=def.custom?road:road.filter(e=>e.x>=cols*TS/4);
   if(def.custom)pool=pool.concat(men.filter(e=>e.mole&&!pool.includes(e)));   // cârtițele din peșteră pot ține și ele cheia
   if(def.custom&&!pool.length)pool=men;   // doar în peșteră: tot el o are

@@ -27,6 +27,7 @@ LEVELS.push({id:'iarna',theme:5,song:'winter',tip:'MESOPOTAMIA E APROAPE. DAR NU
   m.r(a+16,8,'MHM');   // bănuți și putere
   m.r(a+25,9,'===');m.c(a+25,8,3);   // scândura peste groapa cu țepi
   m.e('man',a+35);m.e('bomb',a+38);m.st(a+40,3,1);m.f(a+43,9,6,3,'D');   // trepte de piatră spre o terasă înaltă, cu ieșirea
+  m.e('mole',a+21);m.e('mole',a+32);m.e('mole',a+44,8);   // cârtițele miner: după blocuri, după groapă, pe terasă
   m.e('boy',122);m.e('boy',127);
   // Lacul 3: copci late, scânduri sus
   m.lake(131,150);m.pit(136,138);m.pit(145,146);m.r(133,8,'====');m.r(140,6,'BMMB');m.e('boy',141,5);

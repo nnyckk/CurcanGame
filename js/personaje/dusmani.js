@@ -2,6 +2,7 @@
 // ===== DUȘMANII: cum se creează și cum se desenează =====
 // Un mob nou care stă pe tile-ul — ty e rândul în care stă
 function makeEnemy(type,tx,ty){if(type==='mole')return makeMole(tx,ty);   // cârtița miner
+  if(type==='racc')return makeRacc(tx,ty);   // ratonul
   return type==='man'||type==='boy'
   ?{type:'man',boy:type==='boy',x:tx*TS+3,y:(ty+1)*TS-18,w:10,h:18,vx:0,vy:0,dir:-1,active:false,dead:0,deadT:0,anim:0,chasing:false,alert:0,atk:0,cd:0,onGround:false}
   :{type:'bomb',x:tx*TS+2,y:(ty+1)*TS-12,w:12,h:12,vx:0,vy:0,dir:-1,active:false,lit:0,sit:false,slideDir:0,slideT:0,kickT:0,anim:0,onGround:false};}
@@ -9,6 +10,7 @@ function drawEnemy(e,cx){
   const sx=Math.round(e.x-cx);if(sx<-24||sx>W+24)return;
   if(e.frozen&&!e.dead){drawFrozen(e,sx);return;}
   if(e.mole){drawMole(e,sx);return;}
+  if(e.racc){drawRacc(e,cx);return;}
   if(e.type==='man'){e.bob=0;
     const S=e.boy?BOY:MAN;
     if(e.dead===1){ctx.drawImage(S.A[e.dir>0?'r':'l'],sx-3,Math.round(e.y+e.h-8),16,8);return;}
@@ -25,7 +27,7 @@ function drawEnemy(e,cx){
     const ph=e.vx!==0?Math.floor(e.anim/6)%8:-1,img=e.boy&&e.scared>0?(ph<0?BOY.SCP:BOY.SCK[ph]):e.noBucket?(ph<0?BOY.NA:BOY.NWK[ph]):ph>=0?S.WK[ph]:(e.alert>0&&!e.boy)?MAN.SURP:S.A;   // ucenicul speriat: mâinile sus
     ctx.drawImage(img[e.dir>0?'r':'l'],sx-3,Math.round(e.y-2)+e.bob);keyShine(e,img[e.dir>0?'r':'l'],sx-3,Math.round(e.y-2)+e.bob);
     if(e.alert>0||e.scared>SCARE_T-45)txt('!',sx+3,Math.round(e.y-12),'#ff4040',1,'l','#000');
-    else if(e.puzzled>0)txt('?',sx+3,Math.round(e.y-12),'#ffd23f',1,'l','#000');
+    else if(e.puzzled>0||e.peek)txt('?',sx+3,Math.round(e.y-12),'#ffd23f',1,'l','#000');
   }else{
     if(e.dead){ctx.drawImage(BOMB.FLIP,sx-2,Math.round(e.y-4));return;}   // aruncată de pe ecran
     const lit=e.lit>0,flash=lit&&((e.lit<36)?(e.lit>>1)%2:(e.lit>>3)%2);

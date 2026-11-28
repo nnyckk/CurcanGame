@@ -67,7 +67,7 @@ function edIcons(){
   const Dc=can(16,16,g=>{g.drawImage(tiles.D,0,0);g.fillStyle=theme.dirtL;g.fillRect(0,0,16,1);});   // pământul din peșteră: fără iarbă
   toParent({edIcons:{D:u(tiles.G),Dc:u(Dc),H_ice:u(tiles.A[0]),H_fire:u(tiles.R[0]),Z:u(tiles.ZG),W:u(tiles.WG),Y:u(tiles.Yv[0]),X:u(tiles.X),I:u(tiles.I),'^':u(tiles['^']),tk_small:u(TKS.A.r),tk_big:u(TK.A.r),tk_fire:u(TKF.A.r),tk_ice:u(TKI.A.r),spk_up:u(tiles['^']),spk_down:u(tiles.v),spk_left:u(tiles['<']),spk_right:u(tiles['>']),'=':u(tiles['=']),
     B:u(tiles.B),M:u(tiles.M[0]),H:u(H),water:u(sw(theme.water.body,11,5)),coin:u(COIN),cp:u(CPI),start:u(TKS.A.r),
-    boy:u(BOY.A.r),man:u(MAN.A.r),mole:u(MOLE.A.r),bomb:u(BOMB.A.r),head:u(HEAD),
+    boy:u(BOY.A.r),man:u(MAN.A.r),mole:u(MOLE.A.r),racc:u(RACC.SIT.l),bomb:u(BOMB.A.r),head:u(HEAD),
     gopen:u(GOLD_PANA),gbrick:u(can(16,16,g=>{g.drawImage(tiles.B,0,0);g.drawImage(GOLD_PANA,5,1);})),
     ghidden:u(can(16,16,g=>{g.globalAlpha=0.4;g.drawImage(GOLD_PANA,5,1);g.globalAlpha=1;g.strokeStyle='#ffd23f';g.setLineDash([2,2]);g.strokeRect(0.5,0.5,15,15);})),
     cage:u(draw(32,40,()=>drawCageBars(16,40,false,0))),
@@ -160,6 +160,7 @@ function drawEditMarks(cy){
   else if(e==='coin')ctx.drawImage(COIN,X+2,Y+2);
   else if(e==='boy'||e==='man')ctx.drawImage((e==='boy'?BOY:MAN).A.r,X,Y+TS-20);
   else if(e==='mole')ctx.drawImage(MOLE.A.r,X,Y+TS-20);
+  else if(e==='racc')ctx.drawImage(RACC.SIT.l,X+2,Y+TS-16);   // ca în drawRacc: în fund, cu fața spre dreapta
   else if(e==='bomb')ctx.drawImage(BOMB.A.r,X,Y+TS-16);
   else if(e==='cp'){const dy=ED.region==='cave'?edStartRow(h.x)*TS-192:0;ctx.fillStyle='#cfd3dc';ctx.fillRect(X+7,146+dy,2,46);ctx.fillStyle='#8a8a9a';ctx.fillRect(X+9,148+dy,12,9);}
   else if(e==='start')ctx.drawImage(TKS.A.r,X,edStartRow(h.x)*TS-16);

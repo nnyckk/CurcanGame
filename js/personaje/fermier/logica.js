@@ -11,6 +11,12 @@ function killMan(e,mode,pts){
 }
 // În peșteră e mereu întuneric
 const darkFor=e=>!!theme.night||(!!under&&e.x>=under.a*TS);
+// Ziua: te vede într-o elipsă în jurul ochilor (până la mijlocul tău), dar nu prin pământ: dealurile și blocurile te ascund
+const MAN_SEE=140,MAN_SEE_Y=64,MAN_PEEK_T=360;   // MAN_PEEK_T: cât vine să vadă, cel mult (cadre)
+const manEye=e=>({x:e.x+5,y:e.y+5});
+const manIn=e=>{const a=manEye(e),dx=(player.x+player.w/2-a.x)/MAN_SEE,dy=(player.y+player.h/2-a.y)/MAN_SEE_Y;return dx*dx+dy*dy<=1;};
+// 'see' = te vede; {x,y} = i se pare că te-a văzut (ți se vede doar capul sau picioarele); null = nu te vede
+function manDaySight(e){if(player.dead||!manIn(e))return null;const a=manEye(e);return losRay(a,playerPt())?losGlimpse(a):'see';}
 function updateMan(e){
   if(e.dead){e.deadT--;
     if(e.dead===2){e.vy+=0.35;e.y+=e.vy;e.x+=e.vx;
@@ -20,6 +26,7 @@ function updateMan(e){
   if(e.sink){sinkStep(e);return;}
   if(e.frozen){updateFrozen(e);return;}
   if(e.mole){updateMole(e);return;}
+  if(e.racc){updateRacc(e);return;}
   if(e.sleep||e.wake){updateSleep(e);return;}   // doarme / se trezește
   const dx=(player.x+player.w/2)-(e.x+5),dy=(player.y+player.h)-(e.y+e.h);
   // Chemat de boss: intră pe jos în poiană
@@ -51,9 +58,17 @@ function updateMan(e){
       if(!player.dead&&lanternSees(e)){see=true;e.lastX=player.x+player.w/2;e.lost=0;}
       else if(e.chasing){e.lost=(e.lost||0)+1;tdx=e.lastX-(e.x+5);see=e.lost<LOST_T&&Math.abs(tdx)>6;if(!see)e.puzzled=70;}
       else see=false;
-    }else see=!player.dead&&Math.abs(dx)<140&&Math.abs(dy)<56;
+    }else{
+      // Ziua: dacă te pierde, merge unde te-a văzut (ca noaptea); dacă i se pare că te-a văzut, vine încet să vadă mai bine (cu „?”)
+      const g=manDaySight(e),wasPeek=!!e.peek;
+      if(g==='see'){see=true;e.lastX=player.x+player.w/2;e.lost=0;e.peek=false;if(wasPeek)e.chasing=false;}   // după „?”: acum te vede (îi apare „!”)
+      else if(g&&!e.chasing){see=true;e.peek=true;e.peekT=0;e.puzzled=0;e.lastX=g.x;e.lost=1;tdx=e.lastX-(e.x+5);}
+      else if(e.chasing){if(g)e.lastX=g.x;e.lost=(e.lost||0)+1;if(e.peek){e.peekT++;if(g)e.lost=1;}   // încă îți vede o bucată: caută mai departe
+        tdx=e.lastX-(e.x+5);see=e.lost<LOST_T&&(!e.peek||e.peekT<MAN_PEEK_T)&&Math.abs(tdx)>6;if(!see){e.puzzled=70;e.peek=false;}}
+      else see=false;
+    }
     if(see&&theme.night)G.lvlSeen=true;   // te-a văzut un fermier cu felinar
-    if(see&&!e.chasing){e.alert=28;e.puzzled=0;if(G.t-G.lastAlert>30){mobSfx(e,'alert');G.lastAlert=G.t;}}
+    if(see&&!e.chasing&&!e.peek){e.alert=28;e.puzzled=0;if(G.t-G.lastAlert>30){mobSfx(e,'alert');G.lastAlert=G.t;}}
     e.chasing=see;
     if(napTick(e))return;   // adoarme
     if(e.puzzled>0){e.puzzled--;e.vx=0;if(e.puzzled===35)e.dir*=-1;}
@@ -63,7 +78,7 @@ function updateMan(e){
       e.atk=1;e.vx=0;e.dir=Math.sign(dx)||e.dir;mobSfx(e,'windup');
     }else{
       if(e.chasing&&Math.abs(tdx)>6)e.dir=Math.sign(tdx);
-      const sp=e.chasing?0.8:0.35;e.vx=e.dir*sp;
+      const sp=e.peek?0.5:e.chasing?0.8:0.35;e.vx=e.dir*sp;   // vine să vadă: mai încet
       // La marginea unei gropi sau în fața țepilor
       if(e.onGround&&(!groundAhead(e,e.dir)||spikeAhead(e,e.dir))){
         // Urmărind, coboară o treaptă de un bloc

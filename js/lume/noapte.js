@@ -3,7 +3,7 @@
 // Luminile nopții, peste umbră
 function drawNightLights(cx){
   for(const e of enemies){
-    if(e.type!=='man'||e.boy||!e.active||e.dead||e.sink||e.frozen||(e.mole&&!moleOut(e)))continue;   // ucenicul n-are felinar; cârtița, doar afară
+    if(e.type!=='man'||e.boy||e.racc||!e.active||e.dead||e.sink||e.frozen||(e.mole&&!moleOut(e)))continue;   // ucenicul n-are felinar; cârtița, doar afară
     if(e.sleep||e.wake){drawSleepLight(e,cx);continue;}   // felinarul pus jos
     const l=lanternPos(e),lx=Math.round(l.x-cx),ly=Math.round(l.y),LL=lanternLen(e);
     if(lx<-LL||lx>W+LL)continue;

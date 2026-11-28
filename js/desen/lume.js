@@ -44,6 +44,7 @@ function drawWorld(){
   // Noaptea, bomba aprinsă luminează: nu primește umbra
   const litBomb=e=>night&&e.type==='bomb'&&e.lit>0&&!e.sink;
   for(const e of enemies)if((e.active||(e.x-cx<W+24))&&!litBomb(e)&&!entering(e))drawEnemy(e,cx);
+  drawTrash(cx);   // gunoaiele aruncate de ratoni
   drawBoss(cx);
   drawKeys(cx);
   drawPlayer(cx);

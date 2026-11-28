@@ -75,7 +75,7 @@ const ELS=[
   {g:'obiecte',id:'cage',name:'Colivie'},
   {g:'final',id:'sign',name:'Semn de final',px:'sign'},{g:'final',id:'rest',name:'Restaurant',px:'rest'},{g:'final',id:'cafe',name:'MesoCafé',px:'cafe'},
   {g:'platforme',id:'=',name:'Scândură'},{g:'platforme',id:'mvx',name:'Se mișcă ↔'},{g:'platforme',id:'mvy',name:'Se mișcă ↕'},{g:'platforme',id:'fall',name:'Cade'},
-  {g:'inamici',id:'boy',name:'Ucenic'},{g:'inamici',id:'man',name:'Fermier'},{g:'inamici',id:'bomb',name:'Bombă'},{g:'inamici',id:'mole',name:'Cârtița miner'},
+  {g:'inamici',id:'boy',name:'Ucenic'},{g:'inamici',id:'man',name:'Fermier'},{g:'inamici',id:'bomb',name:'Bombă'},{g:'inamici',id:'mole',name:'Cârtița miner'},{g:'inamici',id:'racc',name:'Raton'},
   {g:'pestera',id:'cavein',name:'Intrare',px:'cavein'},{g:'pestera',id:'caveout',name:'Ieșire',px:'caveout'},
   {g:'decor',id:'gem',name:'Cristal',px:'gem'},{g:'decor',id:'bat',name:'Liliac',px:'bat'},
   {g:'decor',id:'pool',name:'Baltă',px:'pool'},{g:'puturi',id:'cin',name:'Unde cazi',px:'cavein'},{g:'puturi',id:'cout',name:'Pe unde ieși',px:'caveout'}];
@@ -93,10 +93,10 @@ const CATS=[
   {id:'final',name:'Locuri',px:'rest',zone:'main',tip:'Clădirile și semnele: semnul de final, restaurantul și MesoCafé.'}];
 const cat={main:'teren',cave:'cteren'};   // categoria deschisă, pe fiecare zonă
 let gridOn=true;try{gridOn=localStorage.getItem('curcan_editor_grila')!=='0';}catch(e){}
-const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','start','cage','cp','mole']);
+const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','start','cage','cp','mole','racc']);
 const CAPT_NAMES=['Doamna Glu-Glu',"Conu' Gușălan",'Nenea Penel','Nenea Țepoșel','Tanti Pufoaica'];
 // Mărimea iconiței în panou
-const ICON_K={boy:2,man:2,bomb:2,mole:2,start:2,coin:2,gopen:2,cage:0.85,mvx:1,mvy:1,fall:1};
+const ICON_K={boy:2,man:2,bomb:2,mole:2,racc:2,start:2,coin:2,gopen:2,cage:0.85,mvx:1,mvy:1,fall:1};
 // Opțiunile elementelor (lățimea platformei, raza, curcanul din colivie)
 const POWER={normal:'H',ice:'A',fire:'R'},POWER_NAMES={normal:'Normală',ice:'Gheață',fire:'Foc'};
 const kindOf=c=>c==='A'?'ice':c==='R'?'fire':'normal';
@@ -636,7 +636,7 @@ function paintThumb(cv,l){
       if(c==='='||c==='I'){cell(x,y,1,0.4,TILE_COL[c]);continue;}
       cell(x,y,1,1,TILE_COL[c]||'#888');}}
   for(const [x,y] of l.coins)if(x>=x0&&x<x0+n)cell(x+0.3,y+0.3,0.4,0.4,'#ffd23f');
-  for(const m of l.ents)if(m.x>=x0&&m.x<x0+n)cell(m.x+0.2,m.y-0.7,0.6,0.7,m.t==='man'?'#ff4a4a':m.t==='bomb'?'#202020':'#f4f4f4');
+  for(const m of l.ents)if(m.x>=x0&&m.x<x0+n)cell(m.x+0.2,m.y-0.7,0.6,0.7,m.t==='man'?'#ff4a4a':m.t==='bomb'?'#202020':m.t==='racc'?'#8a9096':'#f4f4f4');
   if(l.start>=x0&&l.start<x0+n){let r=12;while(r>0&&'DBMHXI^'.includes(l.grid[r-1][l.start]))r--;cell(l.start+0.15,r-1,0.7,1,'#ffffff');cell(l.start+0.45,r-1.25,0.3,0.3,'#e8323e');}
   if(l.night){g.fillStyle='rgba(12,18,56,.45)';g.fillRect(0,0,Wd,Hd);}
 }
@@ -753,7 +753,7 @@ const DESC={D:'Pământ. Iarba, marginile și colțurile se pun singure.',Z:'Dea
   cage:'Colivia cu un curcan prins. Cheia o are un ucenic sau un fermier.',sign:'Semnul de final: treci de el și termini nivelul.',
   rest:'Restaurantul MESOPOTAMIA: intri pe ușă cu ↑ și termini jocul.',cafe:'MesoCafé: înăuntru, Moș Curcan și mini-jocul ales mai jos.',
   mvx:'Platformă care merge stânga-dreapta.',mvy:'Platformă care urcă și coboară.',fall:'Platformă care se sfărâmă după ce stai pe ea, apoi revine.',
-  boy:'Ucenic: se plimbă, nu te urmărește.',man:'Fermier cu furcă: te urmărește și te împunge.',bomb:'Bombă: își aprinde fitilul când te apropii.',
+  boy:'Ucenic: se plimbă, nu te urmărește.',man:'Fermier cu furcă: te urmărește și te împunge.',bomb:'Bombă: își aprinde fitilul când te apropii.',racc:'Raton: stă în fund și din când în când se plimbă puțin; sare pe un bloc și coboară treptele, ca fermierii. Când vede curcanul, se așază și aruncă în el cu gunoaie. Nu te vede prin dealuri și pereți. Dacă vii prea aproape, fuge în salturi. Te rănește dacă îl atingi sau te nimerește un gunoi. Îl învingi ca pe un fermier: sărindu-i în cap, cu pene de foc, cu gheață (apoi spargi gheața), cu bombe.',
   mole:'Cârtița miner (în peșteră sau, noaptea, afară): dacă te prinde lanterna ei, se bagă în pământ și iese lângă tine. Te lovește cu târnăcopul. O învingi sărindu-i în cap doar cât e afară.',
   cavein:'Intrarea în peșteră: pământ crăpat, îl spargi cu săritură + ↓.',caveout:'Ieșirea din peșteră, la suprafață.',
   gem:'Cristal: pe podeaua de sub click, în tavan (click chiar sub tavan) sau, lângă pereți, în perete. Cu Pointerul îi schimbi mărimea și culoarea.',bat:'Liliac: atârnă de tavan și zboară când treci.',icicle:'Țurțure: cade când treci pe sub el.',
@@ -931,7 +931,7 @@ function drawMap(){
   if(th.night&&!cave){mg.fillStyle='rgba(12,18,56,.4)';mg.fillRect(0,0,Wd,Hd);}
   // Lucrurile puse
   const dot=(x,y,c,r)=>{mg.fillStyle=c;mg.beginPath();mg.arc((x+0.5)*sx,(y+0.5-R0)*rh,Math.max(1.5*dpr,rh*(r||0.35)),0,Math.PI*2);mg.fill();};
-  const MOB={boy:'#f4f4f4',man:'#ff4a4a',bomb:'#ffa024'};
+  const MOB={boy:'#f4f4f4',man:'#ff4a4a',bomb:'#ffa024',racc:'#9aa0a6'};
   for(const [x,y] of z.coins)cell(x+0.3,y+0.3,0.4,0.4,'#ffd23f');
   for(const g of z.golds){mg.strokeStyle='#ffd23f';mg.lineWidth=dpr;const cx=(g.x+0.5)*sx,cy=(g.y+0.5-R0)*rh,r=Math.max(2.5*dpr,rh*0.4);
     mg.beginPath();mg.moveTo(cx,cy-r);mg.lineTo(cx+r,cy);mg.lineTo(cx,cy+r);mg.lineTo(cx-r,cy);mg.closePath();mg.stroke();}

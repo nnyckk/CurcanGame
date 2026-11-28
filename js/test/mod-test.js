@@ -144,9 +144,12 @@ function drawHitboxes(cx){
   const edit=G.state==='edit';   // în editor: toți mobii, cu furca / târnăcopul arătate mereu
   for(const e of enemies){if(!(e.active||edit)||e.dead||e.remove)continue;
     r(e.sit?e:mobBox(e),e.type==='man'?(e.boy?'#ffffff':'#ff4040'):'#ffa000');
-    if(e.type==='man'&&!e.boy&&!e.mole&&(edit||e.atk>MAN_WIND_T&&e.atk-MAN_WIND_T<=10))r(forkBox(e),'#ff40ff');
+    if(e.type==='man'&&!e.boy&&!e.mole&&!e.racc&&(edit||e.atk>MAN_WIND_T&&e.atk-MAN_WIND_T<=10))r(forkBox(e),'#ff40ff');
     if(e.mole&&(edit||e.ph==='atk'&&e.t>MOLE_WIND&&e.t<=MOLE_WIND+6))r(pickBox(e),'#ff40ff');
     if(e.type==='bomb'&&e.sit&&BOMB_PUSH_PAD)r({x:e.x-BOMB_PUSH_PAD,y:e.y,w:e.w+BOMB_PUSH_PAD*2,h:e.h},'#ffff40');}
+  drawMinds(cx,edit);   // cum gândesc mobii: unde te văd, ce fac acum
+  // Gunoaiele ratonilor, cât zboară
+  for(const j of raccTrash)if(!j.lie)r(junkBox(j),'#ff40ff');
   for(const it of items)r(it,'#40c0ff');
   for(const f of feathers)r(f,'#ffc080');
   for(const p of plats)if(p.solid)r(p,'#40ffd0');
@@ -169,4 +172,56 @@ function drawHitboxes(cx){
       else if(c==='<')r({x:X+4,y:Y,w:3,h:TS},'#ff60c0');else if(c==='>')r({x:X+TS-7,y:Y,w:3,h:TS},'#ff60c0');}}
   if(bossFighting()||(boss&&boss.st==='wait')){r(boss,'#ff4040');for(const f of boss.forks)if(!f.stuckT)r(forkTip(f),'#ff40ff');
     if(boss.st==='strike'&&boss.ext>0)r(bossStrikeBox(),'#ff40ff');}
+}
+
+// ---- Cum gândesc mobii (în Hitbox): unde te văd; cutiile lor de lovire sunt cele de mai sus, neschimbate ----
+// Galben = unde te vede; albastru = de aproape (ratonul fuge, bomba își aprinde fitilul); mov = atacă / te trezește; linia: verde = te vede
+function drawMinds(cx,edit){
+  const play=G.state==='play'&&!!player&&!player.dead,px=player?player.x+player.w/2:0,py=player?player.y+player.h/2:0;
+  const X=x=>Math.round(x-cx)+0.5,Y=y=>Math.round(y)+0.5,dash=on=>ctx.setLineDash(on?[3,3]:[]);
+  const rect=(x0,y0,x1,y1,col)=>{ctx.strokeStyle=col;dash(true);ctx.strokeRect(X(Math.min(x0,x1)),Y(Math.min(y0,y1)),Math.round(Math.abs(x1-x0)),Math.round(Math.abs(y1-y0)));dash(false);};
+  const ell=(x,y,rx,ry,col)=>{ctx.strokeStyle=col;dash(true);ctx.beginPath();ctx.ellipse(Math.round(x-cx),Math.round(y),rx,ry,0,0,TAU);ctx.stroke();dash(false);};
+  const line=(x0,y0,x1,y1,col,d)=>{ctx.strokeStyle=col;dash(!!d);ctx.beginPath();ctx.moveTo(X(x0),Y(y0));ctx.lineTo(X(x1),Y(y1));ctx.stroke();dash(false);};
+  // Conul felinarului (fermierul noaptea / în peșteră, cârtița): razele se opresc în pereți, ca în joc
+  const cone=e=>{const l=lanternPos(e),LL=lanternLen(e),t=lanternTilt(e),N=10;ctx.beginPath();ctx.moveTo(X(l.x),Y(l.y));
+    for(let i=0;i<=N;i++){const a=t-LANTERN_HALF+2*LANTERN_HALF*i/N,ang=e.dir>0?a:Math.PI-a,d=lightRay(l.x,l.y,ang,LL);ctx.lineTo(X(l.x+Math.cos(ang)*d),Y(l.y+Math.sin(ang)*d));}
+    ctx.closePath();ctx.fillStyle='rgba(255,224,64,0.12)';ctx.fill();ctx.strokeStyle='#ffe040';dash(true);ctx.stroke();dash(false);};
+  for(const e of enemies){
+    if(e.dead||e.remove||e.frozen||e.sink||!(e.active||edit))continue;
+    const fx=e.x+(e.type==='bomb'?6:5),fy=e.y+e.h,dx=px-fx;
+    if(e.type==='bomb'){
+      // Își aprinde fitilul când vii mai aproape de 40 px; se încruntă când ești în fața ei
+      if(!e.sit&&!e.lit){ell(fx,e.y+6,40,40,'#60c0ff');rect(fx,fy-48,fx+e.dir*120,fy+48,'#ffe040');
+        if(play&&e.angry){const a=bombEye(e);line(a.x,a.y,px,py,'#00ff66');}}   // se încruntă: te vede
+      continue;}
+    if(e.boy)continue;   // ucenicul nu vede: doar fuge de explozii
+    if(e.racc){
+      // Ratonul: elipsele din jurul ochilor; linia spre tine (roșie până unde o oprește pământul)
+      const a=raccEye(e);
+      if(e.ph!=='flee'&&e.ph!=='cower'){ell(a.x,a.y,RACC_SEE,RACC_SEE_Y,'#ffe040');ell(a.x,a.y,RACC_NEAR,RACC_NEAR_Y,'#60c0ff');}
+      if(play&&raccIn(e,RACC_SEE,RACC_SEE_Y)){const hit=raccRay(e);
+        if(!hit)line(a.x,a.y,px,py,'#00ff66');
+        else{line(a.x,a.y,hit.x,hit.y,'#ff4040');line(hit.x,hit.y,px,py,'rgba(255,64,64,0.4)',true);ctx.fillStyle='#ff4040';ctx.fillRect(Math.round(hit.x-cx)-1,Math.round(hit.y)-1,3,3);
+          const g=raccGlimpse(e);if(g)line(a.x,a.y,g.x,g.y,'#ffd23f');}}   // i se pare că te-a văzut: îți vede capul / picioarele
+      if(e.mad&&e.lost>0&&e.lastX!==undefined)line(a.x,a.y,e.lastX,e.lastY,'#ffe040',true);   // te-a pierdut: unde te-a văzut ultima dată
+      if(e.ph==='look'&&e.lx!==undefined){line(a.x,a.y,e.lx,e.ly,'#ffd23f',true);ctx.fillStyle='#ffd23f';ctx.fillRect(Math.round(e.lx-cx)-2,Math.round(e.ly)-2,5,5);}   // merge acolo să vadă mai bine
+      continue;}
+    if(e.mole){
+      // Cârtița: lanterna de pe cască (doar cât e afară); lovește doar foarte de aproape
+      if(moleOut(e)){cone(e);rect(fx-16,fy-14,fx+16,fy+14,'#ff40ff');if(play&&lanternSees(e))line(lanternPos(e).x,lanternPos(e).y,px,py,'#00ff66');}
+      continue;}
+    // Fermierul
+    if(e.sleep||e.wake){
+      // Doarme: se trezește dacă stai în lumina felinarului pus jos sau dacă alergi pe lângă el
+      const l=sleepLight(e);ell(l.x,l.y,SLEEP_SENSE,SLEEP_SENSE,'#b080ff');rect(fx-3*TS,e.y-2*TS+player.h/2,fx+3*TS,e.y+2*TS+player.h/2,'#b080ff');
+      continue;}
+    if(darkFor(e)){cone(e);if(play&&lanternSees(e))line(lanternPos(e).x,lanternPos(e).y,px,py,'#00ff66');}   // noaptea / în peșteră: doar ce luminează felinarul
+    else{const a=manEye(e);ell(a.x,a.y,MAN_SEE,MAN_SEE_Y,'#ffe040');   // ziua: elipsa din jurul ochilor; nu vede prin pământ
+      if(play&&manIn(e)){const hit=losRay(a,playerPt());
+        if(!hit)line(a.x,a.y,px,py,'#00ff66');
+        else{line(a.x,a.y,hit.x,hit.y,'#ff4040');line(hit.x,hit.y,px,py,'rgba(255,64,64,0.4)',true);ctx.fillStyle='#ff4040';ctx.fillRect(Math.round(hit.x-cx)-1,Math.round(hit.y)-1,3,3);
+          const g=losGlimpse(a);if(g)line(a.x,a.y,g.x,g.y,'#ffd23f');}}}   // i se pare că te-a văzut: îți vede capul / picioarele
+    rect(fx-30,fy-12,fx+30,fy+12,'#ff40ff');   // de aici te împunge cu furca
+    if(e.chasing&&e.lost>0&&e.lastX!==undefined){line(fx,e.y+4,e.lastX,fy-4,e.peek?'#ffd23f':'#ffe040',true);if(e.peek){ctx.fillStyle='#ffd23f';ctx.fillRect(Math.round(e.lastX-cx)-2,Math.round(fy)-6,5,5);}}   // te-a pierdut / vine să vadă: unde
+  }
 }

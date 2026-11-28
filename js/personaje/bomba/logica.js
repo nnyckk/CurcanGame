@@ -1,5 +1,6 @@
 'use strict';
 // ===== BOMBA: comportamentul =====
+const bombEye=e=>({x:e.x+6,y:e.y+5});   // de unde se uită bomba
 function lightBomb(e){if(e.type!=='bomb'||e.frozen)return;if(!e.lit){e.lit=96;mobSfx(e,'fuse');}}
 // Bomba lovită de un dușman înghețat
 function knockBomb(e){
@@ -49,9 +50,9 @@ function updateBomb(e){
   if(e.sink){sinkStep(e);return;}
   if(e.frozen){updateFrozen(e);return;}
   if(e.kickT>0)e.kickT--;
-  // Încruntată când curcanul e în fața
+  // Încruntată când curcanul e în fața ei și îl vede (nu prin pereți)
   const sdx=(player.x+player.w/2)-(e.x+6),sdy=(player.y+player.h)-(e.y+e.h);
-  e.angry=!player.dead&&Math.sign(sdx)===e.dir&&Math.abs(sdx)<120&&Math.abs(sdy)<48;
+  e.angry=!player.dead&&Math.sign(sdx)===e.dir&&Math.abs(sdx)<120&&Math.abs(sdy)<48&&!losRay(bombEye(e),playerPt());
   if(e.sit){
     // Stă în fund: nu mai fuge după curcan
     if(e.thrown){if(e.onGround){e.thrown=false;e.vx=0;mobSfx(e,'bump');}}

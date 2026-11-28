@@ -12,6 +12,7 @@ LEVELS.push({id:'noapte',theme:3,song:'night',tip:'NOAPTEA, FERMIERII VĂD DOAR 
   const C=(i,y)=>m.c(a+i,y);[[5,10],[6,9],[7,10],[24,9],[24,10],[24,11],[22,6],[23,6]].forEach(([i,y])=>C(i,y));
   m.r(a+11,9,'H');m.pana(a+10,9,'brick');   // pana 2: în cărămida de lângă bloc
   m.f(a+13,7,3,1,'D');m.f(a+14,11,4,1,'D');m.e('bomb',a+19);   // un singur bloc, cu putere
+  m.e('mole',a+9);m.e('mole',a+20);   // cârtițele miner: peștera mică, două
   m.colivie(a+16,11);   // colivia: în peșteră, pe movilă
   m.pit(64,67);m.r(64,8,'====');m.c(64,7,4);
   m.e('bomb',72);m.e('boy',78);
