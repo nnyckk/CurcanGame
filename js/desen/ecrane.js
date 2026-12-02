@@ -8,8 +8,7 @@ function drawTitle(){
     ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);}
   // Curcanul mic fuge, doar în meniul principal
   if(G.menu==='main'){
-  const f=TK_RUN[Math.floor(G.t/5)%4],bob=Math.floor(G.t/5)%2?-1:0;
-  ctx.drawImage(tkSmall()[f].r,239,176+bob);
+  ctx.drawImage(tkSmall().RN[Math.floor(G.t/4)%6].r,239,176);   // alergatul nou, fără săltat
   const mf=Math.floor(G.t/6)%8;
   ctx.drawImage(MAN.WK[mf].r,175,172);ctx.drawImage(BOY.WK[(mf+4)%8].r,145,172);
   }
@@ -224,8 +223,8 @@ function drawIntro(){
     ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);}
   if(th.night){ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,192,W,32);}
   // Curcanul: mic, mare, de foc sau de gheață
-  const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():tkBig()):tkSmall(),img=S[TK_RUN[Math.floor(G.t/5)%4]].r;
-  ctx.drawImage(img,100-(img.width>>1),192-img.height+(Math.floor(G.t/5)%2?-1:0));
+  const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():tkBig()):tkSmall(),img=S.RN[Math.floor(G.t/4)%6].r;
+  ctx.drawImage(img,100-(img.width>>1),192-img.height);
   if(th.snow)drawSnowfall();
   // „NIVELUL n” și numele nivelului
   const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':'NIVELUL '+levelNum(G.level),pw=[...lbl].length*6+13;
