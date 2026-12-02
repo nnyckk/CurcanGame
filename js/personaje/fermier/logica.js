@@ -4,7 +4,7 @@
 function forkBox(e){return {x:e.dir>0?e.x+e.w-2:e.x-MAN_REACH+1,y:e.y+9,w:MAN_REACH+1,h:4};}   // doar coada furcii
 // pts = punctele fermierului cu furcă
 function killMan(e,mode,pts){
-  e.dead=mode;e.deadT=mode===1?30:120;e.frozen=0;
+  e.dead=mode;e.deadT=mode===1?SQ_T:120;e.frozen=0;   // turtit: stă puțin mai mult
   if(e.key)keyDrop(e);   // cheia coliviei cade din el
   if(mode===2){e.vy=-4.5;e.vx=(Math.random()<0.5?-1:1)*1.2;}
   addScore(e.boy?pts/2:pts,e.x+5,e.y-4);
@@ -33,7 +33,7 @@ function updateMan(e){
   if(e.enter){
     const b=boss;
     if(!b||(e.enter>0?e.x>=b.a0+16:e.x+e.w<=b.a1-16)){e.enter=0;e.dir=Math.sign(dx)||e.dir;e.cd=30;}
-    else{e.dir=e.enter;e.vx=0;e.x+=e.enter*(e.boy?0.6:0.9);e.anim+=e.boy?1:1.6;return;}
+    else{e.dir=e.enter;e.vx=0;e.x+=e.enter*(e.boy?0.6:0.9);e.dist=(e.dist||0)+(e.boy?0.6:0.9);return;}
   }
   if(e.cd>0)e.cd--;
   if(e.boy){
@@ -87,12 +87,12 @@ function updateMan(e){
     }
   }
   e.vy=Math.min(e.vy+0.4,7);
-  const moving=e.vx!==0;
+  const moving=e.vx!==0,x0=e.x;
   moveX(e);if(e.hitWall&&!e.atk){if(e.chasing&&e.onGround)e.vy=-5.6;else if(!e.chasing)e.dir*=-1;}
   moveY(e);
   if(e.y+e.h>WATER_Y&&overPit(e)){enterWater(e);return;}
   // Ajuns totuși cu picioarele pe țepi
   if(e.onGround&&standsOnSpikes(e)){killMan(e,2,200);mobSfx(e,'stomp');return;}
-  if(moving)e.anim+=e.chasing?1.6:1;
+  if(moving)e.dist=(e.dist||0)+Math.abs(e.x-x0);   // cadrele de mers merg după drum
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }

@@ -176,7 +176,7 @@ function drawRacc(e,cx){
   const sx=Math.round(e.x-cx)-RACC_OX,gy=Math.round(e.y+e.h);if(sx<-30||sx>W+30)return;
   const side=e.dir<0?'r':'l',J=e.ph==='flee'||e.ph==='cower'?RACC.HOP:RACC.LEAP;   // speriat: cu ochii mari
   // Mort, ca fermierul: turtit (i-ai sărit în cap) sau răsturnat, zburând (pană de foc, bombă, țepi)
-  if(e.dead===1){if(e.ph==='sit')ctx.drawImage(RACC.SIT[side],sx+(e.dir<0?0:5),gy-8,17,8);else ctx.drawImage(RACC.STAND[side],sx,gy-6,22,6);return;}
+  if(e.dead===1){ctx.drawImage(RACC.SQ[side],sx,gy-5);squashDust(sx+11,gy,SQ_T-e.deadT,11);return;}   // turtit
   if(e.dead){ctx.drawImage(RACC.FLIP[side],sx,gy-13);return;}
   // În aer (întins), apoi aterizează pe labele din față
   const q=()=>{if(e.ph==='look')txt('?',sx+(e.dir<0?4:15),gy-25,'#ffd23f',1,'l','#000');};   // merge să vadă mai bine

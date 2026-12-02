@@ -68,6 +68,7 @@ const MAN_STAB_BODY=[
 "..kkkPPPPPkkk...........ggg",
 "....kPPPPPk................",
 ];
-MAN.WIND=spr(MAN_HEAD.concat(MAN_WIND_BODY,MLEG_A),MAN_PAL);
-MAN.STAB=spr(MAN_HEAD.concat(MAN_STAB_BODY,MLEG_B),MAN_PAL);
+const noShaft=rows=>rows.map(r=>r.replace(/f/g,'.'));   // fără coada furcii la picioare
+MAN.WIND=spr(MAN_HEAD.concat(MAN_WIND_BODY,noShaft(MLEG_A)),MAN_PAL);
+MAN.STAB=spr(MAN_HEAD.concat(MAN_STAB_BODY,noShaft(MLEG_B)),MAN_PAL);
 const MAN_WIND_T=18,MAN_STAB_T=14,MAN_REACH=14;

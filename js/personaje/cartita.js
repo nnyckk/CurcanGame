@@ -24,11 +24,32 @@ const MOLE_TOP=[
 ".kDDFTFFFFFDk...",
 "..kkDDDDDDDkk...",
 ];
-const MOLE_LEG_A=["...kDDk.kPPpk...","...kkkk.kkkkk..."];
-const MOLE_LEG_B=["..kDDk...kPPpk..","..kkkk...kkkkk.."];
-const MOLE={A:spr(MOLE_TOP.concat(MOLE_LEG_A),MOLE_PAL),B:spr(MOLE_TOP.concat(MOLE_LEG_B),MOLE_PAL)};
-MOLE.FLIP=mkSprite(MOLE_TOP.concat(MOLE_LEG_A).reverse(),MOLE_PAL,false);
-MOLE.ICE=spr(MOLE_TOP.concat(MOLE_LEG_A),icePal(MOLE_PAL));
+// Tălpile: în spate roz mai închis, în față roz; [deplasare, ridicat] pentru fiecare, 4 cadre de mers
+const MOLE_FOOT={b:["kppk","kkkk"],f:["kPPpk","kkkkk"]};
+const MOLE_STEPS=[[[-1,0],[1,0]],[[0,1],[0,0]],[[1,0],[-1,0]],[[0,0],[0,1]]];
+const MOLE_PX=3;   // un cadru de mers la 3 px de drum: pași mici și rari
+// Codița de blană, jos în spate: desenul are 2 coloane în plus în stânga (18 lat)
+const MOLE_TAIL=[[15,1,'k'],[15,2,'k'],[16,0,'k'],[16,1,'f'],[16,2,'F'],[17,1,'k'],[17,2,'k'],[17,3,'k']];
+function moleRows(step,noTail){
+  const g=MOLE_TOP.map(r=>[...('..'+r)]).concat([[...'.'.repeat(18)],[...'.'.repeat(18)]]);
+  if(!noTail)for(const [y,x,c] of MOLE_TAIL)g[y][x]=c;
+  [[5,step[0],MOLE_FOOT.b],[10,step[1],MOLE_FOOT.f]].forEach(([x0,[dx,up],ft])=>
+    ft.forEach((r,j)=>[...r].forEach((c,i)=>{const y=18+j-up,x=x0+dx+i;if(g[y]&&x>=0&&x<18)g[y][x]=c;})));
+  return g.map(a=>a.join(''));
+}
+const MOLE_STAND=[[0,0],[0,0]];
+const MOLE={A:spr(moleRows(MOLE_STAND),MOLE_PAL),WK:MOLE_STEPS.map(s=>spr(moleRows(s),MOLE_PAL))};
+MOLE.FLIP=mkSprite(moleRows(MOLE_STAND).reverse(),MOLE_PAL,false);
+MOLE.ICE=spr(moleRows(MOLE_STAND,true).map(r=>r.slice(2)),icePal(MOLE_PAL));   // în gheață: fără codiță, 16 lat
+const moleX=(bx,dir)=>bx-(dir>0?2:0);   // unde se pune desenul (codița e în spate)
+// Turtită: casca strivită, ochii strânși, lăbuțele în lături
+MOLE.SQ=spr([
+"....kkkkkkkk....",
+"...kYhYYYYyLLk..",
+"..kDFFFFkkFFNNnk",
+"kPkDFWWwwwWWFkPk",
+"kPPkDDDDDDDDkPPk",
+],MOLE_PAL);
 // Ritmul: 3 lovituri de târnăcop, apoi se scufundă; sub pământ; praful; iese. Lovitura cu târnăcopul
 const MOLE_SPEED=0.4,MOLE_STRIKES=30,MOLE_DIG=58,MOLE_RISE=28,MOLE_DUST=60,MOLE_WIND=20,MOLE_HIT=12,MOLE_REACH=16,MOLE_LAMP=80;   // lanterna: 5 pătrate (felinarul: ~7)
 const MOLE_DIRT=['#6a4a30','#8a6040','#4a3220'];
@@ -129,9 +150,9 @@ function updateMole(e){
         else{e.dir*=-1;e.vx=e.dir*MOLE_SPEED;e.cd=Math.max(e.cd,60);}}}
   }
   e.vy=Math.min(e.vy+0.4,7);
-  const moving=e.vx!==0;moveX(e);if(e.hitWall&&e.ph==='walk')e.dir*=-1;moveY(e);
+  const moving=e.vx!==0,x0=e.x;moveX(e);if(e.hitWall&&e.ph==='walk')e.dir*=-1;moveY(e);
   if(e.onGround&&standsOnSpikes(e)){killMan(e,2,400);mobSfx(e,'stomp');return;}
-  if(moving)e.anim+=1;
+  if(moving)e.dist=(e.dist||0)+Math.abs(e.x-x0);   // cadrele de mers merg după drum
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }
 // Târnăcopul, desenat o dată (vertical, cu capul sus): coadă de lemn, cap de oțel curbat, contur
@@ -155,6 +176,12 @@ function drawPick(bx,by,dir,pose){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(dir>0?bx+hx:bx+16-hx,by+hy);ctx.scale(dir,1);ctx.rotate(ang);ctx.drawImage(PICK,-4,-7);ctx.restore();
   Q(hx-1,hy-1,2,2,'#e89a90');Q(hx-1,hy,2,1,'#b86a64');Q(hx-2,hy-1,1,2,'#1a0e10');   // lăbuța pe coadă
 }
+// Turtită: târnăcopul îi cade din mână și rămâne sprijinit pe cap
+function drawMoleSquash(e,t,cx,gy){
+  const k=Math.min(1,t/10),px=cx+e.dir*(2+8*k),py=gy-8+5*k*k,a=Math.PI/4+(Math.PI/2-0.45-Math.PI/4)*k;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(px,py);ctx.scale(e.dir,1);ctx.rotate(a);ctx.drawImage(PICK,-4,-7);ctx.restore();
+  ctx.drawImage(MOLE.SQ[e.dir>0?'r':'l'],cx-8,gy-5);squashDust(cx,gy,t,8);
+}
 // Cât e de băgată în pământ (în pixeli): la fiecare lovitură intră puțin, apoi se scufundă de tot
 function moleSink(e){
   if(e.ph==='dig')return e.t<MOLE_STRIKES?Math.floor(e.t/10)*2:Math.round(4+16*(e.t-MOLE_STRIKES)/(MOLE_DIG-MOLE_STRIKES));
@@ -169,7 +196,7 @@ function drawMoleSink(e,cx){
   const moving=e.ph==='rise'?off>0:e.t>=MOLE_STRIKES,sh=moving?(e.t>>1)%2:0;
   // Tăiată la nivelul solului: se vede și în fața dealurilor din spate
   const gy=Math.round(e.y+e.h);ctx.save();ctx.beginPath();ctx.rect(sx-8,gy-40,32,40);ctx.clip();
-  ctx.drawImage(MOLE.A[e.dir>0?'r':'l'],sx-3+sh,Math.round(e.y-2)+off);ctx.restore();
+  ctx.drawImage(MOLE.A[e.dir>0?'r':'l'],moleX(sx-3+sh,e.dir),Math.round(e.y-2)+off);ctx.restore();
 }
 // Gaura din podea și crăpăturile de dinainte de ieșire
 function drawMoleGround(e,cx){
@@ -182,17 +209,17 @@ function drawMoleGround(e,cx){
 function drawMole(e,sx){
   const cx=e.x-sx,by=Math.round(e.y-2),bx=sx-3,side=e.dir>0?'r':'l';
   if(e.holes&&e.holes.length||e.ph==='dust')drawMoleGround(e,cx);
-  if(e.dead===1){ctx.drawImage(MOLE.A[side],bx,Math.round(e.y+e.h-8),16,8);return;}
-  if(e.dead===2){ctx.drawImage(MOLE.FLIP,bx,by);return;}
+  if(e.dead===1){drawMoleSquash(e,SQ_T-e.deadT,sx+5,Math.round(e.y+e.h));return;}   // turtită
+  if(e.dead===2){ctx.drawImage(MOLE.FLIP,bx-2,by);return;}
   if(moleHidden(e))return;
   const gy=Math.round(e.y+e.h);
   // Corpul care intră/iese din pământ e desenat înaintea terenului (drawMoleSink): aici doar târnăcopul
   if(e.ph==='dig'){if(e.t<MOLE_STRIKES){const dn=e.t%10>=5;drawPick(bx,by+moleSink(e),e.dir,dn?'dig':'wind');}return;}
   if(e.ph==='rise'){if(moleSink(e)===0)drawPick(bx,by,e.dir,'hold');return;}
   if(e.ph==='atk'){const wind=e.t<=MOLE_WIND,sh=wind&&e.t>8?((e.t>>1)%2?1:-1):0;
-    ctx.drawImage(MOLE.A[side],bx+sh,by);keyShine(e,MOLE.A[side],bx+sh,by);drawPick(bx+sh,by,e.dir,wind?'wind':'hit');return;}
-  const f=(e.vx!==0&&(Math.floor(e.anim/8)%2))?'B':'A';
-  ctx.drawImage(MOLE[f][side],bx,by);keyShine(e,MOLE[f][side],bx,by);drawPick(bx,by,e.dir,'hold');
+    const mx=moleX(bx+sh,e.dir);ctx.drawImage(MOLE.A[side],mx,by);keyShine(e,MOLE.A[side],mx,by);drawPick(bx+sh,by,e.dir,wind?'wind':'hit');return;}
+  const im=(e.vx!==0?MOLE.WK[Math.floor((e.dist||0)/MOLE_PX)%4]:MOLE.A)[side],mx=moleX(bx,e.dir);
+  ctx.drawImage(im,mx,by);keyShine(e,im,mx,by);drawPick(bx,by,e.dir,'hold');
   if(e.alert>0)txt('!',sx+3,Math.round(e.y-12),'#ff4040',1,'l','#000');
   else if(e.puzzled>0)txt('?',sx+3,Math.round(e.y-12),'#ffd23f',1,'l','#000');
 }

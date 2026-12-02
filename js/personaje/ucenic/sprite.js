@@ -56,3 +56,4 @@ const BOY_FRONT=[
 const BLEG_FRONT=["....kPpkPpk.kbBk","....kPpkPpk..kk.","....kPk.kPk.....","...kkkk.kkkk...."];
 
 const BOY_SPEED=0.4;
+const WALK_PX=1.75;   // un cadru de mers la 1.75 px: picioarele nu alunecă

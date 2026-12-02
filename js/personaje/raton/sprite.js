@@ -114,3 +114,11 @@ const RACC={A:spr(RACC_BASE,RACC_PAL),THROW:spr(raccPut(RACC_BASE,RACC_ARM),RACC
 // Înghețat (în fund, în blocul de gheață) și răsturnat (ars de o pană de foc, aruncat de o bombă), la mărimea ratonului mic
 RACC.ICE=spr(RACC_SIT,icePal(RACC_PAL));
 RACC.FLIP=spr(RACC_TOP.concat(raccLegs([RN,RN,RN,RN])).reverse(),RACC_PAL);
+// Turtit: urechile strivite, ochii strânși în mască, coada culcată
+RACC.SQ=spr([
+".kk...kk..............",
+"kcwgggwckkkkkkkk.kkkk.",
+"kkggkdggkggggggdkdgdgk",
+"kkcckcckkgddggglkdgdgk",
+"kdkkkkkdkkkkkkdkkkkkk.",
+],RACC_PAL);

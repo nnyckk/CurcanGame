@@ -13,7 +13,7 @@ function drawEnemy(e,cx){
   if(e.racc){drawRacc(e,cx);return;}
   if(e.type==='man'){e.bob=0;
     const S=e.boy?BOY:MAN;
-    if(e.dead===1){ctx.drawImage(S.A[e.dir>0?'r':'l'],sx-3,Math.round(e.y+e.h-8),16,8);return;}
+    if(e.dead===1){drawSquash(e,SQ_T-e.deadT,sx+5,Math.round(e.y+e.h));return;}   // turtit
     if(e.dead===2){ctx.drawImage(S.FLIP,sx-3,Math.round(e.y-2));return;}
     if(e.sleep||e.wake){drawSleep(e,sx);return;}
     if(e.atk){
@@ -24,7 +24,7 @@ function drawEnemy(e,cx){
       return;
     }
     // 8 faze de mers (WK)
-    const ph=e.vx!==0?Math.floor(e.anim/6)%8:-1,img=e.boy&&e.scared>0?(ph<0?BOY.SCP:BOY.SCK[ph]):e.noBucket?(ph<0?BOY.NA:BOY.NWK[ph]):ph>=0?S.WK[ph]:(e.alert>0&&!e.boy)?MAN.SURP:S.A;   // ucenicul speriat: mâinile sus
+    const ph=e.vx!==0?Math.floor((e.dist||0)/WALK_PX)%8:-1,img=e.boy&&e.scared>0?(ph<0?BOY.SCP:BOY.SCK[ph]):e.noBucket?(ph<0?BOY.NA:BOY.NWK[ph]):ph>=0?S.WK[ph]:(e.alert>0&&!e.boy)?MAN.SURP:S.A;   // ucenicul speriat: mâinile sus
     ctx.drawImage(img[e.dir>0?'r':'l'],sx-3,Math.round(e.y-2)+e.bob);keyShine(e,img[e.dir>0?'r':'l'],sx-3,Math.round(e.y-2)+e.bob);
     if(e.alert>0||e.scared>SCARE_T-45)txt('!',sx+3,Math.round(e.y-12),'#ff4040',1,'l','#000');
     else if(e.puzzled>0||e.peek)txt('?',sx+3,Math.round(e.y-12),'#ffd23f',1,'l','#000');
