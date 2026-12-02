@@ -12,7 +12,7 @@ function drawTitle(){
   ctx.drawImage(tkSmall()[f].r,239,176+bob);
   const mf=Math.floor(G.t/6)%8;
   ctx.drawImage(MAN.WK[mf].r,175,172);ctx.drawImage(BOY.WK[(mf+4)%8].r,145,172);
-  if((G.t>>4)%2)txt('!',180,160,'#ff4040');}
+  }
   if(THEMES[0].farm)drawGroundDecor(fc,THEMES[0],()=>true);   // în fața personajelor
   if(G.menu==='settings'){txtCute('SETĂRI',W/2,40,3,'#e8323e','#000000');drawMenuButtons();return;}
   if(G.menu==='controls'){txtCute('CONTROALE',W/2,20,3,'#e8323e','#000000');drawControls();drawMenuButtons();return;}
