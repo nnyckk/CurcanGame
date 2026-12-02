@@ -23,7 +23,7 @@ function startLevel(quiet){
   makeCage(m);   // colivia și cine are cheia
   sleepInit();   // noaptea, unii fermieri dorm
   coins=m.coins.map(([x,y])=>({x:x*TS+8,y:y*TS+8,taken:false}));G.lvlCoins=0;   // bănuții luați acum
-  items=[];parts=[];popups=[];booms=[];bumps=[];feathers=[];
+  items=[];parts=[];popups=[];booms=[];scorches=[];bumps=[];feathers=[];
   iceCrack=new Float32Array(cols);iceHole=new Int16Array(cols);iceTouch=new Int32Array(cols);
   const atCp=G.cp&&G.cp.level===G.level;
   // La reapariție, punctele de salvare până la cel atins sunt deja ridicate

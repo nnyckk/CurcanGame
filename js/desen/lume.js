@@ -24,11 +24,11 @@ function drawWorld(){
     if(night)glow(Math.round(c.x-cx),y,13+Math.sin(G.t*0.1+i)*1.5,'255,190,70',0.6);
     drawCoin(c.x-cx,y,i*0.5);});
   if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
-  if(cafe)drawCafeHouse(cx);
   for(const cp of cps)drawCP(cp,cx);
   // Noaptea, bănuții și power-up-urile luminează
   for(const it of items)if(!night||it.rise>0)drawItem(it);
-  drawTiles(cx);
+  drawTiles(cx,cafe?()=>drawCafeHouse(cx):null);   // cafeneaua: în fața dealurilor din spate
+  drawScorches(cx);
   for(const e of enemies)drawMoleSink(e,cx);   // cârtița care intră/iese: tăiată la sol
   if(inUnder())drawCaveLife(cx);else drawHoleCracks(cx);   // stalactite, lilieci, pânze / crăpăturile de deasupra peșterii
   drawPlats(cx);
@@ -74,7 +74,7 @@ function drawWorld(){
     ctx.drawImage(img,Math.round(f.x-cx),Math.round(f.y-2+Math.sin(f.t*0.6)));
     ctx.globalAlpha=1;
   }
-  for(const b of booms)ctx.drawImage(BOOM[Math.min(5,b.t>>2)],Math.round(b.x-cx-42),Math.round(b.y-42));
+  for(const b of booms)drawBoom(b,cx);
   for(const p of parts){
     if(p.type==='coin'){drawCoin(p.x-cx,p.y,G.t*0.3);continue;}
     if(p.type==='bucket'){drawBucket(p,cx);continue;}

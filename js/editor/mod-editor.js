@@ -16,7 +16,7 @@ const ED_DOWN=5*TS;
 const edCamClampY=y=>ED.region==='cave'?0:clamp(y,topRow*TS,ED_DOWN);
 // Arată nivelul nemișcat, pentru desenat
 function edShow(L){
-  const cx=cam.x,cy=cam.y,now=performance.now(),quick=now-ED.lastShow<300,oldShade=SHADE.cv,oldTheme=theme,wasCave=ED.region==='cave'&&!!under;
+  const cx=cam.x,cy=cam.y,now=performance.now(),quick=now-ED.lastShow<300,oldShade=SHADE.cv,oldBk=SHADE.bk,oldTheme=theme,wasCave=ED.region==='cave'&&!!under;
   ED.lastShow=now;edUse(L);edReset();G.level=CUSTOM_IX;G.cp=null;
   startLevel(true);G.state='edit';topRow=-SKY_ROWS;   // în editor se desenează și sus
   if(!under)ED.region='main';
@@ -24,7 +24,7 @@ function edShow(L){
   player.x=-999;player.y=-9999;player.vx=0;player.vy=0;
   cam.x=edCamClamp(wasCave===G.inUnder?cx:G.inUnder?under.a*TS:0);cam.y=edCamClampY(wasCave===G.inUnder?cy:0);
   // Umbra pământului se reface doar când te oprești din desenat
-  if(quick&&oldShade&&oldShade.width===cols*TS&&theme===oldTheme){SHADE.grid=grid;SHADE.cv=oldShade;ED.dirty=true;}
+  if(quick&&oldShade&&oldShade.width===cols*TS&&theme===oldTheme){SHADE.grid=grid;SHADE.cv=oldShade;SHADE.bk=oldBk;ED.dirty=true;}
   if(ED.iconTheme!==CUSTOM.theme)edIcons();
 }
 // Joci nivelul: de la start sau de la coloana from

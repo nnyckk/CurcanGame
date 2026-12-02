@@ -57,7 +57,14 @@ function drawMenuButtons(){
     if(on&&au)uiBox(b.x,b.y,b.w,b.h,'#ffc020','#fff6c0','#ffe070','#a06a00');
     else if(on)uiBox(b.x,b.y,b.w,b.h,'#e8323e','#ffffff','#ff6a72','#a01822');else uiBox(b.x,b.y,b.w,b.h);
     const tc=au?(on?'#ffffff':'#ffd23f'):on?'#ffffff':'#d8e4f0',sh=on?(au?'#7a4a00':'#7a0a10'):null;
-    if(it.val){
+    if(it.slider){   // volumul: o bară cu buton, care se oprește pe 10 trepte
+      txt(it.label,b.x+7,ty,tc,1,'l',sh);const v=it.slider.get(),x0=b.x+b.w-VOL_W-8,cy=b.y+(b.h>>1),kx=x0+v*VOL_SEG;
+      ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(x0,cy-1,VOL_W+1,3);   // șina
+      for(let k=0;k<=VOL_STEPS;k++){ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(x0+k*VOL_SEG,cy+3,1,1);}   // semnele treptelor
+      ctx.fillStyle=on?'#ffffff':'#7fff7f';ctx.fillRect(x0,cy-1,kx-x0,3);   // partea plină
+      ctx.fillStyle='#1c1730';ctx.fillRect(kx-3,cy-5,7,11);ctx.fillStyle=v?(on?'#ffd23f':'#ffffff'):'#8a84a8';ctx.fillRect(kx-2,cy-4,5,9);   // butonul
+      ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(kx-2,cy+3,5,2);
+    }else if(it.val){
       txt(it.label,b.x+7,ty,tc,1,'l',sh);
       const v=it.val();
       ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(b.x+b.w-21,b.y+2,15,b.h-4);

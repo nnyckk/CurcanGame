@@ -46,8 +46,8 @@ function updatePlay(){
     if(G.time<=0){G.time=0;die('time');return;}}
   updatePlats();
   updatePlayer();
-  // Nivelul din editor: perete nevăzut la capătul drumului
-  {const dl=LEVELS[G.level];if(dl.custom&&dl.L&&!inRoom()){const mx=dl.L.w*TS-player.w;if(player.x>mx){player.x=mx;player.vx=0;}}}
+  // Nivelul din editor (și 1, 2): perete nevăzut la capătul drumului
+  {const dl=LEVELS[G.level];if(dl.L&&!inRoom()){const mx=dl.L.w*TS-player.w;if(player.x>mx){player.x=mx;player.vx=0;}}}
   // După restaurant: perete nevăzut, la marginea ecranului
   if(goal&&goal.type==='restaurant'&&!inRoom()){const mx=camMax()+W-2-player.w;if(player.x>mx){player.x=mx;player.vx=0;}}
   if(G.state!=='play'){updateFx();return;}
@@ -157,7 +157,7 @@ function updateWin(){
     if(TEST){G.cp=null;startLevel();return;}   // în modul de test nu există meniu
     G.state='title';stopSong();playSong('title');}
 }
-function toggleMusic(){G.music=!G.music;saveSettings();applyAudio();}
+function toggleMusic(){G.music=!G.music;if(G.music&&!G.musVol)G.musVol=VOL_DEF;saveSettings();applyAudio();}   // M: pornită cu volum 0 = treapta obișnuită
 function update(){
   G.t++;
   if(pressed.KeyM)toggleMusic();

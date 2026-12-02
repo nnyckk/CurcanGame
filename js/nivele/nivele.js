@@ -60,3 +60,10 @@ const levelNum=i=>LEVELS.slice(0,i+1).filter(d=>!d.bonus&&!d.arena).length;
 const levelTag=i=>LEVELS[i].bonus?'BONUS':String(levelNum(i));
 const LEVELS=[];   // Nivelurile se adaugă din nivele/*/harta.js
 // id = numele sub care se salvează penele de aur găsite
+// Nivel făcut în editor (date strânse), pus în povestea principală
+function edLevel(def,raw){let L=null;
+  return Object.defineProperties(def,Object.getOwnPropertyDescriptors({   // citit doar la nevoie
+    get L(){return L||(L=edNorm(edUnpack(JSON.parse(JSON.stringify(raw)))));},
+    get theme(){return edTheme(this.L);},get song(){return edSong(this.theme);},
+    get start(){return this.L.start;},get startCave(){return this.L.cstart!=null?this.L.cstart:undefined;},
+    build(){return customBuild(this.L);}}));}

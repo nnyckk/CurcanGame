@@ -107,7 +107,7 @@ const offstage=e=>e.enter&&boss&&(e.x<boss.a0||e.x+e.w>boss.a1);
 // Aruncă o bombă aprinsă în arc, ca să cadă pe jos în tx
 function bossThrowAt(tx){
   const b=boss,hx=b.x+b.w/2,e=makeEnemy('bomb',0,0);
-  e.x=hx-6;e.y=b.y-12;e.active=true;e.sit=true;e.lit=BOMB_SIT_FUSE;e.thrown=true;e.dir=b.dir;
+  e.x=hx-6;e.y=b.y-12;e.active=true;e.sit=true;e.lit=e.litMax=BOMB_SIT_FUSE;e.thrown=true;e.dir=b.dir;
   const g=0.4,vy=-4.5,dyF=12*TS-(e.y+e.h),disc=vy*vy+2*g*dyF,t=disc>0?(-vy+Math.sqrt(disc))/g:40;
   e.vy=vy;e.vx=clamp((tx-hx)/Math.max(12,t),-4,4);enemies.push(e);sfx.fuse();
 }

@@ -53,17 +53,17 @@ function earthShade(){
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x,l=L[i];if(!l)continue;
     D[i]=Math.min(D[i],at(x+1,y,l)+3,at(x,y+1,l)+3,at(x+1,y+1,l)+4,at(x-1,y+1,l)+4);}
   // Pe pixeli: 3 trepte de umbră, cu margini puțin colțuroase
-  const PW=cols*TS,PH=(botRow+T)*TS,[c,g]=mkCanvas(PW,PH),img=g.createImageData(PW,PH),A=SHADE_A.map(a=>a*255);
+  const PW=cols*TS,PH=(botRow+T)*TS,[c,g]=mkCanvas(PW,PH),img=g.createImageData(PW,PH),[cb,gb]=mkCanvas(PW,PH),imb=gb.createImageData(PW,PH),A=SHADE_A.map(a=>a*255);   // față / dealurile din spate
   const cd=(x,y,l)=>{x=Math.max(0,Math.min(w-1,x));y=Math.max(0,Math.min(h-1,y));const i=y*w+x;return L[i]===l?D[i]/3*4:0;};
   for(let Y=0;Y<PH;Y++){const fy=Y/4-0.5,y0=Math.floor(fy),ty=fy-y0;
     for(let X=0;X<PW;X++){const l=layer(grid[(Y>>4)-T][X>>4]);if(!l)continue;
       const fx=X/4-0.5,x0=Math.floor(fx),tx=fx-x0;
       const dd=(cd(x0,y0,l)*(1-tx)+cd(x0+1,y0,l)*tx)*(1-ty)+(cd(x0,y0+1,l)*(1-tx)+cd(x0+1,y0+1,l)*tx)*ty+(vhash(X>>2,Y>>2)%7)-3;
-      const lv=dd<SHADE_STEP[0]?0:dd<SHADE_STEP[1]?1:2,i=(Y*PW+X)*4;
-      img.data[i]=18;img.data[i+1]=8;img.data[i+2]=16;img.data[i+3]=A[lv];}}
-  g.putImageData(img,0,0);SHADE.grid=grid;SHADE.top=topRow;SHADE.bot=botRow;return SHADE.cv=c;
+      const lv=dd<SHADE_STEP[0]?0:dd<SHADE_STEP[1]?1:2,i=(Y*PW+X)*4,o=(l===1?img:imb).data;
+      o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[lv];}}
+  g.putImageData(img,0,0);gb.putImageData(imb,0,0);SHADE.bk=cb;SHADE.grid=grid;SHADE.top=topRow;SHADE.bot=botRow;return SHADE.cv=c;
 }
-function drawEarthShade(cx){const s=earthShade();ctx.drawImage(s,cx,0,W,s.height,0,topRow*TS,W,s.height);}
+function drawEarthShade(cx,back){const f=earthShade(),s=back?SHADE.bk:f;ctx.drawImage(s,cx,0,W,s.height,0,topRow*TS,W,s.height);}
 // Lățimea gurii pasajului, rând cu rând
 const MOUTH=[7,5,4,3,2,2,1,1];
 // Zăpadă sau iarbă întunecată sus în gaura peșterii: doar grosimea stratului, cu marginea de jos neregulată
@@ -95,12 +95,15 @@ function drawTunnel(tx,ty,cx){
       row(tex,j,k,y+j);sh.forEach(([i,c])=>{if(i<=k)P(i,y+j,c);});
       P(0,y+j,d);for(let i=Math.max(k+1,1);i<w;i++)P(i,y+j,d);});}
 }
-function drawTiles(cx){
+const BACK_T='WZY';   // dealurile din spate și pasajul
+function drawTiles(cx,mid){
   const x0=Math.max(0,Math.floor(cx/TS)),x1=Math.min(cols-1,Math.floor((cx+W)/TS));
   const fi=[0,1,2,1][(G.t>>3)%4],mf=tiles.M[fi];
   const cy=inRoom()?0:Math.round(cam.y),y0=Math.max(topRow,Math.floor(cy/TS)-1),y1=Math.min(botRow-1,Math.floor((cy+H+(G.lift||0))/TS)+1);   // doar rândurile din ecran
   const at=tileDraw;
-  for(let ty=y0;ty<=y1;ty++){const row=grid[ty];for(let tx=x0;tx<=x1;tx++){const c=row[tx];if(c==='.')continue;
+  for(const back of [true,false]){
+  if(!back){drawEarthShade(cx,true);if(mid)mid();}
+  for(let ty=y0;ty<=y1;ty++){const row=grid[ty];for(let tx=x0;tx<=x1;tx++){const c=row[tx];if(c==='.'||BACK_T.includes(c)!==back)continue;
     // Placa de gheață se desenează în drawWater
     if(c==='I'){
       if(isCopca(tx-1))drawStake(tx*TS+3-cx);
@@ -123,6 +126,6 @@ function drawTiles(cx){
     if(!img)continue;let oy=0;for(const b of bumps)if(b.tx===tx&&b.ty===ty)oy=b.dn?BUMPY[b.t]>>1:-BUMPY[b.t];   // lovit de sus: se lasă puțin în jos
     ctx.drawImage(img,tx*TS-cx,ty*TS+oy);
     // Iarna: puțină zăpadă pe blocuri, platforme și trepte
-    if(theme.snow&&!inUnder()&&SNOW_CAPPED.includes(c)){const up=at(tx,ty-1);if(!solid(up)&&up!=='=')ctx.drawImage(tiles.cap,tx*TS-cx,ty*TS+oy);}}}
+    if(theme.snow&&!inUnder()&&SNOW_CAPPED.includes(c)){const up=at(tx,ty-1);if(!solid(up)&&up!=='=')ctx.drawImage(tiles.cap,tx*TS-cx,ty*TS+oy);}}}}
   drawEarthShade(cx);
 }

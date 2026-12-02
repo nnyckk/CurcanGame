@@ -10,12 +10,18 @@ function toggleFS(){try{
 }catch(e){}}
 // Setările
 function settingsItems(){return [
-  {label:'MUZICĂ',val:()=>G.music,act:toggleMusic},
-  {label:'EFECTE SONORE',val:()=>G.sfx,act:()=>{G.sfx=!G.sfx;saveSettings();applyAudio();}},
+  {label:'MUZICĂ',slider:{get:()=>G.music?G.musVol:0,set:v=>{G.musVol=v;G.music=v>0;}},act:()=>volStep(MENU.settings[0],1,true)},
+  {label:'EFECTE SONORE',slider:{get:()=>G.sfx?G.sfxVol:0,set:v=>{G.sfxVol=v;G.sfx=v>0;}},act:()=>volStep(MENU.settings[1],1,true)},
   ...(FS_OK?[{label:'ECRAN COMPLET',val:isFS,act:toggleFS}]:[]),
   ...(goldOK()?[{label:'CURCAN DE AUR',gold:true,val:()=>!!G.goldSkin,act:()=>{G.goldSkin=!G.goldSkin;saveSettings();}}]:[]),
   {label:'CONTROALE',sub:true,act:()=>openMenu('controls')},
   {label:'ÎNAPOI',act:()=>menuBack()}];}
+// Sliderul de volum: o treaptă în sus / jos (Enter: în sus, apoi de la 0)
+function volStep(it,d,wrap){const s=it.slider;let v=s.get()+d;if(wrap&&v>VOL_STEPS)v=0;s.set(Math.max(0,Math.min(VOL_STEPS,v)));saveSettings();applyAudio();}
+// Click pe slider: treapta de sub mouse
+function volClick(e,i,drag){const b=menuRects()[i],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,x0=b.x+b.w-VOL_W-8;
+  if(x<x0-6&&!drag){volStep(b.it,1,true);return;}b.it.slider.set(Math.max(0,Math.min(VOL_STEPS,Math.round((x-x0)/VOL_SEG))));saveSettings();applyAudio();}
+const VOL_SEG=6,VOL_W=VOL_STEPS*VOL_SEG;
 // Meniul e deschis: pe ecranul de titlu sau pe pauză, în timpul jocului
 const menuOn=()=>G.state==='title'||(G.state==='play'&&G.paused&&!TEST);
 function pauseOpen(){G.paused=true;sfx.pause();applyAudio();openMenu('pause');}
@@ -61,6 +67,7 @@ const MENU={
 const mainIx=l=>Math.max(0,MENU.main.findIndex(it=>it.label===l));
 // CHANGELOG: ce aduce fiecare versiune, cea mai nouă prima
 const NEWS=[
+  {t:'VERSIUNEA 1.2.6',cats:[{c:'MUZICĂ',items:['Temă nouă, veselă, în meniul de start','Ziua, noaptea, boss-ul și iarna, pe tema nouă','Iarna sună de Crăciun','Toate piesele la același volum']},{c:'SETĂRI',items:['Slider pentru muzică și pentru sunete']},{c:'NIVELURI',items:['Nivelurile 1 și 2 refăcute']},{c:'MOBI',items:['Bomba are mers nou și clipește','Fitilul arde până explodează']},{c:'ANIMAȚII',items:['Explozie nouă, cu urmă pe jos']},{c:'SUNETE',items:['Sunete noi la butoane']},{c:'REPARAȚII',items:['MesoCafe stă în fața dealurilor']}]},
   {t:'VERSIUNEA 1.2.5.2',cats:[{c:'MOBI',items:['Cârtița are codiță și mers nou, mai liniștit','Fermierul și ucenicul nu mai alunecă pe iarbă']},{c:'ANIMAȚII',items:['Curcanul are mers nou, ca o pasăre','Mobii arată mai bine când îi turtești','Furca cade, găleata se răstoarnă']},{c:'EDITOR',items:['Iconița cârtiței are târnăcop']},{c:'REPARAȚII',items:['Furca nu mai rămâne la picioare la atac']}]},
   {t:'VERSIUNEA 1.2.5.1',cats:[{c:'MOBI',items:['Mob nou în editor: ratonul, aruncă cu gunoaie','Fermierii nu mai văd prin dealuri','Dacă li se pare că te-au văzut, vin să vadă']},{c:'NIVELURI',items:['Cârtițe miner în peșteri']},{c:'EDITOR',items:['Hitbox-ul arată cât văd mobii']}]},
   {t:'VERSIUNEA 1.2.5',cats:[{c:'EDITOR',items:['Nivelurile pot urca încă un ecran în sus','Camera urcă după curcan peste rândul 0','Poți desena și sub nivel, ce se vede la dialog']},{c:'MOBI',items:['Ucenicul și fermierul au mers nou','Hitbox-uri mai mici, mai corecte','Cârtița merge și sapă doar când trebuie']},{c:'GRAFICĂ',items:['Textele cu puncte sunt mai mici','Felinarele au un galben mai deschis','Blocurile lovite de sus se lasă în jos']}]},
@@ -107,7 +114,7 @@ function menuHit(e){
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   return menuRects().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
-function menuPick(i){const it=MENU[G.menu][i];if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.blip();return;}it.act();sfx.coin();}
+function menuPick(i){const it=MENU[G.menu][i];if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.tick();return;}it.act();sfx.click();}
 // Mouse-ul peste un buton
 function menuHover(i){G.hover=i;const it=MENU[G.menu][i];if(it&&!it.badge&&!it.pg)G.sel=i;}
 function menuKey(code){
@@ -116,8 +123,9 @@ function menuKey(code){
   if(code==='KeyP'&&G.state==='play'){pauseClose();return;}   // P: înapoi în joc, din orice pagină
   // Săgețile trec doar prin butoanele obișnuite
   const idx=MENU[G.menu].map((it,i)=>it.badge?-1:i).filter(i=>i>=0),n=idx.length;
-  if(code==='ArrowUp'||code==='ArrowDown'){const k=Math.max(0,idx.indexOf(G.sel));G.sel=idx[(k+(code==='ArrowUp'?-1:1)+n)%n];sfx.blip();}
+  if(code==='ArrowUp'||code==='ArrowDown'){const k=Math.max(0,idx.indexOf(G.sel));G.sel=idx[(k+(code==='ArrowUp'?-1:1)+n)%n];sfx.tick();}
   else if(code==='Enter'||code==='Space')menuPick(G.sel);
+  else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].slider){volStep(MENU[G.menu][G.sel],code==='ArrowLeft'?-1:1,false);sfx.tick();}
   else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].val)menuPick(G.sel);
   else if(code==='Escape'||code==='Backspace')menuBack();
 }

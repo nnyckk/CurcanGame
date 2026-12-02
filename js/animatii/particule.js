@@ -18,7 +18,8 @@ function updateFx(){
     else if(p.floor!=null&&p.y>=p.floor&&p.vy>0){p.y=p.floor;p.vy=0;p.vx=0;p.g=0;if(p.toCoin){coins.push({x:p.x,y:p.y,taken:false});sparkle(p.x,p.y);p.life=0;}}}
   parts=parts.filter(p=>p.life>0);
   for(const p of popups){p.y-=0.5;p.t--;}popups=popups.filter(p=>p.t>0);
-  for(const b of booms)b.t++;booms=booms.filter(b=>b.t<24);
+  for(const b of booms)stepBoom(b);booms=booms.filter(b=>b.t<60);
+  for(const s of scorches)s.t++;scorches=scorches.filter(s=>s.t<200);
   for(const b of bumps)b.t++;bumps=bumps.filter(b=>b.t<8);
   if(lakeLife)updateLakeLife();
   if(G.shake>0)G.shake--;

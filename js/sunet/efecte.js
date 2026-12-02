@@ -1,6 +1,6 @@
 'use strict';
 // ===== SUNET: Web Audio și efectele sonore =====
-let AC=null,master,musicG,sfxG,noiseBuf,pulseW,pulse12,echoIn;
+let AC=null,master,musicG,sfxG,noiseBuf,pulseW,pulse12,echoIn,WAVES={};
 function mkPulse(d){const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d);return AC.createPeriodicWave(re,im);}
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return;}
@@ -15,6 +15,9 @@ function initAudio(){
   applyAudio();
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   pulseW=mkPulse(0.25);pulse12=mkPulse(0.125);
+  // Instrumente din armonici: alămuri și viori (boss), clopoței (iarna)
+  const wave=h=>{const re=new Float32Array(h.length+1),im=new Float32Array(h.length+1);h.forEach((a,i)=>im[i+1]=a);return AC.createPeriodicWave(re,im);};
+  WAVES={brass:wave([1,0.8,0.6,0.45,0.3,0.2,0.12]),strings:wave([1,0.5,0.33,0.25,0.2,0.16,0.14,0.12]),bell:wave([1,0.5,0,0.3,0,0,0,0.12])};   // bell: clopoței de Crăciun
   if(seq.pending){const p=seq.pending;seq.pending=null;playSong(p);}
 }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -22,7 +25,7 @@ let SFX_K=1;   // cât de tare (1 = lângă tine), pentru sunetele mobilor
 function tone(type,f,t,dur,vol,dest,f2){
   if(dest===sfxG)vol*=SFX_K;
   const o=AC.createOscillator(),g=AC.createGain();
-  if(type==='pulse')o.setPeriodicWave(pulseW);else if(type==='pulse12')o.setPeriodicWave(pulse12);else o.type=type;
+  if(type==='pulse')o.setPeriodicWave(pulseW);else if(type==='pulse12')o.setPeriodicWave(pulse12);else if(WAVES[type])o.setPeriodicWave(WAVES[type]);else o.type=type;
   o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.006);
   g.gain.exponentialRampToValueAtTime(Math.max(vol*0.35,0.0002),t+dur*0.85);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
@@ -67,6 +70,9 @@ const sfx={
   kick(){if(!AC)return;const t=AC.currentTime;tone('square',260,t,0.06,0.12,sfxG,520);noise(t,0.04,0.12,sfxG,2500);},
   burn(){if(!AC)return;const t=AC.currentTime;noise(t,0.25,0.25,sfxG,1400,'lowpass');tone('square',420,t,0.18,0.09,sfxG,70);},
   blip(){if(!AC)return;tone('pulse',1700,AC.currentTime,0.03,0.05,sfxG);},
+  // Meniul: click = două note scurte care urcă (do, sol); tick = un tic mic de lemn (mutat selecția, slider)
+  click(){if(!AC)return;const t=AC.currentTime;tone('triangle',1046,t,0.06,0.13,sfxG);tone('triangle',1568,t+0.045,0.13,0.11,sfxG);noise(t,0.012,0.04,sfxG,3200,'bandpass');},
+  tick(){if(!AC)return;const t=AC.currentTime;tone('triangle',1250,t,0.03,0.08,sfxG);noise(t,0.012,0.035,sfxG,3200,'bandpass');},
   // Liliacul: trei chițăituri scurte, ascuțite
   bat(){if(!AC)return;const t=AC.currentTime;for(let i=0;i<3;i++)tone('square',2600+Math.random()*900,t+i*0.055,0.035,0.035,sfxG,3800+Math.random()*600);},
   // Picătura care cade: un „plic” rotund
