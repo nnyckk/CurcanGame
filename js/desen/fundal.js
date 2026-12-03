@@ -9,7 +9,7 @@ const BUMPY=[2,4,5,5,4,3,2,1];
 // Ca tileAt, dar vede și rândurile de sub nivel (doar pentru desen)
 const tileDraw=(x,y)=>y>=ROWS&&y<botRow?(x<0||x>=cols?'X':grid[y][x]):tileAt(x,y);
 // Vecinii lângă care pământul nu are margine
-const EARTH_N='GDIXF',EARTH_BLK='BPMHARES';
+const EARTH_N='GDIXF',EARTH_BLK='BPMHARQES';
 const EDGE_CACHE=new Map();
 // Pământ cu margini: contur închis și umbră unde se termină
 // bare = pământ gol deasupra (în peșteră): margine de sus deschisă la culoare și colțuri rotunjite ca la iarbă
@@ -42,10 +42,18 @@ function behindEarth(tx,ty){
 const SHADE={grid:null,cv:null},SHADE_STEP=[12,26],SHADE_A=[0,0.14,0.26];
 function earthShade(){
   if(SHADE.grid===grid&&SHADE.top===topRow&&SHADE.bot===botRow)return SHADE.cv;
-  const T=-topRow,w=cols*4,h=(botRow+T)*4,D=new Float32Array(w*h),L=new Uint8Array(w*h),INF=1e9;
+  const PW=cols*TS,PH=(botRow-topRow)*TS;[SHADE.cv]=mkCanvas(PW,PH);[SHADE.bk]=mkCanvas(PW,PH);
+  shadePaint(0,cols-1);SHADE.grid=grid;SHADE.top=topRow;SHADE.bot=botRow;return SHADE.cv;
+}
+// Doar coloanele schimbate (tile spart, gaură): nu tot nivelul
+function shadeDirty(tx0,tx1){if(SHADE.grid!==grid||!SHADE.cv)return;shadePaint(Math.max(0,tx0-2),Math.min(cols-1,tx1+2));}
+// Umbra pe coloanele ox0..ox1; distanța se calculează cu 3 coloane în plus de fiecare parte
+function shadePaint(ox0,ox1){
+  const cx0=Math.max(0,ox0-3),cx1=Math.min(cols-1,ox1+3);
+  const T=-topRow,w=(cx1-cx0+1)*4,h=(botRow+T)*4,D=new Float32Array(w*h),L=new Uint8Array(w*h),INF=1e9;
   // Fiecare strat are umbra lui: 1 = pământul din față, 2 = dealul din spate, 3 = cel și mai din spate
   const layer=c=>c==='G'||c==='D'?1:c==='Z'?2:c==='W'?3:0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=layer(grid[(y>>2)-T][x>>2]);L[y*w+x]=l;D[y*w+x]=l?INF:0;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=layer(grid[(y>>2)-T][(x>>2)+cx0]);L[y*w+x]=l;D[y*w+x]=l?INF:0;}
   // Distanța până la marginea propriului strat (două treceri); alt strat contează ca loc gol
   const at=(x,y,l)=>x<0||x>=w||y>=h||y<0?INF:L[y*w+x]===l?D[y*w+x]:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=L[i];if(!l)continue;
@@ -53,15 +61,16 @@ function earthShade(){
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x,l=L[i];if(!l)continue;
     D[i]=Math.min(D[i],at(x+1,y,l)+3,at(x,y+1,l)+3,at(x+1,y+1,l)+4,at(x-1,y+1,l)+4);}
   // Pe pixeli: 3 trepte de umbră, cu margini puțin colțuroase
-  const PW=cols*TS,PH=(botRow+T)*TS,[c,g]=mkCanvas(PW,PH),img=g.createImageData(PW,PH),[cb,gb]=mkCanvas(PW,PH),imb=gb.createImageData(PW,PH),A=SHADE_A.map(a=>a*255);   // față / dealurile din spate
+  const PW=(ox1-ox0+1)*TS,PH=(botRow+T)*TS,OX=ox0*TS,QX=cx0*TS,g=SHADE.cv.getContext('2d'),gb=SHADE.bk.getContext('2d');
+  const img=g.createImageData(PW,PH),imb=gb.createImageData(PW,PH),A=SHADE_A.map(a=>a*255);   // față / dealurile din spate
   const cd=(x,y,l)=>{x=Math.max(0,Math.min(w-1,x));y=Math.max(0,Math.min(h-1,y));const i=y*w+x;return L[i]===l?D[i]/3*4:0;};
   for(let Y=0;Y<PH;Y++){const fy=Y/4-0.5,y0=Math.floor(fy),ty=fy-y0;
-    for(let X=0;X<PW;X++){const l=layer(grid[(Y>>4)-T][X>>4]);if(!l)continue;
-      const fx=X/4-0.5,x0=Math.floor(fx),tx=fx-x0;
-      const dd=(cd(x0,y0,l)*(1-tx)+cd(x0+1,y0,l)*tx)*(1-ty)+(cd(x0,y0+1,l)*(1-tx)+cd(x0+1,y0+1,l)*tx)*ty+(vhash(X>>2,Y>>2)%7)-3;
+    for(let X=0;X<PW;X++){const AX=X+OX,l=layer(grid[(Y>>4)-T][AX>>4]);if(!l)continue;
+      const fx=(AX-QX)/4-0.5,x0=Math.floor(fx),tx=fx-x0;
+      const dd=(cd(x0,y0,l)*(1-tx)+cd(x0+1,y0,l)*tx)*(1-ty)+(cd(x0,y0+1,l)*(1-tx)+cd(x0+1,y0+1,l)*tx)*ty+(vhash(AX>>2,Y>>2)%7)-3;
       const lv=dd<SHADE_STEP[0]?0:dd<SHADE_STEP[1]?1:2,i=(Y*PW+X)*4,o=(l===1?img:imb).data;
       o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[lv];}}
-  g.putImageData(img,0,0);gb.putImageData(imb,0,0);SHADE.bk=cb;SHADE.grid=grid;SHADE.top=topRow;SHADE.bot=botRow;return SHADE.cv=c;
+  g.putImageData(img,OX,0);gb.putImageData(imb,OX,0);   // înlocuiește doar fâșia
 }
 function drawEarthShade(cx,back){const f=earthShade(),s=back?SHADE.bk:f;ctx.drawImage(s,cx,0,W,s.height,0,topRow*TS,W,s.height);}
 // Lățimea gurii pasajului, rând cu rând
@@ -111,7 +120,7 @@ function drawTiles(cx,mid){
       continue;}
     // Blocul-slot se desenează o singură dată
     if(c==='S'||c==='E'){if(at(tx-1,ty)!==c&&at(tx,ty-1)!==c)drawSlotBlock(tx*TS-cx,ty*TS,c==='E');continue;}
-    let img=(c==='M'||c==='H')?mf:c==='A'?tiles.A[fi]:c==='R'?tiles.R[fi]:c==='P'?tiles.B:c==='F'&&at(tx,ty-1)==='F'?tiles.F2:tiles[c];   // V nu are desen
+    let img=(c==='M'||c==='H')?mf:c==='A'?tiles.A[fi]:c==='R'?tiles.R[fi]:c==='Q'?tiles.Q[fi]:c==='P'?tiles.B:c==='F'&&at(tx,ty-1)==='F'?tiles.F2:tiles[c];   // V nu are desen
     if(c==='G'||c==='D')img=earthBase(c,tx,ty);else if(c==='Z')img=zImg(tx,ty);else if(c==='W')img=wImg(tx,ty);
     if(c==='Y'){drawTunnel(tx,ty,cx);continue;}
     if(c==='G'||c==='D'){const u=behindEarth(tx,ty);if(u)ctx.drawImage(u,tx*TS-cx,ty*TS);}

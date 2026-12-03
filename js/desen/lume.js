@@ -13,6 +13,7 @@ function drawWorld(){
   if(night){ctx=shadeCtx;ctx.setTransform(1,0,0,1,0,-cy);ctx.clearRect(0,cy,W,H);}
   const drawItem=it=>{
     const gx=Math.round(it.x-cx),gy=Math.round(it.y),ice=it.type==='ice',berry=it.type==='berry'||ice;
+    if(it.type==='wind'){if(night&&!(it.rise>0))glow(gx+4,gy+5,13,'235,245,255',0.5);ctx.drawImage(DANDELION,gx,gy);return;}   // păpădia: fără aură
     // Aură care pulsează: aurie pentru grăunte
     if(night&&!(it.rise>0))glow(gx+5,gy+5,15+Math.sin(G.t*0.15)*1.5,ice?'140,210,255':berry?'255,80,60':'255,210,90',0.6);
     else{ctx.globalAlpha=(berry?0.34:0.28)+0.12*Math.sin(G.t*(berry?0.3:0.2));pcirc(ctx,gx+5,gy+5,9+Math.round(Math.sin(G.t*0.15)),ice?'#7fd0ff':berry?'#ff4a3a':'#ffe060');ctx.globalAlpha=1;}
@@ -43,6 +44,7 @@ function drawWorld(){
   if(!night){drawCoins();drawGolds(cx);}
   // Noaptea, bomba aprinsă luminează: nu primește umbra
   const litBomb=e=>night&&e.type==='bomb'&&e.lit>0&&!e.sink;
+  drawCurrents(cx);   // curenții de aer, în spatele personajelor
   for(const e of enemies)if((e.active||(e.x-cx<W+24))&&!litBomb(e)&&!entering(e))drawEnemy(e,cx);
   drawTrash(cx);   // gunoaiele aruncate de ratoni
   drawBoss(cx);
@@ -77,6 +79,7 @@ function drawWorld(){
   for(const b of booms)drawBoom(b,cx);
   for(const p of parts){
     if(p.type==='coin'){drawCoin(p.x-cx,p.y,G.t*0.3);continue;}
+    if(p.type==='wisp'){drawWisp(p,cx);continue;}   // dungile de vânt
     if(p.type==='bucket'){drawBucket(p,cx);continue;}
     if(p.type==='twinkle'){const x=Math.round(p.x-cx),y=Math.round(p.y),k=p.life/p.max,r=k>0.3&&k<0.7?1:0;ctx.fillStyle='#ffe27a';ctx.fillRect(x-r,y,r*2+1,1);ctx.fillRect(x,y-r,1,r*2+1);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,1,1);continue;}   // sclipirea cheii: o cruciuliță
     if(p.type==='gold'){ctx.globalAlpha=Math.min(1,p.life/(p.max*0.4));ctx.drawImage(GOLD_PANA,Math.round(p.x-cx)-3,Math.round(p.y)-7);ctx.globalAlpha=1;continue;}

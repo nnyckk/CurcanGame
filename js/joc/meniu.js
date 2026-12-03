@@ -67,6 +67,8 @@ const MENU={
 const mainIx=l=>Math.max(0,MENU.main.findIndex(it=>it.label===l));
 // CHANGELOG: ce aduce fiecare versiune, cea mai nouă prima
 const NEWS=[
+  {t:'VERSIUNEA 1.2.7',cats:[{c:'PUTERI',items:['Putere nouă: păpădia, din blocul alb','Curcanul aviator planează cât ții săritura','Lovitura în pământ face o rafală de vânt']},{c:'EDITOR',items:['Blocul cu păpădie, la Bloc cu putere','Forma aviator, în Test','Curent de aer, în orice direcție']},{c:'REPARAȚII',items:['Țurțurii nu mai cad prin cărămizi și blocuri','Blocul de foc se sparge și de sus','Cărămizile se sparg fără sacadare']}]},
+  {t:'VERSIUNEA 1.2.6.1',cats:[{c:'ANIMAȚII',items:['Curcanul se întinde puțin când sare','Și se turtește ușor când aterizează']},{c:'EDITOR',items:['„De aici”: alegi pe hartă unde pornești']}]},
   {t:'VERSIUNEA 1.2.6',cats:[{c:'MUZICĂ',items:['Temă nouă, veselă, în meniul de start','Ziua, noaptea, boss-ul și iarna, pe tema nouă','Iarna sună de Crăciun','Toate piesele la același volum']},{c:'SETĂRI',items:['Slider pentru muzică și pentru sunete']},{c:'NIVELURI',items:['Nivelurile 1 și 2 refăcute']},{c:'MOBI',items:['Bomba are mers nou și clipește','Fitilul arde până explodează']},{c:'ANIMAȚII',items:['Explozie nouă, cu urmă pe jos']},{c:'SUNETE',items:['Sunete noi la butoane']},{c:'REPARAȚII',items:['MesoCafe stă în fața dealurilor']}]},
   {t:'VERSIUNEA 1.2.5.2',cats:[{c:'MOBI',items:['Cârtița are codiță și mers nou, mai liniștit','Fermierul și ucenicul nu mai alunecă pe iarbă']},{c:'ANIMAȚII',items:['Curcanul are mers nou, ca o pasăre','Mobii arată mai bine când îi turtești','Furca cade, găleata se răstoarnă']},{c:'EDITOR',items:['Iconița cârtiței are târnăcop']},{c:'REPARAȚII',items:['Furca nu mai rămâne la picioare la atac']}]},
   {t:'VERSIUNEA 1.2.5.1',cats:[{c:'MOBI',items:['Mob nou în editor: ratonul, aruncă cu gunoaie','Fermierii nu mai văd prin dealuri','Dacă li se pare că te-au văzut, vin să vadă']},{c:'NIVELURI',items:['Cârtițe miner în peșteri']},{c:'EDITOR',items:['Hitbox-ul arată cât văd mobii']}]},
@@ -160,7 +162,7 @@ cv.addEventListener('wheel',e=>{if(menuOn()&&G.menu==='mine'){e.preventDefault()
 function playCustom(s){
   let L=null;try{L=edNorm(s.L);}catch(e){}if(!L)return;
   G.story=null;CUSTOM.bonus=false;
-  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.lives=3;G.score=0;G.coins=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
+  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
   G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;
   edUse(L);G.level=CUSTOM_IX;G.custRun=true;G.custId=s.id;stopSong();toIntro(true);
 }
@@ -182,7 +184,7 @@ function playStory(s){
 }
 // De la primul nivel: 3 vieți, scor zero (și după ce pierzi toate viețile)
 function storyRestart(){
-  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.lives=3;G.score=0;G.coins=0;G.tip=null;G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;
+  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.tip=null;G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;
   stopSong();storyLevel(0);
 }
 function storyLevel(i){

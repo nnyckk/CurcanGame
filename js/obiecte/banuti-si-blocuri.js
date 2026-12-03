@@ -24,11 +24,13 @@ function addCoin(x,y){
 function hitBlock(tx,ty,top){
   const c=tileAt(tx,ty),dn=!!top&&!solid(tileAt(tx,ty+1)),iy=dn?ty*TS+5:ty*TS;
   noiseAt(tx*TS+8,ty*TS+8,4*TS);   // bufnitura trezește
-  if(c==='M'||c==='H'||c==='A'||c==='R'){
+  if(c==='M'||c==='H'||c==='A'||c==='R'||c==='Q'){
     grid[ty][tx]='U';bumps.push({tx,ty,t:0,dn:!!top});
     if(c==='M'){parts.push(dn?{type:'coin',x:tx*TS+8,y:(ty+1)*TS+4,vx:0,vy:0.8,g:0.1,life:14,max:14}:{type:'coin',x:tx*TS+8,y:ty*TS-6,vx:0,vy:-3.6,g:0.35,life:16,max:16});addCoin(tx*TS+8,dn?(ty+1)*TS+8:ty*TS);}
     // Blocul de gheață: mereu afina înghețată
     else if(c==='A'){items.push({type:'ice',x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:1});sfx.sprout();}
+    // Blocul cu păpădie
+    else if(c==='Q'){items.push({type:'wind',x:tx*TS+4,y:iy,w:9,h:11,vx:0,vy:0,rise:11,down:dn,dir:player.face||1});sfx.sprout();}
     // Blocul de foc: mereu boaba de foc
     else if(c==='R'){items.push({type:'berry',x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:1});sfx.sprout();}
     // Curcan mic → grăunte auriu
@@ -39,7 +41,7 @@ function hitBlock(tx,ty,top){
   else if(c==='E'){sfx.bump();cafeBonk();}   // blocul-slot gol
   else if(c==='N')noteHit(tx,ty);   // blocurile lui Moș
   else sfx.bump();
-  if(!'MHARBPVS'.includes(c))return;   // doar blocurile pline lovesc ce e deasupra; pământul și blocul gol nu
+  if(!'MHARQBPVS'.includes(c))return;   // doar blocurile pline lovesc ce e deasupra; pământul și blocul gol nu
   for(const e of enemies){if(e.dead||e.remove||!e.active)continue;
     if(!moleSafe(e)&&overlap(e,{x:tx*TS,y:ty*TS-4,w:TS,h:5})){if(e.frozen)shatter(e,200);else if(e.type==='man')killMan(e,2,200);else lightBomb(e);}}
 }
@@ -51,7 +53,8 @@ function brickBack(tx,ty){
 }
 function breakBrick(tx,ty){
   const gold=grid[ty][tx]==='P';
-  grid[ty][tx]=brickBack(tx,ty);SHADE.grid=null;sfx.brk();addScore(50);if(gold)goldFromTile(tx,ty);
+  const nb=brickBack(tx,ty);grid[ty][tx]=nb;if(nb==='Z'||nb==='W')shadeDirty(tx,tx);   // umbra se schimbă doar dacă apare deal în spate
+  sfx.brk();addScore(50);if(gold)goldFromTile(tx,ty);
   [[-1,-4],[1,-4],[-1,-2.5],[1,-2.5]].forEach(([vx,vy],i)=>parts.push({x:tx*TS+4+(i%2)*8,y:ty*TS+4+(i>>1)*8,vx:vx*1.3,vy,g:0.3,life:50,max:50,col:'#c98a4b',s:4,edge:'#6a3a1a'}));
 }
 function drawCoin(x,y,phase){const w=Math.max(2,Math.round(12*Math.abs(Math.cos(G.t*0.07+phase))));ctx.drawImage(COIN,Math.round(x-w/2),Math.round(y-6),w,12);}

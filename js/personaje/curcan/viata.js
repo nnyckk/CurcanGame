@@ -7,14 +7,14 @@ function hurt(dir=0){
   markHurt();
   if(!player.big){die();return;}
   // Curcanul de foc pierde întâi costumul
-  if(player.fire){player.fire=false;G.morph='fire';}else if(player.ice){player.ice=false;G.morph='ice';}else{setBig(false);G.morph='size';}
+  if(player.fire){player.fire=false;G.morph='fire';}else if(player.ice){player.ice=false;G.morph='ice';}else if(player.wind){player.wind=false;G.morph='wind';}else{setBig(false);G.morph='size';}
   G.growT=48;player.inv=120;sfx.shrink();G.shake=6;
 }
 // cause = cum ai murit: 'hit', 'water', 'pit', 'time'
 function die(cause='hit'){
   if(player.dead)return;player.dead=true;G.lastDeath=cause;G.lvlDeaths=(G.lvlDeaths||0)+1;MOS.deaths++;mosSave();
   markHurt();G.runDeaths=(G.runDeaths||0)+1;   // NEMURITOR: tot jocul fără nicio viață pierdută
-  G.carryBig=false;G.carryFire=false;G.carryIce=false;feathers=[];G.state='dying';G.stateT=0;
+  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;feathers=[];G.state='dying';G.stateT=0;
   stopSong();playSong('death');player.vx=0;player.vy=0;
 }
 // Curcanul cade în apă: pleoscăie

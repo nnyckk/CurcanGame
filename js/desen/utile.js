@@ -1,10 +1,15 @@
 'use strict';
 // ===== DESEN: utilitare =====
 // Lumină „aditivă” care se stinge spre margini
+// Strălucirile: fiecare mărime/culoare se desenează o dată, apoi se refolosește
+const GLOW_CACHE=new Map();
+function glowImg(r,rgb,a){const k=r+'|'+rgb+'|'+a;let c=GLOW_CACHE.get(k);if(c)return c;
+  if(GLOW_CACHE.size>96)GLOW_CACHE.clear();const [cv,g]=mkCanvas(r*2,r*2),al=a/20,gr=g.createRadialGradient(r,r,0,r,r,r);
+  gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(0.45,`rgba(${rgb},${al*0.35})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);GLOW_CACHE.set(k,cv);return cv;}
 function glow(x,y,r,rgb,a){
-  const gr=ctx.createRadialGradient(x,y,0,x,y,r);
-  gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(0.45,`rgba(${rgb},${a*0.35})`);gr.addColorStop(1,`rgba(${rgb},0)`);
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.globalCompositeOperation='source-over';
+  r=Math.max(1,Math.round(r));const img=glowImg(r,rgb,Math.round(a*20));
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(img,Math.round(x-r),Math.round(y-r));ctx.globalCompositeOperation='source-over';
 }
 function panel(x,y,w,h){ctx.fillStyle='rgba(16,8,32,0.85)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffcf40';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y+h-2,w,2);ctx.fillRect(x,y,2,h);ctx.fillRect(x+w-2,y,2,h);}
 // Casetă în stilul meniului: colțuri rotunjite, contur

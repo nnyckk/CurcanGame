@@ -74,7 +74,7 @@ const ELS=[
   {g:'obiecte',id:'gopen',name:'Pană vizibilă'},{g:'obiecte',id:'gbrick',name:'Pană în cărămidă'},{g:'obiecte',id:'ghidden',name:'Pană ascunsă'},
   {g:'obiecte',id:'cage',name:'Colivie'},
   {g:'final',id:'sign',name:'Semn de final',px:'sign'},{g:'final',id:'rest',name:'Restaurant',px:'rest'},{g:'final',id:'cafe',name:'MesoCafé',px:'cafe'},
-  {g:'platforme',id:'=',name:'Scândură'},{g:'platforme',id:'mvx',name:'Se mișcă ↔'},{g:'platforme',id:'mvy',name:'Se mișcă ↕'},{g:'platforme',id:'fall',name:'Cade'},
+  {g:'platforme',id:'=',name:'Scândură'},{g:'platforme',id:'mvx',name:'Se mișcă ↔'},{g:'platforme',id:'mvy',name:'Se mișcă ↕'},{g:'platforme',id:'fall',name:'Cade'},{g:'platforme',id:'wind',name:'Curent de aer'},
   {g:'inamici',id:'boy',name:'Ucenic'},{g:'inamici',id:'man',name:'Fermier'},{g:'inamici',id:'bomb',name:'Bombă'},{g:'inamici',id:'mole',name:'Cârtița miner'},{g:'inamici',id:'racc',name:'Raton'},
   {g:'pestera',id:'cavein',name:'Intrare',px:'cavein'},{g:'pestera',id:'caveout',name:'Ieșire',px:'caveout'},
   {g:'decor',id:'gem',name:'Cristal',px:'gem'},{g:'decor',id:'bat',name:'Liliac',px:'bat'},
@@ -93,15 +93,15 @@ const CATS=[
   {id:'final',name:'Locuri',px:'rest',zone:'main',tip:'Clădirile și semnele: semnul de final, restaurantul și MesoCafé.'}];
 const cat={main:'teren',cave:'cteren'};   // categoria deschisă, pe fiecare zonă
 let gridOn=true;try{gridOn=localStorage.getItem('curcan_editor_grila')!=='0';}catch(e){}
-const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','start','cage','cp','mole','racc']);
+const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','wind','start','cage','cp','mole','racc']);
 const CAPT_NAMES=['Doamna Glu-Glu',"Conu' Gușălan",'Nenea Penel','Nenea Țepoșel','Tanti Pufoaica'];
 // Mărimea iconiței în panou
-const ICON_K={boy:2,man:2,bomb:2,mole:2,racc:2,start:2,coin:2,gopen:2,cage:0.85,mvx:1,mvy:1,fall:1};
+const ICON_K={boy:2,man:2,bomb:2,mole:2,racc:2,start:2,coin:2,gopen:2,cage:0.85,mvx:1,mvy:1,fall:1,wind:2};
 // Opțiunile elementelor (lățimea platformei, raza, curcanul din colivie)
-const POWER={normal:'H',ice:'A',fire:'R'},POWER_NAMES={normal:'Normală',ice:'Gheață',fire:'Foc'};
-const kindOf=c=>c==='A'?'ice':c==='R'?'fire':'normal';
+const POWER={normal:'H',ice:'A',fire:'R',wind:'Q'},POWER_NAMES={normal:'Normală',ice:'Gheață',fire:'Foc',wind:'Păpădie'};
+const kindOf=c=>c==='A'?'ice':c==='R'?'fire':c==='Q'?'wind':'normal';
 const spikeDir=c=>({v:'down','<':'left','>':'right'})[c]||'up';
-const OPT={'^':{dir:'up'},H:{kind:'normal'},mvx:{w:3,range:6,speed:3},mvy:{w:3,range:4,speed:3},fall:{w:1},cage:{capt:0},gem:{sz:1,c:0},cafe:{game:'slot'}};
+const OPT={'^':{dir:'up'},H:{kind:'normal'},mvx:{w:3,range:6,speed:3},mvy:{w:3,range:4,speed:3},fall:{w:1},wind:{dir:'up',speed:3},cage:{capt:0},gem:{sz:1,c:0},cafe:{game:'slot'}};
 const CAFE_GAMES=[{id:'slot',name:'Blocul-slot',px:'slot',d:'Dai cu capul în bloc fix când arată ce vrei.'},
   {id:'cups',name:'Ghicește ceșcuța',px:'cup',d:'Moș ascunde premiul sub o ceașcă și le amestecă.'},
   {id:'blocks',name:'Blocurile lui Moș',px:'note',d:'Moș aprinde blocurile într-o ordine; tu le lovești la fel. Trei runde.'},
@@ -149,7 +149,7 @@ const isSnow=()=>L.biome==='iarna';
 const zone=()=>region==='cave'&&L.cave?L.cave:L;   // drumul sau camera peșterii
 const inMain=()=>zone()===L;
 // Peștera: tavanul deasupra click-ului (rândul de sub el) și podeaua de dedesubt
-const CSOL='DXBMHAR';
+const CSOL='DXBMHARQ';
 function hangRow(z,x,y){if(CSOL.includes(z.grid[y][x]))return -1;let r=y;while(r>0&&!CSOL.includes(z.grid[r-1][x]))r--;return r>0?r:-1;}
 function floorRow(z,x,y){if(CSOL.includes(z.grid[y][x]))return -1;let r=y;while(r<ED_ROWS&&!CSOL.includes(z.grid[r][x]))r++;return r<ED_ROWS?r:-1;}
 // Cristalul din pătrățelul (x, y)
@@ -166,6 +166,7 @@ const hitCage=(x,y)=>{const c=zone().cage;return !!c&&x===c.x&&y>=c.y-3&&y<c.y;}
 const hitGoal=(x,y)=>L.goal&&(L.goal.type==='sign'?x>=L.goal.x&&x<=L.goal.x+4&&y>=8:x>=L.goal.x&&x<=L.goal.x+11&&y>=7);
 const hitCafe=(x,y)=>L.cafe&&x>=L.cafe.x&&x<=L.cafe.x+5&&y>=6;
 const hitPlat=(x,y)=>zone().plats.find(p=>y===p.y&&x>=p.x&&x<p.x+p.w);
+const hitWind=(x,y)=>(zone().winds||[]).find(c=>x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h);
 const hitHole=(x,y)=>L.cave&&y>=12?(x>=L.cave.x&&x<=L.cave.x+1?'x':x>=L.cave.x2&&x<=L.cave.x2+1?'x2':null):null;
 // Ce obiect se poate muta din pătrățelul (x, y)
 function pick(x,y){
@@ -177,6 +178,7 @@ function pick(x,y){
   const p=hitPlat(x,y);if(p)return p.w>1&&x===p.x+p.w-1?{k:'pwidth',o:p}:{k:'plat',o:p,dx:x-p.x};
   if(hitCage(x,y))return {k:'cage'};
   if(hitCp(x,y))return {k:'cp',v:x};
+  {const c=hitWind(x,y);if(c)return x===c.x+c.w-1&&y===c.y+c.h-1&&c.w*c.h>1?{k:'wsize',o:c}:{k:'wind',o:c,dx:x-c.x,dy:y-c.y};}   // curentul: colțul = mărimea
   if(!inMain()){for(const k of ['in','out']){const H=z[k+'H']||6;if(x>=z[k]&&x<=z[k]+1&&y===H-1)return {k:'shaft',s:k};}   // mânerul puțului
     if(L.cstart===x){const sr=startRow(x,z);if(y>=sr-1&&y<=sr)return {k:'start'};}return null;}
   if(L.cstart==null){const sr=startRow(L.start);if(x===L.start&&y>=sr-1&&y<=sr)return {k:'start'};}
@@ -210,6 +212,8 @@ function moveTo0(d,x,y){
   if(d.k==='cage'){const z=zone(),c=z.cage,ny=Math.min(13,y+1);if(!c||(c.x===x&&c.y===ny))return false;const why=edCageWhy(z,x,ny);if(why){status(why,5000);return false;}c.x=x;c.y=ny;return true;}
   if(d.k==='range'){const p=d.o,W=zone().w,r=Math.max(1,p.ax==='x'?Math.min(x-(p.x+p.w-1),W-p.x-p.w):Math.min(y-p.y,13-p.y));if(r===p.range)return false;p.range=r;return true;}
   if(d.k==='pwidth'){const p=d.o,W=zone().w,w=Math.max(1,Math.min(x-p.x+1,W-p.x));if(w===p.w)return false;p.w=w;if(p.kind==='move'&&p.ax==='x')p.range=Math.max(1,Math.min(p.range,W-p.x-w));return true;}
+  if(d.k==='wind'){const c=d.o,W=zone().w,nx=Math.max(0,Math.min(W-c.w,x-d.dx)),ny=Math.max(zTop(),Math.min(ED_ROWS-c.h,y-d.dy));if(c.x===nx&&c.y===ny)return false;c.x=nx;c.y=ny;return true;}
+  if(d.k==='wsize'){const c=d.o,w=Math.max(1,Math.min(x-c.x+1,zone().w-c.x)),h=Math.max(1,Math.min(y-c.y+1,ED_ROWS-c.y));if(c.w===w&&c.h===h)return false;c.w=w;c.h=h;return true;}
   if(d.k==='plat'){const nx=Math.max(0,Math.min(zone().w-1,x-d.dx));if(d.o.x===nx&&d.o.y===y)return false;d.o.x=nx;d.o.y=y;return true;}
   if(d.k==='hole'){const nx=Math.max(0,Math.min(L.w-2,x)),o=d.h==='x'?L.cave.x2:L.cave.x;if(L.cave[d.h]===nx||Math.abs(nx-o)<2)return false;L.cave[d.h]=nx;return true;}
   if(d.k==='cp'){const z=zone();if(z.cps.includes(x)||(!inMain()&&(x<1||x>z.w-2)))return false;const i=z.cps.indexOf(d.v);if(i<0)return false;z.cps[i]=x;d.v=x;return true;}
@@ -328,6 +332,10 @@ function fillRect(a,b,erase){
 let last=null,rect0=null,drag=null,plat0=null;
 const isPlatTool=()=>tool.mode==='paint'&&['mvx','mvy','fall'].includes(tool.el);
 const isPoolTool=()=>tool.mode==='paint'&&tool.el==='pool'&&!inMain();
+const isWindTool=()=>tool.mode==='paint'&&tool.el==='wind';
+// Curentul de aer: dreptunghiul tras (un click = un pătrat)
+function placeWind(a,b){const z=zone();z.winds=z.winds||[];if(z.winds.length>=ED_WIND_MAX){status('Cel mult '+ED_WIND_MAX+' curenți de aer pe zonă.');return false;}
+  const r=normR(a,b),c={x:r.x0,y:r.y0,w:r.x1-r.x0+1,h:r.y1-r.y0+1,dir:OPT.wind.dir,speed:OPT.wind.speed};z.winds.push(c);sel={k:'wind',o:c};return true;}
 // Lungimea: cât ai tras (un click = lungimea din opțiuni)
 function placePlat(a,b){
   const e=tool.el,o=OPT[e],x=Math.min(a.x,b.x),w=a.x===b.x?o.w:Math.abs(b.x-a.x)+1,y=a.y;
@@ -355,8 +363,9 @@ function elAt(x,y){
   const d=pick(x,y),z=zone();
   if(d){if(d.k==='ent')return d.o.t;if(d.k==='coin')return 'coin';if(d.k==='gold')return {open:'gopen',brick:'gbrick',hidden:'ghidden'}[d.o.kind];
     if(['plat','pwidth','range'].includes(d.k))return d.o.kind==='fall'?'fall':d.o.ax==='x'?'mvx':'mvy';
+    if(d.k==='wind'||d.k==='wsize')return 'wind';
     if(d.k==='hole')return d.h==='x'?'cavein':'caveout';if(d.k==='goal')return L.goal.type==='sign'?'sign':'rest';return d.k;}
-  const c=z.grid[y][x];if(c!=='.')return c==='A'||c==='R'?'H':'v<>'.includes(c)?'^':c;
+  const c=z.grid[y][x];if(c!=='.')return c==='A'||c==='R'||c==='Q'?'H':'v<>'.includes(c)?'^':c;
   return inMain()&&y>=12&&z.grid[12][x]==='.'&&z.grid[13][x]==='.'?'water':null;
 }
 // Pipeta: ce e sub cursor devine elementul pensulei
@@ -371,7 +380,7 @@ function pickAt(x,y){
 }
 function pointAt(x,y){
   const d=pick(x,y);
-  sel=d&&['plat','pwidth','range'].includes(d.k)?{k:'plat',o:d.o}:d&&d.k==='cage'?{k:'cage'}:d&&d.k==='cafe'?{k:'cafe'}:null;
+  sel=d&&['plat','pwidth','range'].includes(d.k)?{k:'plat',o:d.o}:d&&(d.k==='wind'||d.k==='wsize')?{k:'wind',o:d.o}:d&&d.k==='cage'?{k:'cage'}:d&&d.k==='cafe'?{k:'cafe'}:null;
   if(!d&&'HAR^v<>'.includes(zone().grid[y][x]))sel={k:'tile',x,y,z:region};
   if(!d&&!inMain()){const g=gemAt(L.cave,x,y);if(g&&typeof g!=='number')sel={k:'gem',o:g};}   // cristalul: îi schimbi mărimea și culoarea   // blocul cu putere: îi schimbi puterea
   insp=elAt(x,y);if(!insp)status('Aici nu e nimic.');
@@ -410,17 +419,20 @@ function dragChunk(x,y){
 function marks(){
   let hi=null;
   if(sel&&sel.k==='plat'&&zone().plats.includes(sel.o)){const p=sel.o;hi={x0:p.x,y0:p.y,x1:p.x+p.w-1,y1:p.y};}
+  else if(sel&&sel.k==='wind'&&(zone().winds||[]).includes(sel.o)){const c=sel.o;hi={x0:c.x,y0:c.y,x1:c.x+c.w-1,y1:c.y+c.h-1};}
   else if(sel&&sel.k==='cage'&&zone().cage){const c=zone().cage;hi={x0:c.x,y0:c.y-3,x1:c.x,y1:c.y-1};}
   send('edMarks',{sel:selR,hi:tool.mode==='pointer'?hi:null});
 }
 function clearSel(){if(selR||marq){selR=null;marq=null;marks();}}
-function delSel(){if(!selR||playing)return;begin();cutR(selR);selR=null;marks();commit();}
+function delSel(){if(!selR&&sel&&sel.k==='wind'&&!playing){begin();const z=zone();z.winds=z.winds.filter(c=>c!==sel.o);sel=null;marks();commit();return;}   // curentul ales
+  if(!selR||playing)return;begin();cutR(selR);selR=null;marks();commit();}
 // Pointer: cursorul de mutare peste ce se poate trage
 function ptrCursor(p){let c='';
   if(!playing&&tool.mode==='pointer'&&(p.r||'main')===region&&p.x>=0&&p.y>=zTop()){const z=zone();if(pick(p.x,p.y)||inR(selR,p.x,p.y)||(z.grid[p.y]&&z.grid[p.y][p.x]!=='.'))c='move';}
   try{frame.contentDocument.body.style.cursor=c;}catch(e){}}
 function onPtr(p){
   hover=p;showPos();ptrCursor(p);
+  if(placing&&!playing){if(p.t==='down'){if(p.b===0)play({x:p.x,y:p.y,r:p.r||'main'});else setPlacing(false);}return;}   // De aici
   if(playing||p.t==='hover'||(p.r||'main')!==region){drawMap();return;}
   const erase=p.b===2||tool.mode==='erase';
   if(tool.mode==='pick'&&!erase){if(p.t==='down')pickAt(p.x,p.y);return;}
@@ -444,7 +456,7 @@ function onPtr(p){
   if(p.t==='down'){
     begin();last={x:p.x,y:p.y};
     if(tool.mode==='rect'){rect0={x:p.x,y:p.y};return;}
-    if((isPlatTool()||isPoolTool())&&!erase){plat0={x:p.x,y:p.y};return;}   // platforma, balta: se pun când dai drumul
+    if((isPlatTool()||isPoolTool()||isWindTool())&&!erase){plat0={x:p.x,y:p.y};return;}   // platforma, balta: se pun când dai drumul
     if(applyAt(p.x,p.y,erase,true))commit();
     return;}
   if(p.t==='move'){
@@ -453,7 +465,7 @@ function onPtr(p){
     last={x:p.x,y:p.y};return;}
   if(p.t==='up'){
     if(tool.mode==='rect'&&rect0){if(fillRect(rect0,p,erase))commit();rect0=null;}
-    if(plat0){if(isPoolTool()?placePool(plat0,p):placePlat(plat0,p))commit();plat0=null;}
+    if(plat0){if(isPoolTool()?placePool(plat0,p):isWindTool()?placeWind(plat0,p):placePlat(plat0,p))commit();plat0=null;}
     if(drag&&drag.k==='cp')zone().cps.sort((a,b)=>a-b);
     drag=null;last=null;pending=null;}
 }
@@ -475,6 +487,7 @@ function resize(w){
   L.w=w;const inW=x=>x<w;
   L.coins=L.coins.filter(c=>inW(c[0]));L.ents=L.ents.filter(m=>inW(m.x));L.golds=L.golds.filter(g=>inW(g.x));L.cps=L.cps.filter(inW);
   L.plats=L.plats.filter(p=>inW(p.x));if(L.start>=w)L.start=w-1;
+  L.winds=(L.winds||[]).filter(c=>inW(c.x));L.winds.forEach(c=>c.w=Math.min(c.w,w-c.x));
   if(L.cage&&!inW(L.cage.x))L.cage=null;if(L.goal&&!inW(L.goal.x))L.goal=null;if(L.cafe&&!inW(L.cafe.x))L.cafe=null;
   if(L.cave){L.cave.x=Math.min(L.cave.x,w-2);L.cave.x2=Math.min(L.cave.x2,w-2);if(Math.abs(L.cave.x-L.cave.x2)<2)L.cave.x2=Math.max(0,L.cave.x-3);}
 }
@@ -701,10 +714,14 @@ function warnings(){
   if(anyCage()&&!L.ents.some(m=>m.t==='man'||m.t==='boy')&&!(L.cave&&L.cave.ents.some(m=>m.t==='man'||m.t==='boy'||m.t==='mole')))w.push('Colivia n-are cheie: pune un ucenic, un fermier sau o cârtiță miner.');
   return w;
 }
-function play(from){if(playing)return;const w=warnings();if(w.length)status(w.join(' '),7000);playing=true;syncUI();send('edPlay',{L,from,god:godIn.checked});focusGame();}
+function play(from){if(playing)return;if(placing)setPlacing(false);const w=warnings();if(w.length)status(w.join(' '),7000);playing=true;syncUI();send('edPlay',{L,from,god:godIn.checked});focusGame();}
 function stop(){send('edStop');focusGame();}
 $('#test').addEventListener('click',()=>{if(playing)stop();else play(null);});
-$('#here').addEventListener('click',()=>play(region==='cave'&&L.cave?L.cave.x:Math.min(L.w-1,Math.floor(view.cam)+3)));
+// De aici: alegi pe hartă unde pornește curcanul
+let placing=false;
+function setPlacing(v){placing=!!v&&!playing;send('edPlace',{v:placing});$('#here').classList.toggle('on',placing);
+  if(placing)status('Clic pe hartă unde pornește curcanul. Esc sau clic dreapta anulează.',8000);}
+$('#here').addEventListener('click',()=>{if(!playing)setPlacing(!placing);});
 // Peștera: intri în cameră, ieși, o ștergi
 function setRegion(r){region=r==='cave'&&L.cave?'cave':'main';send('edRegion',{r:region});
   if(!CAVE_EL.has(tool.el)&&region==='cave')setTool(null,'D');syncUI();drawMap();}
@@ -719,7 +736,7 @@ $$('[data-clen]').forEach(b=>b.addEventListener('click',()=>{const c=L.cave;if(!
   c.w=w;const keep=x=>d>0||x<cut+d,mv=x=>x>=cut?x+d:x;
   c.coins=c.coins.filter(q=>keep(q[0])).map(q=>[mv(q[0]),q[1]]);c.ents=c.ents.filter(m=>keep(m.x));c.ents.forEach(m=>m.x=mv(m.x));
   c.golds=c.golds.filter(g=>keep(g.x));c.golds.forEach(g=>g.x=mv(g.x));
-  c.gems=c.gems.filter(g=>typeof g!=='number'||keep(g));c.bats=c.bats.filter(q=>keep(q[0]));c.fall=c.fall.filter(q=>keep(q[0]));c.plats=c.plats.filter(p=>keep(p.x));c.plats.forEach(p=>p.x=mv(p.x));
+  c.gems=c.gems.filter(g=>typeof g!=='number'||keep(g));c.bats=c.bats.filter(q=>keep(q[0]));c.fall=c.fall.filter(q=>keep(q[0]));c.plats=c.plats.filter(p=>keep(p.x));c.plats.forEach(p=>p.x=mv(p.x));c.winds=(c.winds||[]).filter(q=>keep(q.x));c.winds.forEach(q=>{q.x=mv(q.x);q.w=Math.max(1,Math.min(q.w,w-q.x));});
   if(c.cage){if(keep(c.cage.x))c.cage.x=mv(c.cage.x);else c.cage=null;}c.cps=c.cps.filter(keep).map(mv);if(Number.isInteger(L.cstart)){if(keep(L.cstart))L.cstart=mv(L.cstart);else L.cstart=null;}
   c.pools=c.pools.filter(p=>keep(p[1]));c.in=Math.min(c.in,w-3);c.out=Math.min(c.out,w-3);commit();}));
 // Uneltele
@@ -730,7 +747,7 @@ function setTool(mode,el){
 const sendTool=()=>send('edTool',{mode:tool.mode,el:tool.el,opt:OPT[tool.el]||{}});
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setTool(b.dataset.mode);});
 $('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-el]');if(b&&!b.disabled)setTool(null,b.dataset.el);});
-function keyCmd(k){if(k==='test'){$('#test').click();return;}if(k==='here'){if(!playing)$('#here').click();return;}if(k==='esc')clearSel();else if(k==='del')delSel();else if(k==='undo')undoIt();else if(k==='redo')redoIt();else if(k==='save')saveLevel();else if(k==='grid')toggleGrid();else if(k==='help')openHelp();else if(MODES.some(m=>m.id===k))setTool(k);}
+function keyCmd(k){if(k==='test'){$('#test').click();return;}if(k==='here'){if(!playing)$('#here').click();return;}if(k==='esc'&&placing){setPlacing(false);return;}if(k==='esc')clearSel();else if(k==='del')delSel();else if(k==='undo')undoIt();else if(k==='redo')redoIt();else if(k==='save')saveLevel();else if(k==='grid')toggleGrid();else if(k==='help')openHelp();else if(MODES.some(m=>m.id===k))setTool(k);}
 addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();if(askBox.hidden&&mineBox.hidden&&codeBox.hidden&&helpBox.hidden)saveLevel();return;}
   if(!askBox.hidden)return;
@@ -752,7 +769,7 @@ const DESC={D:'Pământ. Iarba, marginile și colțurile se pun singure.',Z:'Dea
   gbrick:'Pană de aur într-o cărămidă: iese când o spargi.',ghidden:'Pană de aur într-un bloc invizibil: apare când îl lovești.',
   cage:'Colivia cu un curcan prins. Cheia o are un ucenic sau un fermier.',sign:'Semnul de final: treci de el și termini nivelul.',
   rest:'Restaurantul MESOPOTAMIA: intri pe ușă cu ↑ și termini jocul.',cafe:'MesoCafé: înăuntru, Moș Curcan și mini-jocul ales mai jos.',
-  mvx:'Platformă care merge stânga-dreapta.',mvy:'Platformă care urcă și coboară.',fall:'Platformă care se sfărâmă după ce stai pe ea, apoi revine.',
+  mvx:'Platformă care merge stânga-dreapta.',wind:'Curent de aer: tragi un dreptunghi cât de mare îl vrei. Cu păpădia te poartă; fără ea te împinge mai slab, iar cel în sus doar îți încetinește căderea. Pe sol împinge mai încet.',mvy:'Platformă care urcă și coboară.',fall:'Platformă care se sfărâmă după ce stai pe ea, apoi revine.',
   boy:'Ucenic: se plimbă, nu te urmărește.',man:'Fermier cu furcă: te urmărește și te împunge.',bomb:'Bombă: își aprinde fitilul când te apropii.',racc:'Raton: stă în fund și din când în când se plimbă puțin; sare pe un bloc și coboară treptele, ca fermierii. Când vede curcanul, se așază și aruncă în el cu gunoaie. Nu te vede prin dealuri și pereți. Dacă vii prea aproape, fuge în salturi. Te rănește dacă îl atingi sau te nimerește un gunoi. Îl învingi ca pe un fermier: sărindu-i în cap, cu pene de foc, cu gheață (apoi spargi gheața), cu bombe.',
   mole:'Cârtița miner (în peșteră sau, noaptea, afară): dacă te prinde lanterna ei, se bagă în pământ și iese lângă tine. Te lovește cu târnăcopul. O învingi sărindu-i în cap doar cât e afară.',
   cavein:'Intrarea în peșteră: pământ crăpat, îl spargi cu săritură + ↓.',caveout:'Ieșirea din peșteră, la suprafață.',
@@ -763,8 +780,9 @@ const propsBox=$('#propsEl');
 // Ce schimbi: obiectul ales sau setările pentru cele noi
 function propTarget(){
   if(sel&&sel.k==='plat'&&zone().plats.includes(sel.o)){const p=sel.o;return {o:p,live:true,el:p.kind==='fall'?'fall':p.ax==='x'?'mvx':'mvy'};}
+  if(sel&&sel.k==='wind'&&(zone().winds||[]).includes(sel.o))return {o:sel.o,live:true,el:'wind'};
   if((tool.el==='cage'&&tool.mode!=='pointer')||(sel&&sel.k==='cage'&&anyCage()))return {o:anyCage()||OPT.cage,live:!!anyCage(),el:'cage'};
-  if(sel&&sel.k==='tile'&&sel.z===region&&'HAR'.includes(zone().grid[sel.y][sel.x]))return {o:{kind:kindOf(zone().grid[sel.y][sel.x])},live:true,el:'H'};
+  if(sel&&sel.k==='tile'&&sel.z===region&&'HARQ'.includes(zone().grid[sel.y][sel.x]))return {o:{kind:kindOf(zone().grid[sel.y][sel.x])},live:true,el:'H'};
   if(sel&&sel.k==='tile'&&sel.z===region&&'^v<>'.includes(zone().grid[sel.y][sel.x]))return {o:{dir:spikeDir(zone().grid[sel.y][sel.x])},live:true,el:'^'};
   if(sel&&sel.k==='gem'&&region==='cave'&&L.cave&&L.cave.gems.includes(sel.o)){const [s,c]=gemSC(sel.o);return {o:{sz:s??1,c:c??0},live:true,el:'gem'};}
   if((tool.el==='cafe'&&tool.mode==='paint')||(sel&&sel.k==='cafe'&&L.cafe&&inMain()))return {o:L.cafe||OPT.cafe,live:!!L.cafe,el:'cafe'};
@@ -795,6 +813,12 @@ function drawProps(){
     h+=step('w','Lungime (pătrate)');
     if(t.el!=='fall')h+=step('range',t.el==='mvx'?'Cât merge → (pătrate)':'Cât coboară ↓ (pătrate)')+step('speed','Viteză',ED_SPEED_NAMES[(o.speed||3)-1]);
     if(t.live)h+='<button class="btn" data-del="plat" style="margin-top:8px">'+pix('x')+'Șterge platforma</button>';
+  }else if(o&&t.el==='wind'){
+    h+=`<p class="ictx">${t.live?`Curentul ales · coloana ${o.x}, rândul ${o.y}`:'Pentru curenții pe care îi pui'}</p><div class="opt"><span>Încotro bate</span></div><div class="seg pw">`+
+      [['up','↑ Sus'],['down','↓ Jos'],['left','← Stânga'],['right','→ Dreapta']].map(([k,n])=>`<button data-wdir="${k}" aria-pressed="${o.dir===k}">${n}</button>`).join('')+'</div>';
+    if(t.live)h+=step('w','Lățime (pătrate)')+step('h','Înălțime (pătrate)');
+    h+=step('speed','Viteză',ED_SPEED_NAMES[(o.speed||3)-1]);
+    if(t.live)h+='<button class="btn" data-del="wind" style="margin-top:8px">'+pix('x')+'Șterge curentul</button>';
   }else if(o&&t.el==='cafe'){
     h+='<p class="ictx">'+(t.live?'Cafeneaua pusă · coloana '+o.x:'Pentru cafeneaua pe care o pui')+'</p><div class="opt"><span>Mini-jocul dinăuntru</span></div><div class="capts games">'+
       CAFE_GAMES.map(g=>'<button class="capt" data-cgame="'+g.id+'" aria-pressed="'+((o.game||'slot')===g.id)+'"'+(g.soon?' disabled':'')+' data-tip="'+g.name+'||'+g.d+'">'+pix(g.px)+'<span>'+g.name+'</span></button>').join('')+'</div>';
@@ -807,6 +831,10 @@ function drawProps(){
   propsBox.querySelectorAll('img[data-k]').forEach(img=>{const kk=+img.dataset.k;const f=()=>{img.style.width=Math.round(img.naturalWidth*kk)+'px';img.style.height=Math.round(img.naturalHeight*kk)+'px';};if(img.complete)f();else img.onload=f;});
 }
 propsBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||playing)return;const t=propTarget(),o=t.o;if(!o)return;
+  if(b.dataset.del==='wind'&&t.live){begin();const z=zone();z.winds=z.winds.filter(c=>c!==o);sel=null;commit();return;}
+  if(b.dataset.wdir){const k=b.dataset.wdir;OPT.wind.dir=k;if(t.live){if(o.dir!==k){begin();o.dir=k;commit();}}else{sendTool();drawProps();}return;}
+  if(t.el==='wind'&&b.dataset.o){const key=b.dataset.o,W=zone().w,max=key==='speed'?5:key==='w'?W-o.x:ED_ROWS-o.y,v=Math.max(1,Math.min(max,(o[key]||3)+(+b.dataset.d)));if(v===o[key])return;
+    if(key==='speed')OPT.wind.speed=v;if(t.live){begin();o[key]=v;commit();}else{o[key]=v;sendTool();drawProps();}return;}
   if(b.dataset.del==='plat'&&t.live){begin();const z=zone();z.plats=z.plats.filter(p=>p!==o);sel=null;commit();return;}
   if(b.dataset.gsz!==undefined||b.dataset.gc!==undefined){const s=b.dataset.gsz!==undefined?+b.dataset.gsz:o.sz,c=b.dataset.gc!==undefined?+b.dataset.gc:o.c;
     OPT.gem={sz:s,c};
@@ -860,7 +888,7 @@ function syncUI(){
   $('#enterCave').disabled=!L.cave||playing;$('#delCave').disabled=!L.cave||playing;
   const t=$('#test');t.className='btn '+(playing?'stop':'primary');t.innerHTML=pix(playing?'stop':'play')+(playing?'Oprește':'Testează');
   t.dataset.tip=playing?'Oprește||Înapoi la desenat.':'Testează||Joci nivelul de la start.';
-  $('#here').disabled=playing;$('#here').dataset.tip=cave?'Testează de aici||Pornești de la intrarea în peșteră.':'Testează de aici||Pornești din stânga ecranului de acum.';
+  $('#here').disabled=playing;$('#here').dataset.tip='Testează de aici||Alegi pe hartă unde pornește curcanul.';
   mainEl.classList.toggle('playing',playing);
   $$('[data-biome],[data-night],[data-len],[data-clen],#new').forEach(b=>{b.disabled=playing;});
   $('#gridBtn').classList.toggle('on',gridOn);
@@ -937,7 +965,7 @@ function drawMap(){
     mg.beginPath();mg.moveTo(cx,cy-r);mg.lineTo(cx+r,cy);mg.lineTo(cx,cy+r);mg.lineTo(cx-r,cy);mg.closePath();mg.stroke();}
   for(const m of z.ents)dot(m.x,m.y-0.1,MOB[m.t]);
   if(cave){
-    for(const p of z.plats){cell(p.x,p.y,p.w,0.45,p.kind==='fall'?'#9a7046':'#e0a050');if(p.kind==='move'){mg.globalAlpha=0.35;if(p.ax==='x')cell(p.x+p.w,p.y,p.range,0.45,'#e0a050');else cell(p.x,p.y,p.w,p.range,'#e0a050');mg.globalAlpha=1;}}
+    for(const c of z.winds||[]){mg.globalAlpha=0.3;cell(c.x,c.y,c.w,c.h,'#9fd8ff');mg.globalAlpha=1;}for(const p of z.plats){cell(p.x,p.y,p.w,0.45,p.kind==='fall'?'#9a7046':'#e0a050');if(p.kind==='move'){mg.globalAlpha=0.35;if(p.ax==='x')cell(p.x+p.w,p.y,p.range,0.45,'#e0a050');else cell(p.x,p.y,p.w,p.range,'#e0a050');mg.globalAlpha=1;}}
     for(const g of z.gems)if(typeof g==='number')cell(g+0.2,11,0.6,1,'#a070f0');else if(g[0]==='C')cell(g[1]+0.2,g[2],0.6,1,'#a070f0');else if(g[0]==='F')cell(g[1]+0.2,g[2]-1,0.6,1,'#a070f0');else cell(g[0]==='L'?1:z.w-2,g[1],1,1,'#a070f0');
     for(const b of z.bats)cell(b[0]+0.1,b[1],0.8,0.4,'#8a7aa0');for(const f of z.fall)cell(f[0]+0.25,f[1],0.5,0.8,'#c8b8a0');
     for(const p of z.pools)cell(p[0],p[2]-0.4,p[1]-p[0]+1,0.4,'#4a8ad0');
@@ -946,7 +974,7 @@ function drawMap(){
     cell(z.in,0,2,(z.inH||6)*0.1,'#9fe8ff');cell(z.out,0,2,(z.outH||6)*0.1,'#7fff7f');}
   else{
     for(const c of L.cps){cell(c+0.45,8.5,0.1,3.5,'#cfd3dc');cell(c+0.55,8.5,0.6,0.5,'#ffcf40');}
-    for(const p of z.plats){cell(p.x,p.y,p.w,0.45,p.kind==='fall'?'#9a7046':'#e0a050');if(p.kind==='move'){mg.globalAlpha=0.35;if(p.ax==='x')cell(p.x+p.w,p.y,p.range,0.45,'#e0a050');else cell(p.x,p.y,p.w,p.range,'#e0a050');mg.globalAlpha=1;}}
+    for(const c of z.winds||[]){mg.globalAlpha=0.3;cell(c.x,c.y,c.w,c.h,'#9fd8ff');mg.globalAlpha=1;}for(const p of z.plats){cell(p.x,p.y,p.w,0.45,p.kind==='fall'?'#9a7046':'#e0a050');if(p.kind==='move'){mg.globalAlpha=0.35;if(p.ax==='x')cell(p.x+p.w,p.y,p.range,0.45,'#e0a050');else cell(p.x,p.y,p.w,p.range,'#e0a050');mg.globalAlpha=1;}}
     if(L.cage)cell(L.cage.x,L.cage.y-2.4,1,2.4,'#c8cedc');
     if(L.goal)cell(L.goal.x,L.goal.type==='sign'?8:7,L.goal.type==='sign'?4.5:12,L.goal.type==='sign'?4:5,L.goal.type==='sign'?'#c89050':'#a8442a');
     if(L.cafe)cell(L.cafe.x,6.5,6,5.5,'#6e5040');

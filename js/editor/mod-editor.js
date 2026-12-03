@@ -7,7 +7,7 @@ const ED={marks:{sel:null,hi:null},tool:{mode:'paint',el:'D'},hover:null,down:nu
 function edUse(L){const o=edNorm(L);CUSTOM.L=o;CUSTOM.theme=edTheme(o);CUSTOM.song=edSong(CUSTOM.theme);CUSTOM.start=o.start;CUSTOM.capt=o.cage?o.cage.capt:o.cave&&o.cave.cage?o.cave.cage.capt:0;CUSTOM.startCave=o.cave&&o.cstart!=null?o.cstart:undefined;}
 // Ca la modul de test: nivelul de la zero
 function edReset(){G.slotUsed=null;G.cafeLv=-1;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.underOpen=-1;G.cageRun=false;
-  G.lvlHurt=false;G.lvlSeen=false;G.fullRun=false;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.paused=false;G.inCafe=false;G.inUnder=false;}
+  G.lvlHurt=false;G.lvlSeen=false;G.fullRun=false;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.paused=false;G.inCafe=false;G.inUnder=false;}
 // Zona desenată: drumul sau camera peșterii (prima coloană, lățimea)
 const edZone=()=>ED.region==='cave'&&under?{a:under.a,w:under.w}:{a:0,w:CUSTOM.L.w};
 const edCamClamp=x=>{const z=edZone();return clamp(x,z.a*TS,Math.max(z.a*TS,(z.a+z.w)*TS-W));};
@@ -29,9 +29,13 @@ function edShow(L){
 }
 // Joci nivelul: de la start sau de la coloana from
 function edPlay(L,from,god){
+  let cp=null;ED.place=false;
+  if(from&&typeof from==='object'){const a=from.r==='cave'&&under?under.a:0,x=clamp(a+(from.x|0),0,cols-1),f=edDrop(x,from.y|0);
+    cp={level:CUSTOM_IX,x,y:f>=0?f:(from.y|0)+1};}   // pus pe hartă
+  else if(Number.isInteger(from))cp={level:CUSTOM_IX,x:clamp(from,0,CUSTOM.L.w-1)};
   edUse(L);edReset();G.level=CUSTOM_IX;G.god=!!god;
-  {const f=(ED.test||{}).form||'small';G.carryBig=f!=='small';G.carryFire=f==='fire';G.carryIce=f==='ice';}   // forma aleasă în Test
-  G.cp=Number.isInteger(from)?{level:CUSTOM_IX,x:clamp(from,0,CUSTOM.L.w-1)}:null;
+  {const f=(ED.test||{}).form||'small';G.carryBig=f!=='small';G.carryFire=f==='fire';G.carryIce=f==='ice';G.carryWind=f==='wind';}   // forma aleasă în Test
+  G.cp=cp;
   startLevel();
 }
 function edStop(){stopSong();const cx=cam.x,cy=cam.y,inside=!!G.inUnder;if(inside!==(ED.region==='cave'))ED.region=inside?'cave':'main';edShow(CUSTOM.L);cam.x=edCamClamp(cx);cam.y=edCamClampY(cy);}
@@ -65,13 +69,14 @@ function edIcons(){
   const CPI=can(16,16,g=>{g.fillStyle='#cfd3dc';g.fillRect(3,1,2,15);g.fillStyle='#ffcf40';g.fillRect(5,2,9,6);});
   const plank=img=>can(32,8,g=>{g.drawImage(img,0,0);g.drawImage(img,16,0);});
   const Dc=can(16,16,g=>{g.drawImage(tiles.D,0,0);g.fillStyle=theme.dirtL;g.fillRect(0,0,16,1);});   // pământul din peșteră: fără iarbă
-  toParent({edIcons:{D:u(tiles.G),Dc:u(Dc),H_ice:u(tiles.A[0]),H_fire:u(tiles.R[0]),Z:u(tiles.ZG),W:u(tiles.WG),Y:u(tiles.Yv[0]),X:u(tiles.X),I:u(tiles.I),'^':u(tiles['^']),tk_small:u(TKS.A.r),tk_big:u(TK.A.r),tk_fire:u(TKF.A.r),tk_ice:u(TKI.A.r),spk_up:u(tiles['^']),spk_down:u(tiles.v),spk_left:u(tiles['<']),spk_right:u(tiles['>']),'=':u(tiles['=']),
+  toParent({edIcons:{D:u(tiles.G),Dc:u(Dc),H_ice:u(tiles.A[0]),H_fire:u(tiles.R[0]),H_wind:u(tiles.Q[0]),Z:u(tiles.ZG),W:u(tiles.WG),Y:u(tiles.Yv[0]),X:u(tiles.X),I:u(tiles.I),'^':u(tiles['^']),tk_small:u(TKS.A.r),tk_big:u(TK.A.r),tk_fire:u(TKF.A.r),tk_ice:u(TKI.A.r),tk_wind:u(TKW.A.r),spk_up:u(tiles['^']),spk_down:u(tiles.v),spk_left:u(tiles['<']),spk_right:u(tiles['>']),'=':u(tiles['=']),
     B:u(tiles.B),M:u(tiles.M[0]),H:u(H),water:u(sw(theme.water.body,11,5)),coin:u(COIN),cp:u(CPI),start:u(TKS.A.r),
     boy:u(BOY.A.r),man:u(MAN.A.r),mole:u(draw(22,20,()=>{ctx.drawImage(MOLE.A.r,0,0);drawPick(2,0,1,'hold');})),racc:u(RACC.SIT.l),bomb:u(BOMB.A.r),head:u(HEAD),
     gopen:u(GOLD_PANA),gbrick:u(can(16,16,g=>{g.drawImage(tiles.B,0,0);g.drawImage(GOLD_PANA,5,1);})),
     ghidden:u(can(16,16,g=>{g.globalAlpha=0.4;g.drawImage(GOLD_PANA,5,1);g.globalAlpha=1;g.strokeStyle='#ffd23f';g.setLineDash([2,2]);g.strokeRect(0.5,0.5,15,15);})),
     cage:u(draw(32,40,()=>drawCageBars(16,40,false,0))),
     mvx:u(plank(tiles['='])),mvy:u(plank(tiles['='])),fall:u(plank(PLANK_WORN[0])),
+    wind:u(can(16,16,g=>{g.fillStyle='#cfe8f8';g.fillRect(0,0,16,16);g.fillStyle='#ffffff';for(const [x,y] of [[3,9],[8,4],[12,10],[6,13]])g.fillRect(x,y,1,3);g.fillStyle='#4a78a0';g.fillRect(7,2,2,9);g.fillRect(5,4,6,1);g.fillRect(6,3,4,1);})),
     capt:CAPT.map(s=>u(s.L.r)),
     ...Object.fromEntries([0,1,2].flatMap(s=>[0,1,2].map(c=>['gem'+s+c,u(draw(40,40,()=>drawGems({x:15,y:38,dir:-1,c,sz:s},0)))])))},
     edTheme:{sky:theme.sky,grass:theme.grass,dirt:theme.dirt,water:theme.water.body,night:!!theme.night,snow:!!theme.snow}});
@@ -79,6 +84,22 @@ function edIcons(){
 // Rândul pe care stă curcanul la start (ca în startLevel)
 function edStartRow(x){let gy=12;while(gy>topRow&&solid(tileAt(x,gy-1)))gy--;return gy;}
 const edLabel=(s,x,y,col)=>tinyTxt(s,x-Math.floor(tinyW(s)/2),y,col);
+// Silueta unui desen, într-o culoare
+const ED_GHOST=new Map();
+function edGhost(img,col){let m=ED_GHOST.get(img);if(!m)ED_GHOST.set(img,m={});if(m[col])return m[col];
+  const [s,g]=mkCanvas(img.width,img.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,img.width,img.height);return m[col]=s;}
+// De aici: rândul pe care stă curcanul pus la tx,ty (iese din pământ, cade pe ce e dedesubt; -1 = groapă)
+function edDrop(tx,ty){let r=ty;while(r>topRow&&solid(tileAt(tx,r)))r--;
+  for(let f=r;f<botRow;f++)if(solid(tileAt(tx,f))||ledge(tx,f)||plats.some(p=>p.y0===f*TS&&tx*TS+3<p.x0+p.w&&tx*TS+15>p.x0))return f;
+  return -1;}
+// Silueta care urmează mouse-ul
+function edPlaceGhost(h,cx){
+  const f=(ED.test||{}).form||'small',big=f!=='small',S=f==='fire'?TKF:f==='ice'?TKI:f==='wind'?TKW:big?TK:TKS,sw=big?20:16,sh=big?23:16,w=big?12:10;
+  const r=edDrop(h.x,h.y),pit=r<0,gy=pit?h.y+1:r,px=Math.round(h.x*TS+3+w/2-sw/2)-cx,py=gy*TS-sh,col=pit?'#ff4a4a':'#ffffff';
+  ctx.globalAlpha=0.7;ctx.drawImage(edGhost(S.A.r,col),px,py);ctx.globalAlpha=1;
+  if(!pit){ctx.fillStyle=col;ctx.fillRect(px+2,gy*TS,sw-4,1);}   // pe ce stă
+  edLabel(pit?'GROAPĂ':'START TEST',px+sw/2,py-8,col);
+}
 // Peste lume: grila, startul, semnele, fantoma uneltei
 // Locul coliviei: aerul liber, pământul de sub ea și unde aterizează curcanul
 function edCageZone(x,y,cx,bad){
@@ -96,6 +117,19 @@ function edBox(b,cx,bad,fill){
   ctx.strokeStyle=bad?'#ff4a4a':'#7fff7f';ctx.lineWidth=1;ctx.setLineDash([3,2]);ctx.strokeRect(b.x0*TS-cx+0.5,b.y0*TS+0.5,(b.x1-b.x0+1)*TS-1,(b.y1-b.y0+1)*TS-1);ctx.setLineDash([]);
   ctx.globalAlpha=a;
 }
+// Un curent de aer pe hartă (x în coloanele zonei; za = unde începe zona)
+function edWindBox(c,za,cx,ghost){
+  const X=(c.x+za)*TS-cx,Y=c.y*TS,w=c.w*TS,h=c.h*TS,a=ctx.globalAlpha;ctx.globalAlpha=1;
+  ctx.fillStyle=ghost?'rgba(159,216,255,0.25)':'rgba(159,216,255,0.12)';ctx.fillRect(X,Y,w,h);
+  ctx.strokeStyle='#9fd8ff';ctx.lineWidth=1;ctx.setLineDash([3,2]);ctx.strokeRect(X+0.5,Y+0.5,w-1,h-1);ctx.setLineDash([]);
+  // săgețile, una la 2 pătrate
+  const vx=c.dir==='left'?-1:c.dir==='right'?1:0,vy=c.dir==='up'?-1:c.dir==='down'?1:0;ctx.fillStyle='#ffffff';
+  for(let ty=0;ty<c.h;ty+=2)for(let tx=0;tx<c.w;tx+=2){const mx=X+tx*TS+8,my=Y+ty*TS+8;
+    for(let i=-3;i<=3;i++)ctx.fillRect(mx+vx*i,my+vy*i,1,1);   // coada
+    for(let i=1;i<=2;i++){ctx.fillRect(mx+vx*3-vx*i+vy*i,my+vy*3-vy*i+vx*i,1,1);ctx.fillRect(mx+vx*3-vx*i-vy*i,my+vy*3-vy*i-vx*i,1,1);}}   // vârful
+  // mânerul din colț: mărimea
+  if(!ghost&&ED.tool.mode==='pointer'){const hx=X+w-4,hy=Y+h-4;ctx.fillStyle='#14121c';ctx.fillRect(hx-1,hy-1,5,5);ctx.fillStyle='#9fd8ff';ctx.fillRect(hx,hy,3,3);}
+  ctx.globalAlpha=a;}
 // Peste lume, cu camera sus / jos
 function drawEditOverlay(){const cy=ED.region==='cave'?0:Math.round(cam.y);ctx.save();ctx.translate(0,-cy);try{drawEditMarks(cy);}finally{ctx.restore();}}
 function drawEditMarks(cy){
@@ -124,6 +158,8 @@ function drawEditMarks(cy){
   {const CZ=main?L:L.cave,ca=main?0:edZone().a;if(CZ&&CZ.cage)edCageZone(CZ.cage.x+ca,CZ.cage.y,cx,!!edCageWhy(CZ,CZ.cage.x,CZ.cage.y));}
   // Aerul de deasupra găurilor peșterii
   if(main&&L.cave)for(const k of ['in','out'])edBox(edHoleBox(L,k),cx,!!edHoleWhy(L,k),true);
+  // Curenții de aer: chenar punctat, săgeți, dungi care curg
+  {const WZ=main?L:L.cave,wa=main?0:edZone().a;if(WZ)for(const c of WZ.winds||[])edWindBox(c,wa,cx,false);}
   // Drumul fiecărei platforme: verde = liber, roșu = ceva în cale
   const PZ=main?L:L.cave,pa=main?0:edZone().a,sh=b=>({x0:b.x0+pa,x1:b.x1+pa,y0:b.y0,y1:b.y1});   // în peșteră: coordonatele camerei
   if(PZ)for(const p of PZ.plats||[])edBox(sh(edPlatBox(p)),cx,!!edPlatWhy(PZ,p),p.kind==='move');
@@ -144,6 +180,7 @@ function drawEditMarks(cy){
     if(ED.marks.sel){const r=ED.marks.sel;ctx.fillStyle='rgba(159,232,255,0.12)';ctx.fillRect((r.x0+za)*TS-cx,r.y0*TS,(r.x1-r.x0+1)*TS,(r.y1-r.y0+1)*TS);R(r,'#9fe8ff',true);}
     R(ED.marks.hi,'#ffd23f',false);}
   const h=ED.hover;if(!h)return;
+  if(ED.place){edPlaceGhost(h,cx);return;}
   const t=ED.tool,d=ED.down;
   // Dreptunghiul, cât tragi
   if(t.mode==='rect'&&d){const ax=Math.min(d.x,h.x),bx=Math.max(d.x,h.x),ay=Math.min(d.y,h.y),by=Math.max(d.y,h.y);
@@ -156,7 +193,7 @@ function drawEditMarks(cy){
   if(t.mode==='pick'){box('#7fff7f');return;}
   const e=t.el,o=t.opt||{};ctx.globalAlpha=0.6;
   if(e==='water'||e==='I'){ctx.fillStyle=e==='I'?'#dff4ff':theme.water.body;ctx.fillRect(X,12*TS+(e==='I'?0:5),TS,e==='I'?6:2*TS-5);}
-  else if(ED_TILES.includes(e)){const img=e==='D'?(ED.region==='cave'?tiles.D:tiles.G):e==='Z'?tiles.ZG:e==='W'?tiles.WG:e==='Y'?tiles.Yv[0]:e==='M'?tiles.M[0]:e==='H'?({ice:tiles.A,fire:tiles.R}[o.kind]||tiles.M)[0]:e==='^'?tiles[ED_SPIKES[o.dir]||'^']:tiles[e];if(img)ctx.drawImage(img,X,Y);}
+  else if(ED_TILES.includes(e)){const img=e==='D'?(ED.region==='cave'?tiles.D:tiles.G):e==='Z'?tiles.ZG:e==='W'?tiles.WG:e==='Y'?tiles.Yv[0]:e==='M'?tiles.M[0]:e==='H'?({ice:tiles.A,fire:tiles.R,wind:tiles.Q}[o.kind]||tiles.M)[0]:e==='^'?tiles[ED_SPIKES[o.dir]||'^']:tiles[e];if(img)ctx.drawImage(img,X,Y);}
   else if(e==='coin')ctx.drawImage(COIN,X+2,Y+2);
   else if(e==='boy'||e==='man')ctx.drawImage((e==='boy'?BOY:MAN).A.r,X,Y+TS-20);
   else if(e==='mole'){ctx.drawImage(MOLE.A.r,X-2,Y+TS-20);drawPick(X,Y+TS-20,1,'hold');}
@@ -168,6 +205,8 @@ function drawEditMarks(cy){
   else if(e==='gbrick'){ctx.drawImage(tiles.B,X,Y);ctx.drawImage(GOLD_PANA,X+5,Y+1);}
   else if(e==='ghidden')ctx.drawImage(GOLD_PANA,X+5,Y+1);
   else if(e==='cage'){const cy=Math.min(13,h.y+1),CZ=ED.region==='main'?L:L.cave,bad=!!edCageWhy(CZ,h.x-edZone().a,cy);edCageZone(h.x,cy,cx,bad);ctx.globalAlpha=0.75;drawCageBars(X+8,cy*TS,false,0);}
+  else if(e==='wind'){ctx.globalAlpha=1;const dr=d&&d.b!==2,za=edZone().a;   // cât tragi, atât de mare
+    edWindBox({x:(dr?Math.min(d.x,h.x):h.x)-za,y:dr?Math.min(d.y,h.y):h.y,w:dr?Math.abs(h.x-d.x)+1:1,h:dr?Math.abs(h.y-d.y)+1:1,dir:o.dir||'up',speed:o.speed||3},za,cx,true);}
   else if(e==='mvx'||e==='mvy'||e==='fall'){
     // Cât tragi, atât de lungă e
     const drag=d&&d.b!==2,w=drag?Math.abs(h.x-d.x)+1:(o.w|0)||(e==='fall'?1:3),PX=drag?Math.min(h.x,d.x)*TS-cx:X,PY=drag?d.y*TS:Y;
@@ -185,7 +224,7 @@ function drawEditMarks(cy){
     edBox(edHoleBox(tc,k),cx,!!edHoleWhy(tc,k),true);ctx.fillStyle='#9fe8ff';ctx.fillRect(X,12*TS,SUB_SHAFT*TS,2*TS);}
   else if(e==='gem'||e==='bat'||e==='icicle'||e==='pool'){
     // Tavanul de deasupra și podeaua de dedesubt: acolo se lipește
-    const SOL='DXBMHAR',dr=e==='pool'&&d&&d.b!==2,sx=dr?d.x:h.x,sy=dr?d.y:h.y,inS=SOL.includes(grid[sy][sx]);
+    const SOL='DXBMHARQ',dr=e==='pool'&&d&&d.b!==2,sx=dr?d.x:h.x,sy=dr?d.y:h.y,inS=SOL.includes(grid[sy][sx]);
     let hr=sy;while(hr>0&&!SOL.includes(grid[hr-1][sx]))hr--;let fr=sy;while(fr<ROWS&&!SOL.includes(grid[fr][sx]))fr++;
     const z=edZone(),wall=h.x-z.a<=1||h.x-z.a>=z.w-2;
     if(inS);
@@ -201,9 +240,10 @@ const ED_CMDS={
   edHello(){edIcons();ED.view='';},
   edLevel(d){if(G.state==='edit'||G.state==='title')edShow(d.L);else edUse(d.L);},
   edGrid(d){ED.grid=!!d.v;},
+  edPlace(d){ED.place=!!d.v;},
   // Din secțiunea Test: viteza, cheia, curcanul de aur, hitbox-urile, forma de la start
   edTest(d){const k=!!d.key;if(k!==!!G.testKey&&G.state==='play')G.hasKey=k;
-    ED.test={form:['small','big','fire','ice'].includes(d.form)?d.form:'small'};G.speed=[0.25,0.5,1,1.5].includes(+d.speed)?+d.speed:1;G.testKey=k;G.testGold=!!d.gold;G.showHB=!!d.hb;},
+    ED.test={form:['small','big','fire','ice','wind'].includes(d.form)?d.form:'small'};G.speed=[0.25,0.5,1,1.5].includes(+d.speed)?+d.speed:1;G.testKey=k;G.testGold=!!d.gold;G.showHB=!!d.hb;},
   edForm(d){if(G.state==='play')testForm(d.form);},   // cât testezi: pe loc
   edCamY(d){if(G.state==='edit')cam.y=edCamClampY(+d.y||0);},
   edTool(d){ED.tool={mode:d.mode,el:d.el,opt:d.opt||{}};},

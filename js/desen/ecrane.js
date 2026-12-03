@@ -230,7 +230,7 @@ function drawIntro(){
     ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);}
   if(th.night){ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,192,W,32);}
   // Curcanul: mic, mare, de foc sau de gheață
-  const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():tkBig()):tkSmall(),img=S.RN[Math.floor(G.t/4)%6].r;
+  const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():G.carryWind?tkWind():tkBig()):tkSmall(),img=S.RN[Math.floor(G.t/4)%6].r;
   ctx.drawImage(img,100-(img.width>>1),192-img.height);
   if(th.snow)drawSnowfall();
   // „NIVELUL n” și numele nivelului

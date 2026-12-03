@@ -1,6 +1,6 @@
 'use strict';
 // ===== IARNA: zăpada de pe blocuri, ninsoarea =====
-const SNOW_CAPPED='BPMHAUX=';
+const SNOW_CAPPED='BPMHAQUX=';
 // Copcă = apă deschisă dintr-un lac, pusă din nivel
 function isCopca(tx){
   if(tileAt(tx,12)!=='.'||iceHole[tx]>0)return false;

@@ -57,7 +57,8 @@ function updatePlay(){
   for(const e of enemies){
     if(e.remove)continue;
     if(!e.active){if(e.x<cam.x+W+24&&e.x>cam.x-80)e.active=true;else continue;}
-    if(e.type==='man')updateMan(e);else updateBomb(e);
+    if(e.gust>0)gustStep(e);   // împins de rafală
+    else if(e.type==='man')updateMan(e);else updateBomb(e);
     if(G.state!=='play')break;
   }
   if(G.state==='play')for(const e of enemies){
@@ -67,7 +68,7 @@ function updatePlay(){
     const stomp=player.vy>0&&(player.y+player.h-e.y)<=Math.max(8,player.vy+3);
     if(stomp&&e.mole&&!moleOut(e)){player.y=e.y-player.h;player.vy=-4.3;sfx.bump();continue;}   // cât intră/iese: săritura doar te respinge
     if(stomp){
-      player.y=e.y-player.h;player.vy=inJump()||player.jbuf>0?-6.6:-4.3;player.jbuf=0;
+      player.y=e.y-player.h;player.vy=inJump()||player.jbuf>0?-6.6:-4.3;player.jbuf=0;player.airT=0;
       // Înghețat: săritura în cap sparge gheața cu el
       if(e.frozen){shatter(e,[200,400,800,1600,3200][Math.min(player.combo,4)]);player.combo++;}
       else if(e.type==='man'){killMan(e,1,[200,400,800,1600,3200][Math.min(player.combo,4)]);player.combo++;sfx.stomp();}
@@ -91,6 +92,7 @@ function updatePlay(){
   updateCage();if(G.talk){updateFx();return;}   // curcanul eliberat vorbește
   for(const it of items){
     if(it.rise>0){it.y+=it.down?1:-1;it.rise--;continue;}   // down: iese pe dedesubt
+    if(it.type==='wind'){updateSeed(it);continue;}   // păpădia plutește
     // Boaba roșie stă pe loc deasupra blocului
     if(it.type==='berry'||it.type==='ice'){if(it.down){it.vy=Math.min(it.vy+0.35,6);moveY(it);if(it.y+it.h>WATER_Y&&overPit(it)){it.remove=true;if(!inUnder())splash(it.x+it.w/2);continue;}}   // ieșită pe dedesubt: cade drept pe pământ
       if(overlap(player,it)){it.remove=true;if(it.type==='ice')powerIce(it.x+5,it.y);else powerFire(it.x+5,it.y);}continue;}

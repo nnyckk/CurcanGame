@@ -12,7 +12,7 @@ function makeUnder(d){SUB_CEIL=(d.opt&&d.opt.ceil)||7;const o=d.opt||{};
   if(G.underOpen===G.level)openHoles(u);return u;}
 // Găurile sunt ascunse până le folosești prima dată; apoi rămân deschise în nivelul ăsta
 const holesOpen=()=>!!under&&grid[12][under.x]==='Y';
-function openHoles(u=under){for(const x of [u.x,u.x2])for(let j=12;j<14;j++)for(let i=0;i<SUB_SHAFT;i++)grid[j][x+i]='Y';SHADE.grid=null;}
+function openHoles(u=under){for(const x of [u.x,u.x2])for(let j=12;j<14;j++)for(let i=0;i<SUB_SHAFT;i++)grid[j][x+i]='Y';for(const x of [u.x,u.x2])shadeDirty(x,x+SUB_SHAFT-1);}
 // Pământul se surpă / sare în aer: bulgări de pământ
 function holeBurst(x,up){for(let i=0;i<16;i++)parts.push({x:x*TS+Math.random()*SUB_SHAFT*TS,y:12*TS-2+Math.random()*4,vx:(Math.random()-0.5)*2.2,vy:up?-2-Math.random()*2.5:-0.5-Math.random(),g:0.2,life:26,max:26,col:i%3?theme.dirt:theme.dirtD,s:i%3?1:2});G.shake=5;sfx.brk();}
 // Pe pământul crăpat: doar lovitura în pământ (săritură + ↓) îl surpă. Întoarce true dacă s-a deschis.
@@ -124,6 +124,7 @@ function updateCaveLife(){
   // Prin baltă: stropi mici când mergi
   if(p.onGround&&inPool(px,p.y+p.h)&&Math.abs(p.vx)>0.5&&G.t%6===0)poolSplash(px,3);
   for(const s of d.falls){
+    if(s.st!=='gone')s.floor=spikeFloor(s);   // primul bloc tare de sub el (și cărămizile)
     if(s.st==='wait'&&Math.abs(px-(s.x+s.w/2))<22&&p.y>s.y&&p.y<s.floor){s.st='shake';s.t=0;sfx.bump();}
     else if(s.st==='shake'&&++s.t>=28)s.st='fall';
     else if(s.st==='fall'){s.vy=Math.min(s.vy+0.35,7);s.y+=s.vy;
@@ -131,6 +132,8 @@ function updateCaveLife(){
       if(s.y+s.len>=s.floor){s.st='gone';sfx.brk();G.shake=4;
         for(let i=0;i<10;i++)parts.push({x:s.x+Math.random()*s.w,y:s.floor-2,vx:(Math.random()-0.5)*2.4,vy:-1.5-Math.random()*2,g:0.2,life:24,max:24,col:i%2?theme.dirt:mixHex(theme.dirtD,'#000000',0.3),s:i%3?1:2});}}}
 }
+// Unde se oprește țurțurele: primul tile solid sub vârf
+function spikeFloor(s){const tx=Math.floor((s.x+s.w/2)/TS);let ty=Math.max(0,Math.floor((s.y+s.len)/TS));while(ty<13&&!solid(tileAt(tx,ty)))ty++;return ty*TS;}
 // Ești în balta din peșteră?
 function inPool(x,y){const d=under&&G.inUnder&&under.deco;return !!d&&d.pools.some(pl=>x>pl.x0&&x<pl.x1&&Math.abs(y-pl.y)<6);}
 // Stropi de apă din baltă

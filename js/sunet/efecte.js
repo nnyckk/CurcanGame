@@ -83,6 +83,7 @@ const sfx={
   freeze(){arp([86,93,98],0.05,0.05,'triangle');},
   // Puterea de gheață: urcare cristalină la afină
   iceUp(){arp([72,76,79,84,79,84,88,91,88,91,96],0.04,0.09,'triangle');},
+  windUp(){arp([79,84,88,91,96,91,96,100,103],0.05,0.07,'sine');},
   fwipIce(){if(!AC)return;const t=AC.currentTime;noise(t,0.08,0.1,sfxG,6000);tone('sine',1200,t,0.1,0.08,sfxG,2600);},
   freezeHit(){arp([84,91,96,103],0.03,0.07,'triangle');},
   shatter(){if(!AC)return;const t=AC.currentTime;noise(t,0.3,0.35,sfxG,4000);tone('triangle',1600,t,0.16,0.1,sfxG,400);},

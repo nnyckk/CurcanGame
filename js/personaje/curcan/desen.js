@@ -26,12 +26,17 @@ function runImg(img,big,face){
   wr.forEach((r,i)=>{const ext=i===mid?1:0;for(let e=1;e<=ext;e++)put(r.x,r.y,r.x-face*(1+e),r.y);});
   RUN_CACHE.set(img,c);return c;
 }
+// Săritura elastică: cât ține (ticuri)
+const SOFT_UP=5,SOFT_S2=3,SOFT_S1=4,SOFT_L1=5,SOFT_THR=0.75,SOFT_VY=2;
+// 2 turtit, 1 mai scund, 0 normal
+function softLvl(p){if(!p.onGround||!(p.landT>=0)||p.landK<0)return 0;const t=p.landT;
+  return p.landK>=SOFT_THR?(t<SOFT_S2?2:t<SOFT_S2+SOFT_S1?1:0):(t<SOFT_L1?1:0);}
 function drawPlayer(cx){
   const p=player;
   // În timpul transformării alternează între mic și mare
-  let showBig=p.big,suit=p.fire?'fire':p.ice?'ice':'';
-  if(G.growT>0&&(G.growT>>2)%2){if(G.morph==='fire'||G.morph==='ice')suit=suit?'':G.morph;else showBig=!showBig;}
-  const S=showBig?(suit==='fire'?tkFire():suit==='ice'?tkIce():tkBig()):tkSmall(),sw=showBig?20:16,sh=showBig?23:16;
+  let showBig=p.big,suit=p.fire?'fire':p.ice?'ice':p.wind?'wind':'';
+  if(G.growT>0&&(G.growT>>2)%2){if(G.morph==='fire'||G.morph==='ice'||G.morph==='wind')suit=suit?'':G.morph;else showBig=!showBig;}
+  const S=showBig?(suit==='fire'?tkFire():suit==='ice'?tkIce():suit==='wind'?tkWind():tkBig()):tkSmall(),sw=showBig?20:16,sh=showBig?23:16;
   const dx=Math.round(p.x+p.w/2-sw/2-cx),dy=Math.round(p.y+p.h-sh);
   if(p.dead){ctx.drawImage(p.drown?S.J[p.face>0?'r':'l']:S.DEAD,dx,dy);return;}
   if(p.inv>0&&G.growT<=0&&(p.inv>>2)%2)return;
@@ -43,7 +48,17 @@ function drawPlayer(cx){
     if(t>0&&t<n){const k=t/n;rot=p.face*TAU*(1-(1-k)*(1-k));}}   // pornește repede și încetinește spre final
   // Lovitura în pământ: cade și aterizează în fund, picioarele strânse sub el
   const butt=p.pound<0||(p.butt>0&&p.onGround&&Math.abs(p.vx)<0.3);if(butt){f='A';walk=null;}
-  const img=(walk||S[f])[p.face>0?'r':'l'];
+  // Săritura elastică
+  let soft=null,sqx=0,sqy=0;
+  if(!butt&&!p.pound&&G.state!=='clear'){
+    if(f==='J'&&p.airT<SOFT_UP){soft=S.ST;sqy=1;}
+    else{const lv=softLvl(p);if(lv){const run=Math.abs(p.vx)>(WALK+RUN)/2,i=tkStepI(p.anim,run);
+      soft=walk?(lv===2?(run?S.RN2:S.WK2):(run?S.RN1:S.WK1))[i]:lv===2?S.SQ2:S.SQ1;if(lv===2)sqx=-1;}}
+  }
+  // Păpădia: planează cu aripile întinse (în 2 straturi, fularul între ele)
+  let wingF=null;const av=showBig&&suit==='wind';
+  if(av&&p.glide&&!rot&&!butt){const i=avWingIx(p.gT);soft=S.GLB[i];wingF=S.GLF[i][p.face>0?'r':'l'];sqx=p.face>0?-AV_PAD:0;sqy=0;}
+  const img=(soft||walk||S[f])[p.face>0?'r':'l'],iy=dy+sh-img.height+sqy;
   if(p.alpha<1)ctx.globalAlpha=p.alpha;
   if(rot){const ox=dx+sw/2,oy=dy+sh-img.height/2;ctx.save();ctx.translate(ox,oy);ctx.rotate(rot);ctx.translate(-ox,-oy);}
   // Fuge: se apleacă în față; capul și corpul împreună, picioarele pe loc
@@ -55,16 +70,18 @@ function drawPlayer(cx){
     const px=(c,y)=>ctx.fillRect(dx+(p.face>0?c:w-1-c),y,1,1);
     for(const [ox,oy] of [[0,0],[1,-1]])for(let i=0;i<len;i++)px(x0+ox+i,gy+oy);   // amândouă întinse în față
   }
-  else if(L){const r=runImg(img,showBig,p.face);ctx.drawImage(r,dx-RUN_PAD,dy+sh-img.height);}
-  else ctx.drawImage(img,dx,dy+sh-img.height);   // cadrul de respirație e mai scund
+  else if(L&&img.width===sw&&img.height<=sh){const r=runImg(img,showBig,p.face);ctx.drawImage(r,dx-RUN_PAD,iy);}
+  else ctx.drawImage(img,dx+sqx,iy);   // cadrul de respirație e mai scund
   // Lovitura în pământ: dâre de viteză deasupra, cât cade
   if(p.pound<0){ctx.fillStyle='rgba(255,255,255,0.55)';
-    for(const [ox,l] of [[2,10],[sw/2-1,14],[sw-4,9]])ctx.fillRect(dx+Math.round(ox),dy+sh-img.height-l-1,1,l);}
+    for(const [ox,l] of [[2,10],[sw/2-1,14],[sw-4,9]])ctx.fillRect(dx+Math.round(ox),iy-l-1,1,l);}
+  // Aviatorul: fularul din guler, apoi aripa din față
+  if(av&&!rot&&!butt){avScarf(dx+(p.face>0?7:12),dy+11,p);if(wingF)ctx.drawImage(wingF,dx+sqx,iy);}
   // Costumul de gheață
-  if(showBig&&suit==='ice'){const oy=dy+sh-img.height;drawIceSheen(dx,oy,p.face);drawScarf(dx+(p.face>0?6:13),oy+11,p);}
+  if(showBig&&suit==='ice'){drawIceSheen(dx,iy,p.face);drawScarf(dx+(p.face>0?6:13),iy+11,p);}
   // Curcanul de aur: o sclipire care trece peste el
-  if(goldSkinOn()){const px=!showBig?TKGS_SHEEN:suit==='fire'?TKGF_SHEEN:suit==='ice'?TKGI_SHEEN:TKG_SHEEN;
-    drawGoldSheen(dx,dy+sh-img.height,p.face,px,showBig);}
+  if(goldSkinOn()&&!wingF){const px=!showBig?TKGS_SHEEN:suit==='fire'?TKGF_SHEEN:suit==='ice'?TKGI_SHEEN:suit==='wind'?TKGW_SHEEN:TKG_SHEEN;
+    drawGoldSheen(dx,iy,p.face,px,showBig);}
   if(rot)ctx.restore();
   ctx.globalAlpha=1;
 }

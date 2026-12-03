@@ -57,7 +57,7 @@ function powerFire(x,y){
   // Chiar dacă e mic
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
-  player.fire=true;player.ice=false;G.morph=wasSmall?'size':'fire';G.growT=48;sfx.fireUp();
+  player.fire=true;player.ice=false;player.wind=false;G.morph=wasSmall?'size':'fire';G.growT=48;sfx.fireUp();
   popup('PENE DE FOC!',player.x+player.w/2,player.y-14,'#ff9a3a');
 }
 // Afina înghețată
@@ -66,6 +66,29 @@ function powerIce(x,y){
   if(player.ice){sfx.coin();return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
-  player.ice=true;player.fire=false;G.morph=wasSmall?'size':'ice';G.growT=48;sfx.iceUp();
+  player.ice=true;player.fire=false;player.wind=false;G.morph=wasSmall?'size':'ice';G.growT=48;sfx.iceUp();
   popup('PENE DE GHEAȚĂ!',player.x+player.w/2,player.y-14,'#9fe8ff');
+}
+// Păpădia: puf alb cu semințe, pe o tulpină
+const DANDELION=mkSprite([
+"..k.k.k..",
+".kWkWkWk.",
+"kWwWwWwWk",
+".kWwywWk.",
+"kWwyYywWk",
+".kWwywWk.",
+"kWwWwWwWk",
+".kWkgkWk.",
+"..k.g.k..",
+"....g....",
+"...kgk...",
+],{k:'#7a8a9c',W:'#ffffff',w:'#d0dcea',y:'#c8a860',Y:'#8a6a30',g:'#4aa83a'},false);
+// Păpădia: curcanul aviator, planează
+function powerWind(x,y){
+  addScore(1000,x,y);
+  if(player.wind){sfx.coin();return;}
+  const wasSmall=!player.big;
+  if(wasSmall)setBig(true);
+  player.wind=true;player.fire=false;player.ice=false;G.morph=wasSmall?'size':'wind';G.growT=48;sfx.windUp();
+  popup('PĂPĂDIA!',player.x+player.w/2,player.y-14,'#ffffff');
 }

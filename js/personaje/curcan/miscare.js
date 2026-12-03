@@ -6,9 +6,11 @@ const POUND_HANG=18,POUND_CROUCH=4,POUND_VY=9;
 // Senzația mișcării: pornire/oprire, cădere, vârful săriturii
 const WALK=2,RUN=2.85,RUN_ACC=0.18,TURN_ACC=0.4,STOP_K=0.85,AIR_STOP_K=0.9;
 const FALL_G=0.5,MAX_FALL=7.5,APEX_VY=1,APEX_T=6,APEX_G=0.21;
+const hold0=(p,jh)=>jh&&!p.noDrag;
 function updatePlayer(){
   const p=player,L=inLeft(),R=inRight(),run=inRun(),jh=inJump();
   if(p.inv>0)p.inv--;if(p.butt>0)p.butt--;
+  if(p.onGround&&p.landT<99)p.landT++;if(!p.onGround&&p.airT<99)p.airT++;   // săritura elastică
   const dir=(R&&!L)?1:(L&&!R)?-1:0;
   if(dir)p.face=dir;
   if((p.fire||p.ice)&&firePressed()&&feathers.length<FEATHER_MAX)throwFeather();
@@ -37,7 +39,7 @@ function updatePlayer(){
   }
   if(jumpPressed())p.jbuf=8;else if(p.jbuf>0)p.jbuf--;
   if(p.onGround){p.coyote=6;p.combo=0;p.apex=0;p.noDrag=false;}else if(p.coyote>0)p.coyote--;
-  if(!p.pound&&p.jbuf>0&&p.coyote>0){p.vy=-6.2-Math.abs(p.vx)*0.12;p.jbuf=0;p.coyote=0;p.apex=0;p.onGround=false;sfx.jump();}
+  if(!p.pound&&p.jbuf>0&&p.coyote>0){p.vy=-6.2-Math.abs(p.vx)*0.12;p.jbuf=0;p.coyote=0;p.apex=0;p.onGround=false;p.airT=0;sfx.jump();}
   if(p.pound>0){p.vy=0;if(--p.pound===0){p.pound=-1;p.vy=POUND_VY;}}
   else if(p.pound<0){if(p.vy<0)p.pound=0;else p.vy=POUND_VY;}   // a sărit de pe un dușman: lovitura s-a terminat
   if(!p.pound){
@@ -47,8 +49,16 @@ function updatePlayer(){
     p.vy=Math.min(p.vy+g,MAX_FALL);
     if(p.pop>0)p.pop--;else if(!jh&&p.vy<-3.5)p.vy=-3.5;   // pop: sare singur din gaura peșterii
   }
+  // Păpădia: cât ții săritura, planează și cade încet
+  const upC=currentLift(p,jh);   // curentul de aer: sus / jos (cu păpădia urcă planând)
+  const wasG=p.glide;p.glide=upC||!!(p.wind&&p.big&&!p.onGround&&!p.pound&&hold0(p,jh)&&p.vy>0);
+  if(p.glide){if(p.vy>0)p.vy=Math.min(p.vy,GLIDE_MAX);if(!upC)windWisp(p);}
+  p.gT=p.glide?(wasG?p.gT+1:0):0;
   const wasAir=!p.onGround,vyB=p.vy;
-  moveX(p);moveY(p);
+  {const cdx=p.pound?0:currentPush(p);p.vx+=cdx;moveX(p);if(!p.hitWall)p.vx-=cdx;}   // curentul lateral împinge doar la mutare
+  moveY(p);
+  if(p.onGround)p.glide=false;   // a aterizat: strânge aripile
+  if(p.onGround&&wasAir){p.landT=0;p.landK=vyB<SOFT_VY?-1:clamp((vyB-2.5)/4.5,0,1);}   // cât de tare a aterizat
   if(p.pound<0&&p.onGround)poundLand();
 
   if(p.headHit)hitBlock(p.headHit[0],p.headHit[1]);
@@ -80,12 +90,13 @@ function updatePlayer(){
 function poundLand(){
   const p=player;p.pound=0;p.vx=0;p.butt=10;   // rămâne o clipă în fund
   G.shake=Math.max(G.shake,6);sfx.pound();noiseAt(p.x+p.w/2,p.y+p.h,5*TS);
+  if(p.wind&&p.big)windGust(p.x+p.w/2,p.y+p.h);   // aviatorul: rafala de vânt
   for(const s of [-1,1])for(let i=0;i<4;i++)parts.push({x:p.x+p.w/2+s*(3+i*2),y:p.y+p.h-1,vx:s*(0.8+Math.random()*1.4),vy:-0.5-Math.random()*0.9,g:0.05,life:20,max:20,col:'#efe6d6',s:2});
   // Pământul crăpat de deasupra peșterii se surpă: curcanul continuă în jos, prin gaură
   if(poundHole()){p.pound=-1;p.vy=POUND_VY;p.onGround=false;return;}
   const ty=Math.floor((p.y+p.h+1)/TS),x0=Math.floor(p.x/TS),x1=Math.floor((p.x+p.w-1)/TS);
   let broke=false;
-  for(let tx=x0;tx<=x1;tx++)if('MHABP'.includes(tileAt(tx,ty))){hitBlock(tx,ty,true);if(tileAt(tx,ty)==='.')broke=true;}
+  for(let tx=x0;tx<=x1;tx++)if('MHARQBP'.includes(tileAt(tx,ty))){hitBlock(tx,ty,true);if(tileAt(tx,ty)==='.')broke=true;}
   const ice=iceUnder(p);ice.forEach(tx=>breakIce(tx));
   let free=!p.plat;for(let tx=x0;tx<=x1;tx++){const c=tileAt(tx,ty);if(solid(c)||c==='=')free=false;}
   if((broke||ice.length)&&free){p.pound=-1;p.vy=POUND_VY;p.onGround=false;}

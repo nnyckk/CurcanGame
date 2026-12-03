@@ -108,10 +108,30 @@ function tkLegs(size,kind,i){
   return g.map(a=>a.join(''));
 }
 function tkWalk(s,top,pal,size){const six=[0,1,2,3,4,5];
-  s.WK=six.map(i=>spr(top.concat(tkLegs(size,'walk',i)),pal));s.RN=six.map(i=>spr(top.concat(tkLegs(size,'run',i)),pal));}
+  s.WK=six.map(i=>spr(top.concat(tkLegs(size,'walk',i)),pal));s.RN=six.map(i=>spr(top.concat(tkLegs(size,'run',i)),pal));tkSoft(s,top,pal,size);}
+// ===== Săritura elastică: întins la plecare, turtit la aterizare =====
+// neck: rând dublat; belly: rând scos; body: de aici se lățește; mid: coloana dublată
+const TK_SOFT={
+  big:{neck:10,belly:16,body:12,mid:10,legs:LEG_A,
+    push:["..........l..l......","..........l..l......","..........l..l......",".........l..l......."],   // din vârfuri
+    flat:[".........llll..llll..."]},   // tălpi răsfirate
+  small:{neck:7,belly:11,body:9,mid:8,legs:SLEG_A,
+    push:["........l..l....","........l..l....",".......l..l....."],
+    flat:[".......lll...lll.."]}};
+// ST întins; SQ1 mai scund; SQ2 turtit și lat (+ cadrele de mers)
+function tkSoft(s,top,pal,size){
+  const Z=TK_SOFT[size],six=[0,1,2,3,4,5],noRow=(r,y)=>r.filter((_,i)=>i!==y);
+  const sq1=noRow(top,Z.belly),sq2=noRow(top.map((r,y)=>y<Z.body?'.'+r+'.':r.slice(0,Z.mid+1)+r[Z.mid]+r[Z.mid]+r.slice(Z.mid+1)),Z.belly);
+  const low=l=>l.slice(1).map(r=>'.'+r+'.');   // fără șold, centrat
+  s.ST=spr(top.slice(0,Z.neck+1).concat([top[Z.neck]],top.slice(Z.neck+1),Z.push),pal);
+  s.SQ1=spr(sq1.concat(Z.legs),pal);s.SQ2=spr(sq2.concat(Z.flat),pal);
+  for(const [k,a,b] of [['walk','WK1','WK2'],['run','RN1','RN2']]){const L=six.map(i=>tkLegs(size,k,i));
+    s[a]=L.map(l=>spr(sq1.concat(l),pal));s[b]=L.map(l=>spr(sq2.concat(low(l)),pal));}
+}
 tkWalk(TK,TK_TOP,TK_PAL,'big');tkWalk(TKF,TKF_TOP,TKF_PAL,'big');tkWalk(TKI,TKI_TOP,TKI_PAL,'big');tkWalk(TKS,TKS_TOP,TK_PAL,'small');
 // Cadrul de mers după drum (p.anim crește cu 0.22 pe pixel)
-const tkStep=(S,anim,run)=>(run?S.RN:S.WK)[Math.floor(anim/(0.22*(run?TK_RUN_PX:TK_WALK_PX)))%6];
+const tkStepI=(anim,run)=>Math.floor(anim/(0.22*(run?TK_RUN_PX:TK_WALK_PX)))%6;
+const tkStep=(S,anim,run)=>(run?S.RN:S.WK)[tkStepI(anim,run)];
 // Respirația, când stă pe loc
 TK.I=spr(TK_TOP.concat(LEG_A.slice(1)),TK_PAL);
 TKF.I=spr(TKF_TOP.concat(LEG_A.slice(1)),TKF_PAL);

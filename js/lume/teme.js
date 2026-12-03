@@ -119,6 +119,7 @@ function getTiles(ti){
   T.M=mBlock(['#f2b630','#f7c850','#ffd970'],'#7a3e0a','#fff0b0','#b8701a','#6a2a0a');
   T.A=mBlock(['#8ccfee','#a4dcf4','#c0e8fa'],'#24507a','#f0fbff','#5a98c4','#1a3a5e');
   T.R=mBlock(['#e8402c','#f2603e','#ff8a5a'],'#5c0c12','#ffe0d0','#b02a1e','#4a0a0e');   // blocul de foc
+  T.Q=mBlock(['#eaf2f8','#f1f6fa','#f8fbfd'],'#7890a8','#ffffff','#c2d0dc','#5a7088');   // blocul cu păpădie
   [c,g]=mkCanvas(16,16);g.fillStyle='#4a2a10';g.fillRect(0,0,16,16);g.fillStyle='#9a6030';g.fillRect(1,1,14,14);
   g.fillStyle='#b07840';g.fillRect(1,1,14,1);g.fillStyle='#4a2a10';[[2,2],[13,2],[2,13],[13,13]].forEach(([x,y])=>g.fillRect(x,y,1,1));T.U=c;
   [c,g]=mkCanvas(16,16);g.fillStyle='#3a3a48';g.fillRect(0,0,16,16);g.fillStyle='#8a8fa0';g.fillRect(1,1,14,14);

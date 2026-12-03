@@ -1,5 +1,9 @@
 'use strict';
 // ===== NOAPTEA: conurile de lumină ale felinarelor =====
+// Gradientul conului, o dată pentru fiecare lungime și culoare
+const CONE_GRAD=new WeakMap();   // pe fiecare canvas
+function coneGrad(LL,col){let m=CONE_GRAD.get(ctx);if(!m)CONE_GRAD.set(ctx,m=new Map());const k=LL+'|'+col;let g=m.get(k);if(g)return g;
+  if(m.size>32)m.clear();g=ctx.createRadialGradient(0,0,2,0,0,LL);g.addColorStop(0,`rgba(${col},0.25)`);g.addColorStop(1,`rgba(${col},0)`);m.set(k,g);return g;}
 // Luminile nopții, peste umbră
 function drawNightLights(cx){
   for(const e of enemies){
@@ -10,13 +14,11 @@ function drawNightLights(cx){
     const hot=e.chasing||(e.mole&&e.alert>0),   // te-a văzut: sursa e roșie
       col=hot?'255,150,90':'255,220,130',   // la fel pentru toți
       a0=e.dir>0?lanternTilt(e):Math.PI-lanternTilt(e);
-    const gr=ctx.createRadialGradient(lx,ly,2,lx,ly,LL);
-    gr.addColorStop(0,`rgba(${col},0.25)`);gr.addColorStop(1,`rgba(${col},0)`);
-    ctx.globalCompositeOperation='lighter';
-    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(lx,ly);
+    ctx.globalCompositeOperation='lighter';ctx.save();ctx.translate(lx,ly);   // gradientul, refolosit: desenat față de felinar
+    ctx.fillStyle=coneGrad(LL,col);ctx.beginPath();ctx.moveTo(0,0);
     // Conul se oprește la pereți și urmează colțurile
-    for(let i=0;i<=24;i++){const a=a0-LANTERN_HALF+2*LANTERN_HALF*i/24,r=lightRay(l.x,l.y,a,LL);ctx.lineTo(lx+Math.cos(a)*r,ly+Math.sin(a)*r);}
-    ctx.closePath();ctx.fill();
+    for(let i=0;i<=24;i++){const a=a0-LANTERN_HALF+2*LANTERN_HALF*i/24,r=lightRay(l.x,l.y,a,LL);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+    ctx.closePath();ctx.fill();ctx.restore();
     ctx.globalCompositeOperation='source-over';
     const fl=0.8+0.2*Math.sin(G.t*0.3+e.x);
     // Felinarul și aura lui: nu peste curcan

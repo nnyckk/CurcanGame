@@ -21,7 +21,7 @@ const ARENA=TEST?LEVELS.push(TEST_LEVEL)-1:-1;
 // Pornește nivelul lv de la început sau de la punctul de salvare cp
 function testLoad(lv,cp){
   const alive=player&&!player.dead;
-  G.carryBig=alive&&player.big;G.carryFire=alive&&player.fire;G.carryIce=alive&&player.ice;
+  G.carryBig=alive&&player.big;G.carryFire=alive&&player.fire;G.carryIce=alive&&player.ice;G.carryWind=alive&&player.wind;
   G.level=lv;G.slotUsed=null;G.cafeLv=-1;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.underOpen=-1;
   G.lvlHurt=false;G.lvlSeen=false;G.fullRun=false;   // achievements: nivelul ales e luat de la început
   const x=cp>0?LEVELS[lv].build().cps[cp-1]:undefined;
@@ -54,10 +54,11 @@ function testTeleport(tx){
 function testForm(f){
   if(G.state!=='play'||player.dead)return;
   const p=player,x=p.x+p.w/2,y=p.y;
-  if(f==='small'){p.fire=false;p.ice=false;if(p.big){setBig(false);G.morph='size';G.growT=48;sfx.shrink();}}
-  else if(f==='big'){if(!p.big)powerUp(x,y);else if(p.fire||p.ice){G.morph=p.fire?'fire':'ice';p.fire=false;p.ice=false;G.growT=48;sfx.shrink();}}
+  if(f==='small'){p.fire=false;p.ice=false;p.wind=false;if(p.big){setBig(false);G.morph='size';G.growT=48;sfx.shrink();}}
+  else if(f==='big'){if(!p.big)powerUp(x,y);else if(p.fire||p.ice||p.wind){G.morph=p.fire?'fire':p.ice?'ice':'wind';p.fire=false;p.ice=false;p.wind=false;G.growT=48;sfx.shrink();}}
   else if(f==='fire')powerFire(x,y);
   else if(f==='ice')powerIce(x,y);
+  else if(f==='wind')powerWind(x,y);
 }
 // Pune un mob nou pe sol
 function testSpawn(type){
@@ -79,7 +80,7 @@ const TEST_CMDS={
   // Nivelul de acum
   from(d){testLoad(G.level,d.cp|0);},
   // Repornește de unde ai reapărea dacă ai muri
-  reset(){const alive=!player.dead;G.carryBig=alive&&player.big;G.carryFire=alive&&player.fire;G.carryIce=alive&&player.ice;startLevel();},
+  reset(){const alive=!player.dead;G.carryBig=alive&&player.big;G.carryFire=alive&&player.fire;G.carryIce=alive&&player.ice;G.carryWind=alive&&player.wind;startLevel();},
   tp(d){testTeleport(+d.x);},
   form(d){testForm(d.form);},
   boy(){testSpawn('boy');},
@@ -111,7 +112,7 @@ function testHello(){
     bonus:!!d.bonus,num:d.bonus?'★':String(levelNum(i))}));
   const themes=THEMES.map(t=>({sky:t.sky,grass:t.grass,night:!!t.night}));
   toParent({hello:{version:GAME_VERSION,levels,arenaTheme:TEST_LEVEL.theme,themes,
-    icons:{tks:u(TKS.A.r),tk:u(TK.A.r),tkf:u(TKF.A.r),tki:u(TKI.A.r),boy:u(BOY.A.l),man:u(MAN.A.l),mole:u(MOLE.A.l),bomb:u(BOMB.A.l),sit:u(BOMB.S.l),head:u(HEAD)}}});
+    icons:{tks:u(TKS.A.r),tk:u(TK.A.r),tkf:u(TKF.A.r),tki:u(TKI.A.r),tkw:u(TKW.A.r),boy:u(BOY.A.l),man:u(MAN.A.l),mole:u(MOLE.A.l),bomb:u(BOMB.A.l),sit:u(BOMB.S.l),head:u(HEAD)}}});
 }
 // Harta nivelului pentru panou
 function testMap(){
@@ -125,7 +126,7 @@ function testMap(){
 function testStatus(){
   if(!player)return;
   const p=player,r1=v=>Math.round(v*10)/10;
-  toParent({status:{level:G.level,state:G.state,form:!p.big?'small':p.fire?'fire':p.ice?'ice':'big',
+  toParent({status:{level:G.level,state:G.state,form:!p.big?'small':p.fire?'fire':p.ice?'ice':p.wind?'wind':'big',
     god:!!G.god,hitbox:!!G.showHB,goldskin:!!G.testGold,haskey:!!G.hasKey,speed:G.speed||1,paused:!!G.paused,
     px:r1((p.x+p.w/2)/TS),py:r1((p.y+p.h)/TS),cam:r1(cam.x/TS),view:W/TS,
     cp:G.cp&&G.cp.level===G.level?cps.findIndex(c=>c.tx===G.cp.x)+1:0,cpOn:cps.map(c=>c.on),
