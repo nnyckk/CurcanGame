@@ -7,7 +7,8 @@ const currentAt=p=>currents.find(c=>p.x+p.w>c.x&&p.x<c.x+c.w&&p.y+p.h>c.y&&p.y<c
 function currentLift(p,jh){
   const c=p.inCur=p.pound?null:currentAt(p);if(!c||p.onGround)return false;
   const wing=p.wind&&p.big;
-  if(c.dir==='up'){if(wing&&jh&&!p.noDrag){p.vy=Math.max(p.vy-UP_ACC-FALL_G,-c.v);return true;}   // cu păpădia: urcă
+  if(c.dir==='up'){if(wing&&jh&&!p.noDrag){if(p.vy<-c.v)return false;   // încă sare: săritura merge normal
+      p.vy=Math.max(p.vy-UP_ACC-FALL_G,-c.v);return true;}   // cu păpădia: urcă
     if(p.vy>UP_NOFEATHER)p.vy=UP_NOFEATHER;return false;}   // fără: doar cade mai încet
   if(c.dir==='down')p.vy=Math.min(p.vy+0.3*(wing?1:CUR_NOFEATHER),MAX_FALL);
   return false;
