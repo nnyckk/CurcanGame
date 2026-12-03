@@ -49,6 +49,5 @@ function startLevel(quiet){
   G.state='play';if(quiet)return;
   playSong(G.inUnder?'cave':def.song||'main');
   applyAudio();
-  if(TEST)testMap();
 }
 function levelClear(final){goldSaveLevel();cageSaveLevel();achLevelClear();G.carryBig=player.big;G.carryFire=player.fire;G.carryIce=player.ice;G.carryWind=player.wind;feathers=[];G.state='clear';G.final=final;G.stateT=0;G.tally=0;G.clearTime=G.time;stopSong();playSong('clear');player.vx=0;}

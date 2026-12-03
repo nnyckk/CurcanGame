@@ -28,7 +28,6 @@ Pe ecranul de titlu sunt trei butoane, iar jos două insigne:
 - **SETĂRI**: muzică (DA/NU), efecte sonore (DA/NU), ecran complet (dacă browserul îl permite), **CURCAN DE AUR** (DA/NU, apare doar după ce ai găsit toate penele de aur) și **CONTROALE** (lista tastelor). Setările se țin minte în browser. ESC sau ÎNAPOI te duce o pagină înapoi.
 - Jos, lângă record, insigna **PENE** arată câte pene de aur ai găsit din câte sunt în joc. E și un buton (dai click pe ea sau o atingi; se luminează doar cât ții mouse-ul pe ea, nu rămâne aleasă): deschide pagina **PENE DE AUR**, care explică ce ai de făcut. Îți spune pe scurt că în fiecare nivel se ascund 3 pene de aur, că o pană contează doar dacă ajungi cu ea la final și „ADUNĂ-LE PE TOATE. MERITĂ.” (fără să spună ce primești). După ce le ai pe toate, îți spune că surpriza te așteaptă în SETĂRI. Jos are câte un cartonaș pentru fiecare nivel: numărul nivelului și cele 3 pene mari; cele găsite sunt aurii și sclipesc din când în când, cele negăsite sunt doar o umbră; un nivel cu toate penele are cartonașul auriu. Butonul ÎNAPOI stă imediat sub casetă.
 - Lângă ea, insigna **ACHIEVEMENTS** arată câte ai deblocat din 16 (la fel, un buton luminat doar la hover): deschide pagina **ACHIEVEMENTS** (vezi mai jos).
-- **MOD TEST** deschide `test.html` (vezi mai jos).
 
 Recordul apare în colțul din stânga jos al meniului principal.
 
@@ -57,7 +56,7 @@ Recordul apare în colțul din stânga jos al meniului principal.
 
 - Când deblochezi unul, sus pe ecran coboară o casetă aurie cu iconița lui, „ACHIEVEMENT!” și numele lui, cu o mică fanfară; jocul nu se oprește. Dacă deblochezi mai multe deodată, vin una după alta.
 - Pagina **ACHIEVEMENTS** din meniu are câte un cartonaș pentru fiecare, câte 8 pe pagină (2 rânduri de câte 4, cu spațiu între ele; deci 2 pagini pline), cu o iconiță simplă (o formă mare, cu contur, direct pe cartonaș, fără ramă) și numele scris mărunt dedesubt, pe o fâșie mai închisă, despărțită de iconiță printr-o linie (iconița stă fix la mijlocul părții de sus): clopotul de servit, pana de aur, cuibul cu bani (cu bănuțul din joc), scutul cu bifă, confetti de petrecere, steaua cu „X4”, fulgerul, inima cu aripi în spate, luna, ținta, flacăra, fulgul de zăpadă, ceașca de cafea cu aburi, cărămida spartă, colacul de salvare pe apă, bomba din joc (furioasă, cu picioarele strânse), cu fitilul aprins. Deblocat: cartonaș auriu, iconiță colorată, din când în când sclipește. Blocat: iconița stinsă, cu un lacăt. Cele secrete nedeblocate au un „?” și „???”. Cartonașul ales (cu săgețile sau cu mouse-ul) se face roșu și se ridică puțin. Pagina se schimbă din săgețile ◀ ▶ de pe margini sau cu ← → când treci de marginea rândului (și de pe ÎNAPOI); sub cartonașe sunt bulinele paginilor, apoi ce înseamnă cel ales; la cele secrete nedeblocate scrie doar că sunt secrete.
-- Se țin minte în browser (în modul de test, separat). Ce ai făcut deja înainte să existe achievements (toate penele, ai ajuns la MESOPOTAMIA) se deblochează singur, fără casetă. Cât timp muzica e oprită, în colțul din dreapta jos apare „MUZICĂ OFF”.
+- Se țin minte în browser (în testul din editor, separat). Ce ai făcut deja înainte să existe achievements (toate penele, ai ajuns la MESOPOTAMIA) se deblochează singur, fără casetă. Cât timp muzica e oprită, în colțul din dreapta jos apare „MUZICĂ OFF”.
 
 ## Ce găsești în joc
 
@@ -89,7 +88,7 @@ Recordul apare în colțul din stânga jos al meniului principal.
   - după cafenea: ce ți-a ieșit la blocul lui (sau că ai plecat fără să-l încerci, ori că n-ai trecut pe la el);
   - înaintea cafenelei și în cafenea, dacă ai mai fost la el în alt joc: te salută altfel și-ți amintește ce ai luat data trecută de la bloc;
   - înaintea ultimului nivel, dacă l-ai mai întâlnit pe Fermierul-Șef.
-  - Ce ține minte de la un joc la altul se păstrează în browser (în modul de test, separat).
+  - Ce ține minte de la un joc la altul se păstrează în browser (în testul din editor, separat).
 - **Pădurea de brazi:** e un nivel de două ori mai lung, cu un lac foarte mare spre final, peste care sunt blocuri sus (cărămizi și blocuri M), păzite de mobi. E iarnă, cu munți înzăpeziți în spate, brazi, zăpadă pe jos și pe blocuri și fulguire ușoară. Muzica e mai liniștită, ca niște clopoței. Lacurile sunt mari și înghețate și se poate merge pe ele, dar:
   - pe gheață aluneci puțin când te oprești sau întorci;
   - gheața e doar un strat subțire la suprafață: dacă stai ~2 secunde pe același loc, trosnește, crapă și cazi prin ea în lac; gaura îngheață la loc după câteva secunde;
@@ -121,19 +120,6 @@ Recordul apare în colțul din stânga jos al meniului principal.
 - **Apele mai mari** (de cel puțin 7 tile-uri) au umbre de pești sub apă (iarna, pe sub gheață). La fermă au și câte un locuitor: ziua o rață, noaptea o broască pe un nufăr.
 - **Gropi cu apă:** curcanul încă nu știe să înoate. Dacă pică în apă, pleoscăie, se scufundă și pierde o viață. Bombele căzute în apă se sting fără să explodeze, iar dacă le-ai împins tu acolo, primești 100 de puncte.
 - **Puncte de salvare** la jumătatea fiecărui nivel (lacul și pădurea de brazi, mai lungi, au câte două; nivelul bonus, scurt, n-are), cronometru și record salvat în browser.
-
-## Testare
-
-Deschide `test.html` (sau apasă MOD TEST în meniu). E un laborator: fără cronometru, cu vieți infinite (la moarte reapari pe loc). Jocul pornește în arena de test, iar în dreapta ai un panou:
-
-- **Nivel:** carduri mici, cu numărul, un pătrățel în culorile decorului (cer și iarbă) și numele fiecărui nivel; click pe unul și îl joci. Arena de test se poate juca în oricare dintre cele 5 decoruri (Zi, Noapte, Iarnă, Iarnă noapte și Deșert, păstrat pentru viitor). În arenă e și un deal cu pasaj în trepte (bănuți sus, o bombă înăuntru), cu un deal mare în spate pe care se plimbă un fermier, și un bloc M sus, la care ajungi doar de pe dealul din spate. Dacă termini un nivel, treci la următorul, ca în joc.
-- **Pornește de la:** începutul nivelului sau unul dintre punctele de salvare. „Repornește de aici” (sau tasta **R**) reia nivelul de unde ai reapărea dacă ai muri.
-- **Harta de sub joc:** tot nivelul în mic, cu ce se vede acum pe ecran, punctele de salvare, ținta, penele de aur (romburi aurii: pline = luate acum, doar contur = găsite altă dată), mobii și curcanul. Dacă dai click sau tragi pe hartă, curcanul se mută acolo.
-- **Curcanul:** îl faci mic, mare, de foc sau de gheață. Butonul **Curcan de aur** (oprit la început; nu pornește singur) arată curcanul de aur și fără pene, doar în modul de test; în joc apare abia după ce găsești toate penele.
-- **Mobi:** ucenic, fermier, bombă sau bombă în fund, care apar în fața curcanului; îi poți și șterge pe toți.
-- **Unelte:** invincibil (pornit de la început; îl poți opri din buton), hitbox-uri (cu legenda culorilor), viteză 1× / ½× / ¼×, pauză și avans cu un singur cadru. Butoanele aprinse (alese) sunt galbene, cu o lumină în jur. În modul de test, penele de aur se salvează separat, deci nu se amestecă cu jocul adevărat.
-
-Butoanele folosesc chiar sprite-urile din joc. Același mod se poate deschide și direct, cu `index.html?test` (doar jocul, fără panou). Din panou te întorci la meniu cu „← Meniu”.
 
 ## Editorul de niveluri
 
@@ -189,7 +175,6 @@ js/
   animatii/                explozii, particule și texte plutitoare
   joc/                     starea jocului, fizica, pornirea nivelului, update, meniul, dialogul, achievements
   desen/                   ordinea desenării: fundal, lume, HUD, ecrane, render
-  test/                    modul de test (folosit de test.html)
   editor/                  editorul: formatul nivelului, partea din joc, panoul din editor.html
   main.js                  bucla principală (ultimul script)
 ```

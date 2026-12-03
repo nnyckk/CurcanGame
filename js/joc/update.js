@@ -163,7 +163,7 @@ function toggleMusic(){G.music=!G.music;if(G.music&&!G.musVol)G.musVol=VOL_DEF;s
 function update(){
   G.t++;
   if(pressed.KeyM)toggleMusic();
-  if(TEST&&pressed.KeyR&&G.state!=='edit')TEST_CMDS.reset();
+  if(TEST&&pressed.KeyR&&G.state!=='edit')testReset();
   switch(G.state){
     case 'edit':edUpdate();break;   // editorul de niveluri
     case 'title':cam.x+=0.6;if(AC&&!seq.song)playSong('title');break;
@@ -184,6 +184,5 @@ function update(){
   updateAch();
   for(const k in pressed)delete pressed[k];
   if(TOUCH_UI)TOUCH_UI.classList.toggle('door',G.state==='play'&&(!!cafeAction()||cageNear()||captNear()||restAtDoor()));
-  if(TEST&&G.t%6===0)testStatus();
   if(EDIT)edSendView();
 }
