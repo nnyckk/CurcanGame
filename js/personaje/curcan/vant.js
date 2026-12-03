@@ -1,7 +1,7 @@
 'use strict';
 // ===== PĂPĂDIA: planarea, dungile de vânt, rafala =====
 const GLIDE_MAX=1.0;   // cât de repede cade cât planează
-const GUST_R=3*TS,GUST_V=2.2,GUST_T=36;   // rafala: cât de departe, cât de tare, cât stau amețiți
+const GUST_R=4*TS,GUST_V=2.2,GUST_T=36;   // rafala: cât de departe, cât de tare, cât stau amețiți
 // Dungile de vânt = aerul care trece pe lângă el, în sens opus mișcării
 function windWisp(p){const sp=Math.hypot(p.vx,p.vy);if(sp<0.9||Math.random()>Math.min(0.5,(sp-0.9)*0.3))return;
   const ux=-p.vx/sp,uy=-p.vy/sp,v=sp*0.4;
@@ -12,7 +12,7 @@ function drawWisp(p,cx){ctx.globalAlpha=Math.min(1,p.life/p.max)*0.8;ctx.fillSty
 function windGust(x,y){
   G.shake=Math.max(G.shake,6);
   for(const s of [-1,1])for(let i=0;i<9;i++){const v=2+Math.random()*1.2,uy=-0.1*Math.random();
-    parts.push({type:'wisp',x:x+s*(3+Math.random()*6),y:y-1-Math.random()*12,vx:s*v,vy:uy*v,g:0,ux:s,uy,life:10+(Math.random()*6|0),max:14,len:2+(Math.random()*4|0)});}
+    parts.push({type:'wisp',x:x+s*(3+Math.random()*6),y:y-1-Math.random()*12,vx:s*v,vy:uy*v,g:0,ux:s,uy,life:14+(Math.random()*7|0),max:18,len:2+(Math.random()*4|0)});}
   for(const e of enemies){if(e.dead||e.remove||e.sink||e.enter||e.thrown||!e.active||(e.mole&&moleUnder(e)))continue;
     const dx=e.x+e.w/2-x,dy=e.y+e.h-y;if(Math.abs(dx)>GUST_R||Math.abs(dy)>2*TS)continue;
     const s=Math.sign(dx)||1,k=1-Math.abs(dx)/GUST_R;e.gust=GUST_T;e.gvx=s*(1+GUST_V*k);e.vy=-1.2-1.4*k;e.onGround=false;e.plat=null;
