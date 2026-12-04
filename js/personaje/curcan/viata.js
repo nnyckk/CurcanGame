@@ -4,6 +4,7 @@
 function markHurt(){G.lvlHurt=true;if(boss&&boss.lock)G.bossHurt=true;}
 function hurt(dir=0){
   if(player.inv>0||player.dead||G.state!=='play'||G.god)return;
+  if(player.lucky){luckySave();return;}   // pana norocoasă te apără o dată
   markHurt();
   if(!player.big){die();return;}
   // Curcanul de foc pierde întâi costumul

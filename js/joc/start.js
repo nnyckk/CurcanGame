@@ -1,6 +1,6 @@
 'use strict';
 // ===== JOC NOU, ECRANUL DINAINTEA NIVELULUI =====
-function newGame(){G.custRun=false;G.cafeLv=-1;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.level=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
+function newGame(){G.stash=null;G.custRun=false;G.cafeLv=-1;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.level=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
   G.fullRun=true;G.runDeaths=0;   // NEMURITOR: un joc întreg
   MOS.plays++;mosSave();toIntro(true);stopSong();}
 // Ecranul de dinaintea nivelului
@@ -15,7 +15,7 @@ function toIntro(first){
 function startLevel(quiet){
   const def=LEVELS[G.level],m=def.build();
   grid=m.grid;cols=m.w;topRow=m.tall?-SKY_ROWS:0;botRow=m.grid.length;cam.y=0;   // sus: doar în nivelurile înalte (editorul îl pune și el)
-  theme=THEMES[def.theme];tiles=getTiles(def.theme);bg=getBG(def.theme);goal=m.goalDef;
+  theme=THEMES[def.theme];tiles=getTiles(def.theme);bg=getBG(def.theme);goal=m.goalDef;if(goal){goal.hit=-1;goal.best=0;goal.bell=false;goal.swing=0;}
   enemies=m.ents.map(d=>makeEnemy(d.type,d.x,d.y));raccTrash=[];boxMap=new Map((m.boxes||[]).map(b=>[b[0]+','+b[1],b]));   // ce iese din blocuri   // raccTrash: gunoaiele ratonilor
   if(G.duck){G.duck=false;applyAudio();}G.frame=0;plats=m.plats.map(makePlat);currents=(m.winds||[]).map(c=>({...c}));boss=m.bossDef?makeBoss(m.bossDef):null;cafe=m.cafeDef?makeCafe(m.cafeDef):null;under=m.underDef?makeUnder(m.underDef):null;G.inUnder=false;G.subT=0;G.doorT=0;G.inCafe=false;G.talk=null;G.lift=0;golds=makeGolds(m);
   // Mobii puși pe o platformă care se mișcă stau pe ea de la început
@@ -23,6 +23,7 @@ function startLevel(quiet){
   makeCage(m);   // colivia și cine are cheia
   sleepInit();   // noaptea, unii fermieri dorm
   coins=m.coins.map(([x,y])=>({x:x*TS+8,y:y*TS+8,taken:false}));G.lvlCoins=0;   // bănuții luați acum
+  for(const it of items)if(it.ghost)G.stash=it.type;   // pica din traistă când ai murit: se întoarce
   items=[];parts=[];popups=[];booms=[];scorches=[];bumps=[];feathers=[];
   iceCrack=new Float32Array(cols);iceHole=new Int16Array(cols);iceTouch=new Int32Array(cols);
   const atCp=G.cp&&G.cp.level===G.level;
@@ -36,6 +37,8 @@ function startLevel(quiet){
   let gy=12;const gx=[Math.floor(sx/TS),Math.floor((sx+11)/TS)];while(gy>topRow&&gx.some(c=>solid(tileAt(c,gy-1))))gy--;
   if(atCp&&Number.isInteger(G.cp.y))gy=G.cp.y;   // editor: pus de mână (deal, platformă)
   player={x:sx,y:gy*TS-(big?20:13),w:big?12:10,h:big?20:13,big,fire:big&&!!G.carryFire,ice:big&&!!G.carryIce,wind:big&&!!G.carryWind,vx:0,vy:0,face:1,onGround:false,coyote:0,jbuf:0,inv:0,anim:0,combo:0,dead:false,alpha:1};
+  if(TEST&&G.testLucky)player.lucky=luckyAt(player);   // test: cu pana norocoasă
+  if(TEST&&G.testStash&&!G.stash)G.stash=G.testStash;   // test: traista aleasă
   G.growT=0;
   G.time=300;G.frame=0;G.paused=false;G.tally=0;
   cam.dir=player.face;cam.turnT=0;cam.lv=0;cam.look=player.face*CAM_LOOK;cam.x=clamp(camX(),0,cols*TS-W);

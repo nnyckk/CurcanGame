@@ -86,6 +86,8 @@ const sfx={
   windUp(){arp([79,84,88,91,96,91,96,100,103],0.05,0.07,'sine');},
   fwipIce(){if(!AC)return;const t=AC.currentTime;noise(t,0.08,0.1,sfxG,6000);tone('sine',1200,t,0.1,0.08,sfxG,2600);},
   freezeHit(){arp([84,91,96,103],0.03,0.07,'triangle');},
+  // Pana norocoasă: sticlă spartă
+  glass(){if(!AC)return;const t=AC.currentTime;noise(t,0.25,0.3,sfxG,5000);for(let i=0;i<6;i++)tone('triangle',2600+Math.random()*2200,t+Math.random()*0.18,0.08,0.07-i*0.008,sfxG);},
   shatter(){if(!AC)return;const t=AC.currentTime;noise(t,0.3,0.35,sfxG,4000);tone('triangle',1600,t,0.16,0.1,sfxG,400);},
   hurry(){arp([74,75,74,75,74,75],0.07,0.09);},
   pause(){arp([74,69,74],0.05,0.08);},

@@ -68,8 +68,8 @@ function updateCage(){
     b.x+=(c.x+CAPT_OUT-5-b.x)*0.1;
     const fy=b.x+5<c.x-15?c.y-14:c.y-17;b.vy+=0.25;b.y+=b.vy;if(b.y>=fy){b.y=fy;b.vy=c.t<30?-3:0;}   // afară stă pe sol, nu pe talpă
     // Vorbește abia după ce a aterizat
-    if(!c.said&&c.t>=44&&b.y>=fy){c.said=true;b.vy=0;openTalk([CAPT_INFO[c.i].line],'p'+c.i);}
-    else if(c.said&&!G.talk){c.st='out';b.x=c.x+CAPT_OUT-5;b.y=c.y-14;}
+    if(!c.said&&c.t>=44&&b.y>=fy){c.said=true;b.vy=0;openTalk([CAPT_INFO[c.i].line,LUCKY_LINE],'p'+c.i);}   // și îți dă pana norocoasă
+    else if(c.said&&!G.talk){player.lucky={x:b.x+5,y:b.y+6,st:'fly'};sfx.sprout();c.st='out';b.x=c.x+CAPT_OUT-5;b.y=c.y-14;}   // pana iese din aripa lui
   }
 }
 const CAPT_OUT=-30;   // unde stă: pe jos, în stânga ușiței

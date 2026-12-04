@@ -75,16 +75,16 @@ function drawMenuButtons(){
   });
 }
 // Pagina CONTROALE: tasta într-o „clapă” în stânga
-const CONTROLS=[['← →','MERGI'],['SPACE','SARI (ȚINE: MAI SUS)'],['X','ȚINUT: FUGI, SCURT: FOC'],['↓','ÎN AER: LOVEȘTE PĂMÂNTUL'],null,['ESC','PAUZĂ ȘI MENIU'],['M','MUZICĂ PORNITĂ/OPRITĂ']];
+const CONTROLS=[['← →','MERGI'],['SPACE','SARI'],['X','ALEARGĂ / TRAGE CU PENE'],['SHIFT','FOLOSEȘTE PUTEREA DIN TRAISTĂ'],['↓','ÎN AER: PICAJ ÎN JOS'],null,['ESC','PAUZĂ ȘI MENIU'],['M','MUZICĂ PORNITĂ/OPRITĂ']];
 function drawControls(){
-  const x=100,w=200,y0=50;uiBox(x,y0,w,98);
+  const x=60,w=280,y0=46;uiBox(x,y0,w,104);
   let y=y0+8,sys=false;
   for(const row of CONTROLS){
     if(!row){ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(x+8,y-3,w-16,1);y+=4;sys=true;continue;}
     const [k,a]=row,kw=[...k].length*6-1;
     ctx.fillStyle='#3a3450';ctx.fillRect(x+8,y-2,kw+4,11);txt(k,x+10,y,'#ffffff',1,'l',null);
     txt(a,x+48,y,sys?'#b8c8d8':'#e8f4ff',1,'l',null);
-    y+=14;
+    y+=13;
   }
 }
 // Insignele din colțurile de jos, în stilul butoanelor

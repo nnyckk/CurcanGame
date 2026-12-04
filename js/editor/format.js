@@ -153,7 +153,7 @@ function edPlatWhy(L,p){
   const g=L.goal,sg=g&&g.type==='sign';
   if(Number.isInteger(L.in)&&(hit({x0:L.in,x1:L.in+1,y0:0,y1:(L.inH||6)-1})||hit({x0:L.out,x1:L.out+1,y0:0,y1:(L.outH||6)-1})))return 'Platforma blochează puțul peșterii.';
   if(hit({x0:L.start,x1:L.start,y0:sr-1,y1:sr})||(L.cps||[]).some(c=>hit({x0:c,x1:c,y0:9,y1:13}))
-    ||(g&&hit({x0:g.x,x1:g.x+(sg?4:11),y0:sg?8:7,y1:13}))||(L.cafe&&hit({x0:L.cafe.x,x1:L.cafe.x+5,y0:(L.cafe.y??12)-6,y1:(L.cafe.y??12)+1})))return 'Platforma trece prin start, checkpoint, final sau cafenea.';
+    ||(g&&hit({x0:g.x,x1:g.x+(sg?4:11),y0:sg?2:7,y1:13}))||(L.cafe&&hit({x0:L.cafe.x,x1:L.cafe.x+5,y0:(L.cafe.y??12)-6,y1:(L.cafe.y??12)+1})))return 'Platforma trece prin start, checkpoint, final sau cafenea.';
   return '';
 }
 // Găurile peșterii: intrarea (o spargi; ieșind pe ea sari spre stânga) și ieșirea (sari afară spre dreapta)
@@ -183,7 +183,7 @@ function customBuild(L){
   const objs=(o,ox)=>{for(const [x,y] of o.coins)m.c(ox+x,y);for(const e of o.ents)m.e(e.t,ox+e.x,e.y);for(const g of o.golds)m.pana(ox+g.x,g.y,g.kind);};
   for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)m.grid[y]=new Array(m.w).fill('.');   // rândurile de dedesubt (doar decor)
   put(L.grid,0);
-  if(cv){const cr=edDeepRow(cv.grid[ED_ROWS-1]);for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)for(let x=0;x<cr.length;x++)if(cr[x]!=='.')m.grid[y][L.w+x]=cr[x];}   // sub peșteră: pământ
+  if(cv){const cr=edDeepRow(cv.grid[ED_ROWS-1]);for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)for(let x=0;x<cr.length;x++){const c=y>ED_ROWS?'D':cr[x];if(c!=='.')m.grid[y][L.w+x]=c;}}   // sub peșteră: pământ; gropile au fund
   if(L.sky)L.sky.forEach((r,i)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.')m.grid[i-ED_SKY][x]=r[x];});   // rândurile de sus
   m.tall=true;   // nivelurile din editor: camera urcă oricând curcanul trece de marginea de sus
   // Perioada: dus-întors cu viteza aleasă

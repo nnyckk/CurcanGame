@@ -40,11 +40,11 @@ function setBig(b){
 function powerUp(x,y){
   addScore(1000,x,y);
   popup('GRĂUNTE!',player.x+player.w/2,player.y-14,'#ffd23f');   // ce ai luat
-  if(!player.big){setBig(true);G.morph='size';G.growT=48;sfx.grow();}else sfx.coin();
+  if(!player.big){setBig(true);G.morph='size';G.growT=48;sfx.grow();}else stashSame('grain');   // ești deja mare: în traistă
 }
 function powerFire(x,y){
   addScore(1000,x,y);popup('ARDEI IUTE!',player.x+player.w/2,player.y-14,'#ff9a3a');
-  if(player.fire){sfx.coin();return;}
+  if(player.fire){stashSame('berry');return;}   // același: în traistă
   // Chiar dacă e mic
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
@@ -53,7 +53,7 @@ function powerFire(x,y){
 // Afina înghețată
 function powerIce(x,y){
   addScore(1000,x,y);popup('AFINĂ!',player.x+player.w/2,player.y-14,'#9fe8ff');
-  if(player.ice){sfx.coin();return;}
+  if(player.ice){stashSame('ice');return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.ice=true;player.fire=false;player.wind=false;G.morph=wasSmall?'size':'ice';G.growT=48;sfx.iceUp();
@@ -75,7 +75,7 @@ const DANDELION=mkSprite([
 // Păpădia: curcanul aviator, planează
 function powerWind(x,y){
   addScore(1000,x,y);popup('PĂPĂDIE!',player.x+player.w/2,player.y-14,'#ffffff');
-  if(player.wind){sfx.coin();return;}
+  if(player.wind){stashSame('wind');return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.wind=true;player.fire=false;player.ice=false;G.morph=wasSmall?'size':'wind';G.growT=48;sfx.windUp();

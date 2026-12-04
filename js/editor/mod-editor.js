@@ -7,7 +7,7 @@ const ED={marks:{sel:null,hi:null},tool:{mode:'paint',el:'D'},hover:null,down:nu
 function edUse(L){const o=edNorm(L);CUSTOM.L=o;CUSTOM.theme=edTheme(o);CUSTOM.song=edSong(CUSTOM.theme);CUSTOM.start=o.start;CUSTOM.capt=o.cage?o.cage.capt:o.cave&&o.cave.cage?o.cave.cage.capt:0;CUSTOM.startCave=o.cave&&o.cstart!=null?o.cstart:undefined;}
 // Ca la modul de test: nivelul de la zero
 function edReset(){G.slotUsed=null;G.cafeLv=-1;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.underOpen=-1;G.cageRun=false;
-  G.lvlHurt=false;G.lvlSeen=false;G.fullRun=false;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.paused=false;G.inCafe=false;G.inUnder=false;}
+  G.lvlHurt=false;G.lvlSeen=false;G.fullRun=false;G.stash=null;items=[];G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.paused=false;G.inCafe=false;G.inUnder=false;}
 // Zona desenată: drumul sau camera peșterii (prima coloană, lățimea)
 const edZone=()=>ED.region==='cave'&&under?{a:under.a,w:under.w}:{a:0,w:CUSTOM.L.w};
 const edCamClamp=x=>{const z=edZone();return clamp(x,z.a*TS,Math.max(z.a*TS,(z.a+z.w)*TS-W));};
@@ -224,7 +224,7 @@ function drawEditMarks(cy){
     if(e!=='fall'){const r=(o.range|0)||1;ctx.fillStyle='rgba(255,255,255,0.8)';
       if(e==='mvx')for(let x=PX+2;x<PX+(w+r)*TS-2;x+=4)ctx.fillRect(x,PY+3,1,1);else for(let y=PY+2;y<=PY+r*TS+6;y+=4)ctx.fillRect(PX+w*TS/2,y,1,1);}
     if(drag){ctx.globalAlpha=1;edLabel(w+'',PX+w*TS/2,PY-8,'#ffd23f');}}
-  else if(e==='sign'){ctx.fillStyle='#c89050';ctx.fillRect(X,130,72,26);ctx.fillStyle='#5a3510';ctx.fillRect(X+33,156,6,36);}
+  else if(e==='sign'){ctx.fillStyle='#5a3510';ctx.fillRect(X+6,40,6,152);ctx.fillRect(X+60,40,6,152);ctx.fillStyle='#6a4018';ctx.fillRect(X+2,40,70,8);ctx.fillStyle='#c8962c';ctx.fillRect(X+32,51,8,8);}   // poarta cu clopot
   else if(e==='rest'){ctx.fillStyle='#a8442a';ctx.fillRect(X,130,192,62);ctx.fillStyle='#16121a';ctx.fillRect(X-8,110,208,20);}
   else if(e==='cafe'){const gy=edCafeRow(L,h.x,h.y),bad=!!edCafeWhy(L,h.x,gy),dy=((gy??12)-12)*TS;   // pe pământul de sub click
     ctx.fillStyle=bad?'#c04040':'#6e5040';ctx.fillRect(X,139+dy,96,53);ctx.fillStyle=bad?'#802828':'#3e3238';ctx.fillRect(X-6,98+dy,108,26);}
@@ -251,7 +251,9 @@ const ED_CMDS={
   edPlace(d){ED.place=!!d.v;},
   // Din secțiunea Test: viteza, cheia, curcanul de aur, hitbox-urile, forma de la start
   edTest(d){const k=!!d.key;if(k!==!!G.testKey&&G.state==='play')G.hasKey=k;
-    ED.test={form:['small','big','fire','ice','wind'].includes(d.form)?d.form:'small'};G.speed=[0.25,0.5,1,1.5].includes(+d.speed)?+d.speed:1;G.testKey=k;G.testGold=!!d.gold;G.showHB=!!d.hb;},
+    ED.test={form:['small','big','fire','ice','wind'].includes(d.form)?d.form:'small'};G.speed=[0.25,0.5,1,1.5].includes(+d.speed)?+d.speed:1;G.testKey=k;G.testGold=!!d.gold;G.showHB=!!d.hb;
+    const lk=!!d.lucky;if(lk!==!!G.testLucky&&G.state==='play'&&player)player.lucky=lk?luckyAt(player):null;G.testLucky=lk;
+    const st=['grain','berry','ice','wind'].includes(d.stash)?d.stash:null;if(st!==(G.testStash||null)&&G.state==='play')G.stash=st;G.testStash=st;},
   edForm(d){if(G.state==='play')testForm(d.form);},   // cât testezi: pe loc
   edCamY(d){if(G.state==='edit')cam.y=edCamClampY(+d.y||0);},
   edTool(d){ED.tool={mode:d.mode,el:d.el,opt:d.opt||{}};},

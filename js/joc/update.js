@@ -35,9 +35,9 @@ function updatePlay(){
   // Animația de creștere/micșorare îngheață jocul pentru o clipă
   if(G.growT>0){G.growT--;return;}
   // Intrarea / ieșirea din cafenea: ecranul se întunecă
-  if(G.doorT>0){if(--G.doorT===DOOR_T/2)cafeTeleport();updateFx();return;}
+  if(G.doorT>0){if(--G.doorT===DOOR_T/2){cafeTeleport();luckySnap();}updateFx();return;}
   // Intrarea / ieșirea din peșteră: tot cu întunecare
-  if(G.subT>0){if(--G.subT===DOOR_T/2)subTeleport();updateFx();return;}
+  if(G.subT>0){if(--G.subT===DOOR_T/2){subTeleport();luckySnap();}updateFx();return;}
   // Cât vorbește cineva, jocul stă: doar caseta de dialog
   if(G.talk){updateTalk();if(cafe)updateCafe();updateFx();return;}
   G.frame++;
@@ -89,8 +89,10 @@ function updatePlay(){
   updateFeathers();
   for(const c of coins){if(c.taken)continue;if(overlap(player,{x:c.x-5,y:c.y-6,w:10,h:12})){c.taken=true;addCoin(c.x,c.y);sparkle(c.x,c.y);}}
   updateGolds();
-  updateCage();if(G.talk){updateFx();return;}   // curcanul eliberat vorbește
+  updateCage();updateLucky();if(G.talk){updateFx();return;}   // curcanul eliberat vorbește
+  stashDrop();   // Shift: din traistă
   for(const it of items){
+    if(it.ghost){updateGhost(it);continue;}   // pică din traistă, prin pereți
     if(it.rise>0){it.y+=it.down?1:-1;it.rise--;continue;}   // down: iese pe dedesubt
     if(it.type==='wind'){updateSeed(it);continue;}   // păpădia plutește
     // Ardeiul iute stă pe loc deasupra blocului
@@ -104,7 +106,7 @@ function updatePlay(){
   for(const cp of cps){if(cp.on){cp.raise=Math.min(1,cp.raise+0.05);continue;}
     if((cp.cave?inUnder():!inRoom())&&player.x+player.w>cp.x+6){cp.on=true;G.cp={level:G.level,x:cp.tx};goldCheckpoint();cageCheckpoint();sfx.cp();popup('SALVAT!',cp.x+8,(cp.gy||192)-42,'#7fff7f');}}
   if(G.state==='play'&&goal&&!inRoom()){
-    if(goal.type==='sign'&&player.x+player.w>goal.x*TS+34)levelClear(false);
+    if(goal.type==='sign'){gateTrack();if(player.x+player.w>goal.x*TS+34){gateScore();luckyBreak();levelClear(false);}}   // poarta: cât de sus treci
     else if(goal.type==='restaurant'&&restAtDoor()&&upPressed())levelClear(true);   // intri doar cu sus
   }
   updateFx();updateCam();

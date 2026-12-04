@@ -2,7 +2,7 @@
 // ===== MOȘ CURCAN: ce spune în cafenea =====
 const CAFE_HELLO=['BINE AI VENIT LA MESOCAFÉ, FIULE!','OBOSIT DE ATÂTA FUGĂ?','ODIHNEȘTE-TE PUȚIN DIN AVENTURA TA.',
   'LA BLOCUL MARE AI O SINGURĂ ÎNCERCARE: LOVEȘTE-L FIX CÂND ARATĂ CE VREI!'];
-const CAFE_REACT=['ARDEI IUTE! ȚI-AU LUAT FOC PENELE, FIULE!','AFINĂ ÎNGHEȚATĂ! ȚI S-AU FĂCUT PENELE ȚURȚURI!',
+const CAFE_REACT=['ARDEI IUTE! ȚI L-AM PUS ÎN TRAISTĂ, PENTRU CÂND AI NEVOIE!','AFINĂ ÎNGHEȚATĂ! ȚI-AM PUS-O ÎN TRAISTĂ, FIULE!',
   'DOUĂ VIEȚI! AZI E ZIUA TA NOROCOASĂ!','NIMIC... NU-I BAI, CAFEAUA E DIN PARTEA CASEI!'];
 const CAFE_BYE='DRUM BUN SPRE MESOPOTAMIA!';
 // Dacă ai mai fost la el în alt joc, te ține minte
@@ -34,3 +34,9 @@ function cafeBonk(){
 }
 // Ce îți spune dacă îl mai întrebi: cum merge blocul-slot
 const cafeLine=()=>cafe.done?CAFE_BYE:'DĂ CU CAPUL ÎN BLOC FIX CÂND ARATĂ CE-ȚI DOREȘTI!';
+// Dacă ai pana norocoasă: o remarcă, după salut
+const CAFE_LUCKY=['CE PANĂ FRUMOASĂ ZBOARĂ LÂNGĂ TINE, FIULE! AI SALVAT PE CINEVA, NU?',
+  'O PANĂ NOROCOASĂ! PE VREMEA MEA ȘI EU AVEAM UNA... AM PIERDUT-O LA CĂRȚI.',
+  'AI GRIJĂ DE PANA AIA, FIULE. NOROCUL NU VINE DE DOUĂ ORI.',
+  'STRĂLUCEȘTE CA O STEA! CURCANII ELIBERAȚI NU UITĂ CE FACI PENTRU EI.'];
+const mosLucky=l=>player&&player.lucky?[l[0],CAFE_LUCKY[Math.floor(Math.random()*CAFE_LUCKY.length)],...l.slice(1)]:l;

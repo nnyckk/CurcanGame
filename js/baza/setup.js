@@ -2,7 +2,7 @@
 // ===== SETUP: ecranul, constantele de bază, utilitare =====
 // ?toate: pene, curcani și achievements, toate deblocate (fără să salveze)
 const ALL_OPEN=/[?&]toate\b/.test(location.search);
-const GAME_VERSION='1.2.8';
+const GAME_VERSION='1.2.9';
 // Editorul de niveluri: jocul din editor.html (merge ca modul de test)
 const EDIT=/[?&]edit\b/.test(location.search);
 // Testul din editor: fără cronometru, vieți infinite, salvări separate
@@ -12,7 +12,7 @@ const SKY_ROWS=14,DEEP_ROWS=5;   // DEEP: sub rândul 13, doar decor (se vede la
 const cv=document.getElementById('game');
 // „let”: noaptea
 let ctx=cv.getContext('2d');
-const [shadeCv,shadeCtx]=mkCanvas(W,H);
+const [shadeCv,shadeCtx]=mkCanvas(W,H+32);   // +32: lumea urcată la dialog
 cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false;
 // Versiunea jocului stă jos
 const INFO_VW=[...('V'+GAME_VERSION)].length*6,INFO_VH=8;

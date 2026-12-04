@@ -74,8 +74,8 @@ function slotHit(){
 function slotPrize(){
   const c=cafe,r=c.res,x=(c.sx+1)*TS,y=c.sy*TS;
   c.done=true;c.bump=0;c.react=r;c.reactT=55;if(c.game==='slot')setSlotTiles(c,'E');G.slotUsed={level:G.level,res:r};if(c.game==='slot'){MOS.slot=r;mosSave();}   // comentariul vine puțin
-  // Ardeiul iute / afina: ți se pune direct
-  if(r===SLOT_FIRE||r===SLOT_ICE){const p=player,px=p.x+p.w/2;sparkle(px,p.y+p.h/2);if(r===SLOT_FIRE)powerFire(px,p.y);else powerIce(px,p.y);}
+  // Ardeiul iute / afina: în traistă, pentru mai târziu
+  if(r===SLOT_FIRE||r===SLOT_ICE)stashPut(r===SLOT_FIRE?'berry':'ice',player.x+player.w/2,player.y);   // în traistă
   else if(r===SLOT_2UP){G.lives+=2;sfx.oneup();popup('+2 VIEȚI!',x,y-16,'#7fff7f');sparkle(x,y-6);}
   else{sfx.nope();popup('NIMIC...',x,y-16,'#c8c4d8');dust(x,y,6);}
 }
@@ -93,7 +93,7 @@ function updateCafe(){
   p.x=clamp(p.x,c.a*TS+CAFE_L+2,c.a*TS+CAFE_R-2-p.w);
   // Prima dată când intri, bătrânelul te salută
   if(!G.talk&&G.doorT===0){
-    if(!c.met){c.met=true;openTalk(c.done?['BINE AI REVENIT, FIULE!',CAFE_BYE]:cafeHello(c.game));}
+    if(!c.met){c.met=true;openTalk(mosLucky(c.done?['BINE AI REVENIT, FIULE!',CAFE_BYE]:cafeHello(c.game)));}   // remarcă la pană
     else if(c.reactT>0&&--c.reactT===0)openTalk([CAFE_REACT[c.react],CAFE_BYE]);
   }
   // Fumul din pipă

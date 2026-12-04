@@ -336,11 +336,11 @@ function drawHoleCracks(cx){
 // Fundalul peșterii: același pământ întunecat ca în puțuri și pasaje, cu diamante care sclipesc
 const DIAMOND_COL=['150,230,255','255,150,230','190,255,200','255,240,170'];
 function drawUnderBG(cx,cy=0){
-  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS),y0=Math.max(topRow,Math.floor(cy/TS)),y1=Math.min(ROWS-1,Math.floor((cy+H)/TS));
+  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS),y0=Math.max(topRow,Math.floor(cy/TS)),y1=Math.min(botRow+1,Math.floor((cy+H+(G.lift||0))/TS));   // și sub podea, la dialog
   ctx.save();ctx.translate(0,-cy);   // camera sus / jos
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)ctx.drawImage(tiles.Yv[vhash(tx,ty)%3],tx*TS-cx,ty*TS);
   // Mereu umbra de noapte, ca peste puțuri
-  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H);
+  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H+(G.lift||0));
   // Pietre, oase și cranii în peretele din spate
   if(under&&under.deco){for(const s of under.deco.bgStones)drawStones(s,cx,true);ctx.globalAlpha=0.4;for(const b of under.deco.bones)drawBones(b,cx);ctx.globalAlpha=1;}
   // Diamantele, prinse în perete: mici, mijlocii și mari (și mai sus, câte o fâșie)
@@ -365,7 +365,7 @@ function drawDiamond(x,y,k,c,a){
 }
 // Groapa cu țepi: pietre ascuțite, înalte și scunde, cu vârfuri deschise
 function drawPitSpikes(cols,cx){
-  if(!cols.length)return;const by=ROWS*TS+24,dk=mixHex(theme.dirtD,'#000000',0.55),md=mixHex(theme.dirtD,'#5e5a66',0.5),lt='#9a96a2',tip='#d8d4dc';
+  if(!cols.length)return;const by=ROWS*TS+18,dk=mixHex(theme.dirtD,'#000000',0.55),md=mixHex(theme.dirtD,'#5e5a66',0.5),lt='#9a96a2',tip='#d8d4dc';
   for(const tx of cols){const x0=Math.round(tx*TS-cx);if(x0<-TS||x0>W)continue;
     // Doi țepi mari și unul mic între ei, pe fiecare pătrat
     for(const [o,w,h] of [[0,9,46+vhash(tx,1)%5],[5,7,37+vhash(tx,2)%4],[9,9,43+vhash(tx,3)%6]]){

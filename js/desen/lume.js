@@ -10,8 +10,9 @@ function drawWorld(){
   ctx.translate(0,-cy);
   // Noaptea: lumea de joc se desenează pe un canvas separat
   const night=theme.night||inUnder(),main=ctx;   // în peșteră e mereu întuneric
-  if(night){ctx=shadeCtx;ctx.setTransform(1,0,0,1,0,-cy);ctx.clearRect(0,cy,W,H);}
+  if(night){ctx=shadeCtx;ctx.setTransform(1,0,0,1,0,-cy);ctx.clearRect(0,cy,W,H+32);}
   const drawItem=it=>{
+    if(it.ghost&&!it.onGround&&(G.t>>2)%2)return;   // din traistă: clipește cât cade
     const gx=Math.round(it.x-cx),gy=Math.round(it.y),ice=it.type==='ice',berry=it.type==='berry'||ice;
     if(it.type==='wind'){if(night&&!(it.rise>0))glow(gx+4,gy+5,13,'235,245,255',0.5);ctx.drawImage(DANDELION,gx,gy);return;}   // păpădia: fără aură
     // Aură care pulsează: aurie pentru grăunte
@@ -27,7 +28,7 @@ function drawWorld(){
   if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
   for(const cp of cps)drawCP(cp,cx);
   // Noaptea, bănuții și power-up-urile luminează
-  for(const it of items)if(!night||it.rise>0)drawItem(it);
+  for(const it of items)if(!it.ghost&&(!night||it.rise>0))drawItem(it);   // din traistă: în față, mai jos
   drawTiles(cx,cafe?()=>drawCafeHouse(cx):null);   // cafeneaua: în fața dealurilor din spate
   drawScorches(cx);
   for(const e of enemies)drawMoleSink(e,cx);   // cârtița care intră/iese: tăiată la sol
@@ -49,7 +50,8 @@ function drawWorld(){
   drawTrash(cx);   // gunoaiele aruncate de ratoni
   drawBoss(cx);
   drawKeys(cx);
-  drawPlayer(cx);
+  drawPlayer(cx);if(!night)drawLucky(cx);   // pana norocoasă
+  if(!night)for(const it of items)if(it.ghost)drawItem(it);   // din traistă: în fața curcanului
   // Decorul de pe sol stă în fața personajelor
   if(theme.farm)drawGroundDecor(cx,theme,tx=>grid[12][tx]==='G'&&grid[11][tx]==='.'&&tileAt(tx-1,12)!=='.'&&tileAt(tx+1,12)!=='.');
   else if(theme.snow&&!inRoom())drawSnowDecor(cx,tx=>grid[12]&&grid[12][tx]==='G'&&grid[11][tx]==='.'&&!'.I'.includes(tileAt(tx-1,12))&&!'.I'.includes(tileAt(tx+1,12)));
@@ -57,7 +59,7 @@ function drawWorld(){
   if(lakeLife&&!inRoom())drawLakeLife(cx);   // în peșteră nu sunt pești
   if(night){
     // Umbra de noapte
-    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H);
+    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H+32);
     ctx.globalCompositeOperation='source-over';ctx.setTransform(1,0,0,1,0,0);
     ctx=main;drawRestaurantBehind(cx);ctx.drawImage(shadeCv,0,cy);   // ferestrele luminate, sub umbră
     // Curcanul de aur luminează noaptea
@@ -67,7 +69,7 @@ function drawWorld(){
     for(const e of enemies)if(e.active&&litBomb(e)){const fl=(e.lit<36)?(e.lit>>1)%2:(e.lit>>3)%2;
       glow(Math.round(e.x+6-cx),Math.round(e.y+(e.sit?8:6)),e.lit<36?22:17,'255,120,40',fl?0.75:0.45);drawEnemy(e,cx);}
     for(const it of items)if(!(it.rise>0))drawItem(it);
-    drawCoins();drawGolds(cx);
+    drawCoins();drawGolds(cx);drawLucky(cx);
   }
   for(const f of feathers){
     // Ușoară fluturare în zbor

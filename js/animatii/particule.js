@@ -12,6 +12,7 @@ function landPart(p){
   if(p.y>H+16)p.life=0;   // în groapă
 }
 function updateFx(){
+  gateSwing();   // clopotul porții
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;if(p.spin&&p.vy!==0)p.rot+=p.spin;
     // Ajunge pe jos: stă (găleata) sau devine bănuț de luat
     if(p.land)landPart(p);
