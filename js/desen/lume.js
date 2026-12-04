@@ -1,10 +1,10 @@
 'use strict';
 // ===== DESEN: lumea nivelului =====
 function drawWorld(){
-  const sh=G.shake>0?Math.round((Math.random()-0.5)*4):0;
+  const sa=G.shake>0?Math.min(3,1+G.shake/5):0,sh=Math.round((Math.random()-0.5)*2*sa),shy=Math.round((Math.random()-0.5)*2*sa);   // zguduirea: și sus-jos; explozia: până la 3px
   const cx=clamp(Math.round(cam.x)+sh,0,cols*TS-W);   // zguduirea nu arată marginea hărții
   // În cafenea, camera dinăuntru ține loc de cer și fundal
-  const lift=inCafe()?0:Math.round(G.lift||0),vy=inCafe()?CAFE_VY:-lift;ctx.save();ctx.translate(0,vy);
+  const lift=inCafe()?0:Math.round(G.lift||0),vy=(inCafe()?CAFE_VY:-lift)+shy;ctx.save();ctx.translate(0,vy);
   const cy=inCafe()?0:Math.round(cam.y);   // camera sus / jos (și în peșteră)
   if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx,cy);else drawBG(cy);
   ctx.translate(0,-cy);
@@ -97,7 +97,7 @@ function drawWorld(){
   ctx.restore();
   // Lumea urcată
   // (și în editor, sub rândul 13: ce se vede la dialog)
-  const bot=H-lift-cy+(botRow-ROWS)*TS;for(let y=bot;y<H;y+=TS){const h=Math.min(TS,H-y);ctx.drawImage(cv,0,bot-TS,W,h,0,y,W,h);}
+  const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<H;y+=TS){const h=Math.min(TS,H-y);ctx.drawImage(cv,0,bot-TS,W,h,0,y,W,h);}
   drawTalk();   // caseta de dialog, fixă pe ecran
   // Intrarea / ieșirea din cafenea
   const fade=G.doorT>0?G.doorT:G.subT>0?G.subT:0;   // ușa cafenelei sau gaura peșterii
