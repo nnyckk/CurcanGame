@@ -11,7 +11,7 @@ k:"GGIKOKI",l:"C44444E",m:"00QLLHH",n:"00MPHHH",o:"00EHHHE",p:"00UHHUGG",q:"00FH
 u:"00HHHJD",v:"00HHHA4",w:"00HHLLA",x:"00HA4AH",y:"00HHHF1E",z:"00V248V","ı":"00C444E",
 ">":"8421248","<":"248G842","'":"4480000","+":"044V440","(":"2488842",")":"8422248","→":"042V240","←":"048V840","↑":"4EL4444","↓":"4444LE4"
 };
-const DIA={'Ă':['A',1],'Â':['A',2],'Î':['I',2],'Ș':['S',3],'Ş':['S',3],'Ț':['T',3],'Ţ':['T',3],'É':['E',4],'ă':['a',5],'â':['a',6],'î':['ı',6],'ș':['s',3],'ş':['s',3],'ț':['t',3],'ţ':['t',3]};   // É: din MesoCafé
+const DIA={'Ă':['A',1],'Â':['A',2],'Î':['I',2],'Ș':['S',3],'Ş':['S',3],'Ț':['T',3],'Ţ':['T',3],'É':['E',4],'ă':['a',5],'â':['a',6],'î':['ı',6],'ș':['s',3],'ş':['s',3],'ț':['t',3],'ţ':['t',3],'é':['e',7]};   // É, é: din MesoCafé
 function txtRaw(g,s,x,y,col,sc){
   g.fillStyle=col;
   for(const chr of s){
@@ -24,6 +24,7 @@ function txtRaw(g,s,x,y,col,sc){
     else if(m===4){g.fillRect(x+3*sc,y-3*sc,sc,sc);g.fillRect(x+2*sc,y-2*sc,sc,sc);}
     else if(m===5){g.fillRect(x+sc,y,sc,sc);g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // ă
     else if(m===6){g.fillRect(x+sc,y+sc,sc,sc);g.fillRect(x+3*sc,y+sc,sc,sc);g.fillRect(x+2*sc,y,sc,sc);}   // â, î
+    else if(m===7){g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // é
     x+=6*sc;
   }
 }

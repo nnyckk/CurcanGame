@@ -32,7 +32,7 @@ LEVELS.push({id:'lac',theme:4,tip:'SCÂNDURILE CRĂPATE NU TE ȚIN MULT. NU STA 
   m.isl(150,157,8);m.e('man',154,7);
   m.fall(160,7,2);m.fall(164,6,2);m.fall(168,5,2);m.c(160,5,2);m.c(164,4,2);m.c(170,2,2);
   m.r(172,6,'=====');m.r(173,3,'BMB');
-  m.isl(166,169,11);m.colivie(168,11);   // colivia: pe un petic de pământ, sub platformele care cad
+  m.isl(166,169,11);   // petic de pământ, sub platformele care cad
   // Două platforme care urcă și coboară pe rând
   m.mv(179,6,3,'y',4,220,0);m.mv(185,6,3,'y',4,220,0.5);m.c(182,7,3);m.c(179,4,3);m.c(185,4,3);
   m.r(191,8,'====');m.e('boy',192,7);

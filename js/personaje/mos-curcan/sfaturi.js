@@ -17,10 +17,10 @@ const TIPS={
   night:['STRECOARĂ-TE PE LA SPATELE FERMIERILOR, FIULE.','UCENICII N-AU FELINAR. NICI PREA MULTĂ MINTE.'],
   snow:['PE GHEAȚĂ ALUNECI. FRÂNEAZĂ DIN TIMP!','SARI PESTE COPCILE CU STEGULEȚ ROȘU.','AFINA ÎNGHEȚATĂ ÎȚI DĂ PENE DE GHEAȚĂ.',
     'UN FERMIER ÎNGHEȚAT SE POATE ÎMPINGE, FIULE.','FERMIERII NU CALCĂ PE GHEAȚĂ. SUNT FRICOȘI.','EXPLOZIILE SPARG GHEAȚA. ȚINE MINTE!'],
-  level:{0:['LOVEȘTE BLOCURILE M CU CAPUL, FIULE.'],2:['UNELE PLATFORME SE MIȘCĂ. AȘTEAPTĂ-LE!'],
-    3:['LA MINE ÎN CAFENEA TIMPUL STĂ PE LOC. VINO SĂ TE ODIHNEȘTI!','AM UN JOC PENTRU TINE ÎN CAFENEA. VEI VEDEA...','CE CÂȘTIGI LA MESOCAFÉ PLEACĂ ÎN TRAISTĂ, PENTRU MAI TÂRZIU.'],
-    4:['PĂDUREA E LUNGĂ, FIULE: ARE DOUĂ STEAGURI DE SALVARE.'],
-    5:['INTRĂ PE UȘA RESTAURANTULUI ȘI AI SCĂPAT!','FERMIERUL-ȘEF OBOSIT? SARI-I ÎN CAP!']},
+  level:{ferma:['LOVEȘTE BLOCURILE M CU CAPUL, FIULE.'],lac:['UNELE PLATFORME SE MIȘCĂ. AȘTEAPTĂ-LE!'],
+    bonus:['LA MINE ÎN CAFENEA TIMPUL STĂ PE LOC. VINO SĂ TE ODIHNEȘTI!','AM UN JOC PENTRU TINE ÎN CAFENEA. VEI VEDEA...','CE CÂȘTIGI LA MESOCAFÉ PLEACĂ ÎN TRAISTĂ, PENTRU MAI TÂRZIU.'],
+    padure:['PĂDUREA E LUNGĂ, FIULE: ARE DOUĂ STEAGURI DE SALVARE.'],
+    iarna:['INTRĂ PE UȘA RESTAURANTULUI ȘI AI SCĂPAT!','FERMIERUL-ȘEF OBOSIT? SARI-I ÎN CAP!']},
 };
 // ---- Ce ține minte Moș Curcan ----
 // De la un joc la altul: de câte ori ai pornit jocul
@@ -75,7 +75,7 @@ function pickTip(first){
   // Ce ține minte
   const mem=mosLines(first).filter(t=>t!==G.tip);
   if(mem.length&&Math.random()<(first?0.6:0.75))return mem[Math.random()*mem.length|0];
-  const own=[def.tip,...(TIPS.level[G.level]||[]),...(th.night?TIPS.night:[]),...(th.snow?TIPS.snow:[]),...(gold?TIPS.gold:[]),...(CAPT_INFO.some(c=>c.id===def.id&&!cageSaved(c.id))?TIPS.capt:[])].filter(Boolean);
+  const own=[def.tip,...(TIPS.level[def.id]||[]),...(th.night?TIPS.night:[]),...(th.snow?TIPS.snow:[]),...(gold?TIPS.gold:[]),...(CAPT_INFO.some(c=>c.id===def.id&&!cageSaved(c.id))?TIPS.capt:[])].filter(Boolean);
   const all=own.concat(TIPS.all,th.snow?[]:TIPS.fire);
   const pool=(first||Math.random()<0.4?own:all).filter(t=>t!==G.tip);
   return pool.length?pool[Math.random()*pool.length|0]:def.tip;

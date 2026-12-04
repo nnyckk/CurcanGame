@@ -3,6 +3,8 @@
 const CAGE_KEY=TEST?'curcan_custi_test':'curcan_custi',CAGE_PTS=5000;
 let cage=null,keyIt=null,CAGE_SAVE={},CAGE_LV=null;
 try{CAGE_SAVE=JSON.parse(localStorage.getItem(CAGE_KEY)||'{}')||{};}catch(e){}
+// O singură dată: Nenea Penel și Nenea Țepoșel s-au mutat în nivelurile noi
+if(!CAGE_SAVE._v){if(CAGE_SAVE.lac)CAGE_SAVE.dealuri=1;if(CAGE_SAVE.padure)CAGE_SAVE.pestera=1;delete CAGE_SAVE.lac;delete CAGE_SAVE.padure;CAGE_SAVE._v=1;try{localStorage.setItem(CAGE_KEY,JSON.stringify(CAGE_SAVE));}catch(e){}}
 const CAGE_ALL=ALL_OPEN||/[?&]custiall\b/.test(location.search);   // ?custiall: toți apar salvați, fără să salveze
 const cageSaved=id=>CAGE_ALL||!!CAGE_SAVE[id];
 // Nivelurile care au colivie

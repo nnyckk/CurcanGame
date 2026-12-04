@@ -19,7 +19,6 @@ LEVELS.push({id:'padure',theme:1,song:'winter',tip:'PE GHEAȚĂ NU STA PE LOC, F
   m.c(a+14,8);m.c(a+15,7,2);m.c(a+17,8);   // groapa cu țepi: sari peste
   m.r(a+20,8,'BMB');m.c(a+20,6,3);m.e('boy',a+25);   // blocuri, apoi balta
   m.f(a+29,9,4,3,'D');   // a doua movilă
-  m.colivie(a+31,9);   // colivia: pe a doua movilă
   m.e('mole',a+10,9);m.e('mole',a+21);m.e('mole',a+34);   // cârtițele miner: pe movilă, sub blocuri, lângă ieșire
   m.r(103,8,'BHB');m.e('man',109);m.e('bomb',114);
   // Lacul 3: două copci late, platforme deasupra

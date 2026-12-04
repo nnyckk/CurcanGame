@@ -159,13 +159,13 @@ function drawGoldInfo(){
   for(const [lines,c] of rows){for(const l of lines){txt(l,x+10,y,c,1,'l',null);y+=lh;}y+=4;}
   ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(x+8,y-2,w-16,1);
   // Câte un cartonaș pe nivel: numărul și cele 3 pene
-  const lv=LEVELS.map((d,i)=>[d,i]).filter(([d,i])=>!d.arena&&(goldCounts()[i]||0)>0),cw=56,ch=24,gap=8,cy=y+4;
+  const lv=LEVELS.map((d,i)=>[d,i]).filter(([d,i])=>!d.arena&&(goldCounts()[i]||0)>0),many=lv.length>6,cw=many?48:56,ch=24,gap=many?4:8,cy=y+4;   // multe niveluri: cartonașe mai înguste
   let cx=Math.round(W/2-(lv.length*cw+(lv.length-1)*gap)/2);
   for(const [d,i] of lv){
     const k=goldCounts()[i],all=goldFoundIn(i)>=k;
     if(all)uiBox(cx,cy,cw,ch,'#3a2c0c','rgba(255,210,63,0.9)','#4a3a12','#1a1206');else uiBox(cx,cy,cw,ch,'#262040','rgba(255,255,255,0.3)','#302a4c','#18142a');
-    txt(String(levelNum(i)),cx+7,cy+9,all?'#ffd23f':'#9fe8ff',1,'l',null);
-    for(let j=0;j<k;j++){const fx=cx+18+j*12,fy=cy+5;
+    txt(String(levelNum(i)),cx+(many?5:7),cy+9,all?'#ffd23f':'#9fe8ff',1,'l',null);
+    for(let j=0;j<k;j++){const fx=cx+(many?14:18)+j*(many?11:12),fy=cy+5;
       if(!goldSaved(d.id,j)){ctx.drawImage(GOLD_PANA_DIM,fx,fy);continue;}
       ctx.drawImage(GOLD_PANA,fx,fy);
       if((G.t+i*23+j*41)%90<8){ctx.fillStyle='#ffffff';ctx.fillRect(fx+4,fy+2,3,1);ctx.fillRect(fx+5,fy+1,1,3);}}   // sclipește

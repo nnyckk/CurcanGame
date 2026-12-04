@@ -4,8 +4,8 @@
 const CAPT_INFO=[
   {id:'ferma',name:'DOAMNA GLU-GLU',line:'VAI, CE CAVALER! ÎȚI RĂMÂN DATOARE, DRAGĂ!'},
   {id:'noapte',name:"CONU' GUȘĂLAN",line:'MULȚUMESC, TINERE! FERMIERII N-AU MANIERE.'},
-  {id:'lac',name:'NENEA PENEL',line:'URA, SUNT LIBER! MERSI, PRIETENE!'},
-  {id:'padure',name:'NENEA ȚEPOȘEL',line:'MUSTAȚA MEA ȚI-E DATOARE, TINERE!'},
+  {id:'dealuri',name:'NENEA PENEL',line:'URA, SUNT LIBER! MERSI, PRIETENE!'},
+  {id:'pestera',name:'NENEA ȚEPOȘEL',line:'MUSTAȚA MEA ȚI-E DATOARE, TINERE!'},
   {id:'iarna',name:'TANTI PUFOAICA',line:'BRRR! MERSI, PUIȘORULE! CE BINE E AFARĂ!'},
 ];
 // Moș Curcan, la final: după câți ai salvat
