@@ -1,5 +1,5 @@
 'use strict';
-// ===== POWER-UP-URI: grăuntele, boaba roșie =====
+// ===== POWER-UP-URI: grăuntele, ardeiul iute =====
 // Grăuntele auriu luminos
 const GRAIN=mkSprite([
 "....kk....",
@@ -14,19 +14,9 @@ const GRAIN=mkSprite([
 "..kooook..",
 "...kkkk...",
 ],{k:'#7a4a00',Y:'#fff2a0',W:'#ffffff',y:'#ffc61a',o:'#e08a00'},false);
-// Boaba roșie strălucitoare
+// Ardeiul iute: dă pene de foc
 const BERRY=mkSprite([
-".....gk...",
-"....gGGk..",
-"..kkgkkk..",
-".kRRrrrrk.",
-"kRWWRrrrrk",
-"kRWRrrrrok",
-"kRrrrrrrok",
-"krrrrrrook",
-".krrrrook.",
-"..kooook..",
-"...kkkk...",
+"...gg.....","..gGGg....",".kkggkk...","kRRWrrrk..","kRWrrrrk..",".kRrrrok..",".kRrrrok..","..kRrrok..","...krrok..","....krrok.",".....kkok.",
 ],{k:'#5a0a10',R:'#ff7a7a',W:'#ffffff',r:'#e8202a',o:'#a01018',G:'#5ac04a',g:'#2a7a2a'},false);
 // Afina înghețată — albastră, cu chiciură și coroniță
 const ICEBERRY=mkSprite([
@@ -49,25 +39,24 @@ function setBig(b){
 }
 function powerUp(x,y){
   addScore(1000,x,y);
+  popup('GRĂUNTE!',player.x+player.w/2,player.y-14,'#ffd23f');   // ce ai luat
   if(!player.big){setBig(true);G.morph='size';G.growT=48;sfx.grow();}else sfx.coin();
 }
 function powerFire(x,y){
-  addScore(1000,x,y);
+  addScore(1000,x,y);popup('ARDEI IUTE!',player.x+player.w/2,player.y-14,'#ff9a3a');
   if(player.fire){sfx.coin();return;}
   // Chiar dacă e mic
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.fire=true;player.ice=false;player.wind=false;G.morph=wasSmall?'size':'fire';G.growT=48;sfx.fireUp();
-  popup('PENE DE FOC!',player.x+player.w/2,player.y-14,'#ff9a3a');
 }
 // Afina înghețată
 function powerIce(x,y){
-  addScore(1000,x,y);
+  addScore(1000,x,y);popup('AFINĂ!',player.x+player.w/2,player.y-14,'#9fe8ff');
   if(player.ice){sfx.coin();return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.ice=true;player.fire=false;player.wind=false;G.morph=wasSmall?'size':'ice';G.growT=48;sfx.iceUp();
-  popup('PENE DE GHEAȚĂ!',player.x+player.w/2,player.y-14,'#9fe8ff');
 }
 // Păpădia: puf alb cu semințe, pe o tulpină
 const DANDELION=mkSprite([
@@ -85,10 +74,9 @@ const DANDELION=mkSprite([
 ],{k:'#7a8a9c',W:'#ffffff',w:'#d0dcea',y:'#c8a860',Y:'#8a6a30',g:'#4aa83a'},false);
 // Păpădia: curcanul aviator, planează
 function powerWind(x,y){
-  addScore(1000,x,y);
+  addScore(1000,x,y);popup('PĂPĂDIE!',player.x+player.w/2,player.y-14,'#ffffff');
   if(player.wind){sfx.coin();return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.wind=true;player.fire=false;player.ice=false;G.morph=wasSmall?'size':'wind';G.growT=48;sfx.windUp();
-  popup('PĂPĂDIA!',player.x+player.w/2,player.y-14,'#ffffff');
 }

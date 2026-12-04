@@ -108,7 +108,7 @@ const BACK_T='WZY';   // dealurile din spate și pasajul
 function drawTiles(cx,mid){
   const x0=Math.max(0,Math.floor(cx/TS)),x1=Math.min(cols-1,Math.floor((cx+W)/TS));
   const fi=[0,1,2,1][(G.t>>3)%4],mf=tiles.M[fi];
-  const cy=inRoom()?0:Math.round(cam.y),y0=Math.max(topRow,Math.floor(cy/TS)-1),y1=Math.min(botRow-1,Math.floor((cy+H+(G.lift||0))/TS)+1);   // doar rândurile din ecran
+  const cy=inCafe()?0:Math.round(cam.y),y0=Math.max(topRow,Math.floor(cy/TS)-1),y1=Math.min(botRow-1,Math.floor((cy+H+(G.lift||0))/TS)+1);   // doar rândurile din ecran
   const at=tileDraw;
   for(const back of [true,false]){
   if(!back){drawEarthShade(cx,true);if(mid)mid();}
@@ -130,8 +130,8 @@ function drawTiles(cx,mid){
     // Pământul din spate continuă și în spatele celui din față
     if(c==='G'||c==='D'||c==='Z'||c==='W'){const n=c==='W'?(x,y)=>{const t=at(x,y);return t==='W'||t==='Z'||EARTH_N.includes(t);}:c==='Z'?(x,y)=>{const t=at(x,y);return t==='Z'||EARTH_N.includes(t);}:(x,y)=>EARTH_N.includes(at(x,y));
       const up=at(tx,ty-1),bare=c==='D'&&ty>topRow&&up!=='Z'&&up!=='W'&&up!=='Y'&&!EARTH_N.includes(up);
-      const sn=c==='G'||c==='D'?(x,y)=>n(x,y)||EARTH_BLK.includes(at(x,y)):n;   // lângă cărămizi și blocuri: lipit, fără margine
-      img=earthEdge(img,!sn(tx-1,ty),!sn(tx+1,ty),ty<botRow-1&&!n(tx,ty+1),c==='G'||img===tiles.ZG||img===tiles.WG,bare);}
+      const sn=c==='G'||c==='D'?(x,y)=>n(x,y)||EARTH_BLK.includes(at(x,y)):n;   // lângă (și peste) cărămizi și blocuri: lipit, fără margine
+      img=earthEdge(img,!sn(tx-1,ty),!sn(tx+1,ty),ty<botRow-1&&!sn(tx,ty+1),c==='G'||img===tiles.ZG||img===tiles.WG,bare);}
     if(!img)continue;let oy=0;for(const b of bumps)if(b.tx===tx&&b.ty===ty)oy=b.dn?BUMPY[b.t]>>1:-BUMPY[b.t];   // lovit de sus: se lasă puțin în jos
     ctx.drawImage(img,tx*TS-cx,ty*TS+oy);
     // Iarna: puțină zăpadă pe blocuri, platforme și trepte

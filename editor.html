@@ -154,6 +154,9 @@
   .seg button[aria-pressed="true"] .px{color:var(--accent)}
   .seg.pw button{flex-direction:column;gap:4px;padding:8px 2px}
   .seg.pw img{image-rendering:pixelated;width:32px;height:32px;display:block}
+  .seg.bx{display:grid;grid-template-columns:repeat(3,1fr)}   /* ce iese din bloc: 3 pe rând */
+  .seg.bx button{flex-direction:column;gap:3px;padding:6px 2px;font-size:11.5px}
+  .seg.bx img{image-rendering:pixelated;width:24px;height:24px;object-fit:contain;display:block}
   .seg + .opt,.seg + .seg{margin-top:10px}
   .opt + .seg{margin-top:6px}
   .capts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
@@ -320,7 +323,7 @@
       <div class="len" id="lenMain" data-tip="Lungimea drumului||În pătrate. + adaugă 10 coloane cu pământ la capăt, − le scoate.">Lungime
         <button class="btn sq" data-len="-10" aria-label="Mai scurt">−</button><b id="len">60</b><button class="btn sq" data-len="10" aria-label="Mai lung">+</button></div>
       <div class="len" id="lenCave" hidden data-tip="Lungimea camerei||În pătrate. Coloanele se adaugă sau se scot lângă peretele din dreapta.">Lungimea camerei
-        <button class="btn sq" data-clen="-5" aria-label="Mai scurtă">−</button><b id="clen">30</b><button class="btn sq" data-clen="5" aria-label="Mai lungă">+</button></div>
+        <button class="btn sq" data-clen="-10" aria-label="Mai scurtă">−</button><b id="clen">30</b><button class="btn sq" data-clen="10" aria-label="Mai lungă">+</button></div>
       <div class="look">
       <div class="seg" id="biome" role="group" aria-label="Biomul">
         <button data-biome="ferma" data-tip="Fermă||Biomul nivelului: iarbă, copaci, lac."><i data-px="sun"></i>Fermă</button>

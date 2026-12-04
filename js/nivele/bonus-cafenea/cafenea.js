@@ -30,7 +30,7 @@ function cafeGameFor(d){
 }
 function makeCafe(d){
   const used=!!G.slotUsed&&G.slotUsed.level===G.level;
-  const c={x:d.x,a:d.a,sx:d.a+CAFE_SLOT,sy:CAFE_SLOT_Y,i:used?G.slotUsed.res:0,lastI:0,iT:0,lock:0,res:used?G.slotUsed.res:-1,
+  const c={x:d.x,y:d.y??12,a:d.a,sx:d.a+CAFE_SLOT,sy:CAFE_SLOT_Y,i:used?G.slotUsed.res:0,lastI:0,iT:0,lock:0,res:used?G.slotUsed.res:-1,
     game:cafeGameFor(d),mg:null,done:used,bump:-1,met:false,react:-1,reactT:0,bonks:0,dust:[],npcX:d.a*TS+276-OLD_W/2};   // bătrânelul: în fața tejghelei
   if(c.game!=='slot')setSlotTiles(c,'.');   // alt mini-joc: fără blocul-slot
   if(c.game==='blocks')notesPlace(c,true);
@@ -54,7 +54,7 @@ function cafeDoor(){
   const p=player;if(!cafe||!p||p.dead||!p.onGround||G.doorT>0)return null;
   const pc=p.x+p.w/2;
   if(inCafe())return Math.abs(pc-(cafe.a*TS+CAFE_DOOR))<10?'out':null;
-  return Math.abs(pc-(cafe.x*TS+48))<12&&p.y+p.h>=12*TS-1?'in':null;
+  return Math.abs(pc-(cafe.x*TS+48))<12&&Math.abs(p.y+p.h-cafe.y*TS)<2?'in':null;   // pe pământul căsuței
 }
 // La jumătatea întunecării: curcanul trece dincolo de ușă
 function cafeTeleport(){
@@ -63,7 +63,7 @@ function cafeTeleport(){
   if(G.doorTo==="in"&&!G.cafeSeen){G.cafeSeen=true;MOS.cafe++;mosSave();if(MOS.cafe>=10)achUnlock('nepot');}   // Moș Curcan ține minte că ai fost la el
   if(G.doorTo==="in"){G.inCafe=true;p.x=c.a*TS+CAFE_DOOR-p.w/2;cam.x=c.a*TS+CAFE_CAMX;playSong('cafe');}
   else{G.inCafe=false;if(G.duck){G.duck=false;applyAudio();}p.x=c.x*TS+48-p.w/2;cam.x=clamp(camX(),0,camMax());playSong(LEVELS[G.level].song||'main');}
-  p.y=(G.inCafe?CAFE_FLOOR:12)*TS-p.h;p.vx=0;p.vy=0;p.face=1;feathers=[];
+  p.y=(G.inCafe?CAFE_FLOOR:c.y)*TS-p.h;p.vx=0;p.vy=0;p.face=1;feathers=[];if(!G.inCafe)snapCamY();
 }
 // Blocul-slot e un mini-joc de îndemânare, nu noroc
 const SLOT_STEP=10,SLOT_GRACE=4,SLOT_LOCK=40;
@@ -74,7 +74,7 @@ function slotHit(){
 function slotPrize(){
   const c=cafe,r=c.res,x=(c.sx+1)*TS,y=c.sy*TS;
   c.done=true;c.bump=0;c.react=r;c.reactT=55;if(c.game==='slot')setSlotTiles(c,'E');G.slotUsed={level:G.level,res:r};if(c.game==='slot'){MOS.slot=r;mosSave();}   // comentariul vine puțin
-  // Boaba de foc / afina: ți se pune direct
+  // Ardeiul iute / afina: ți se pune direct
   if(r===SLOT_FIRE||r===SLOT_ICE){const p=player,px=p.x+p.w/2;sparkle(px,p.y+p.h/2);if(r===SLOT_FIRE)powerFire(px,p.y);else powerIce(px,p.y);}
   else if(r===SLOT_2UP){G.lives+=2;sfx.oneup();popup('+2 VIEȚI!',x,y-16,'#7fff7f');sparkle(x,y-6);}
   else{sfx.nope();popup('NIMIC...',x,y-16,'#c8c4d8');dust(x,y,6);}

@@ -21,14 +21,14 @@ function updateCam(){
 // Sus și jos: doar în nivelurile înalte; curcanul stă între margini
 const CAM_TOP=3*TS,CAM_BOT=5*TS,CAM_FOLLOW_Y=0.15,CAM_BACK_Y=0.08;   // BACK: coborârea, mai lină
 function updateCamY(){
-  if(topRow>=0||inRoom()){cam.y=0;return;}
+  if(topRow>=0||inCafe()){cam.y=0;return;}   // și în peșteră
   const p=player;let t=cam.y;
   if(p.y+p.h>0)t=0;   // sub rândul 0: ecranul obișnuit, ca și cum sus n-ar exista
   else if(p.y-cam.y<CAM_TOP)t=p.y-CAM_TOP;else if(p.y+p.h-cam.y>H-CAM_BOT)t=p.y+p.h-(H-CAM_BOT);
   t=clamp(t,topRow*TS,0);cam.y+=(t-cam.y)*(t>cam.y?CAM_BACK_Y:CAM_FOLLOW_Y);if(Math.abs(t-cam.y)<0.3)cam.y=t;
 }
 // La pornire: camera direct la curcan
-function snapCamY(){cam.y=0;if(topRow>=0||inRoom())return;if(player.y+player.h<=0)cam.y=clamp(player.y-CAM_TOP,topRow*TS,0);}
+function snapCamY(){cam.y=0;if(topRow>=0||inCafe())return;if(player.y+player.h<=0)cam.y=clamp(player.y-CAM_TOP,topRow*TS,0);}
 function updatePlay(){
   // Afară, cât vorbește cineva
   G.lift=(G.lift||0)+((G.talk&&!inCafe()?TALK_LIFT:0)-(G.lift||0))*0.25;if(G.lift<0.5&&!G.talk)G.lift=0;
@@ -93,7 +93,7 @@ function updatePlay(){
   for(const it of items){
     if(it.rise>0){it.y+=it.down?1:-1;it.rise--;continue;}   // down: iese pe dedesubt
     if(it.type==='wind'){updateSeed(it);continue;}   // păpădia plutește
-    // Boaba roșie stă pe loc deasupra blocului
+    // Ardeiul iute stă pe loc deasupra blocului
     if(it.type==='berry'||it.type==='ice'){if(it.down){it.vy=Math.min(it.vy+0.35,6);moveY(it);if(it.y+it.h>WATER_Y&&overPit(it)){it.remove=true;if(!inUnder())splash(it.x+it.w/2);continue;}}   // ieșită pe dedesubt: cade drept pe pământ
       if(overlap(player,it)){it.remove=true;if(it.type==='ice')powerIce(it.x+5,it.y);else powerFire(it.x+5,it.y);}continue;}
     it.vx=it.dir*0.8;it.vy=Math.min(it.vy+0.35,6);moveX(it);if(it.hitWall)it.dir*=-1;moveY(it);

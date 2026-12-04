@@ -3,6 +3,7 @@
 // Căsuța de afară. x0 = marginea ei din stânga pe ecran
 function drawCafeHouse(cx){
   const x0=Math.round(cafe.x*TS-cx);if(x0>W+40||x0<-140)return;
+  ctx.save();ctx.translate(0,(cafe.y-12)*TS);   // pe deal: mai sus
   const P=(px,py,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x0+px,py,w,h);},snow=theme.snow;
   // Hornul, din cărămizi roșii, cu zăpadă deasupra
   P(66,84,12,34,'#a8442a');for(let y=88;y<118;y+=4){P(66,y,12,1,'#7a2a18');P(66+((y>>2)%2?3:8),y+1,1,3,'#7a2a18');}
@@ -31,7 +32,7 @@ function drawCafeHouse(cx){
   // Fumul din horn: rotocoale care urcă
   for(let k=0;k<5;k++){const ph=(G.t*0.5+k*22)%110;ctx.globalAlpha=(1-ph/110)*0.75;
     pcirc(ctx,x0+72+Math.sin(G.t*0.03+k)*2+ph*0.2,76-ph*0.6,2+ph*0.045,'#eef2f6');}
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1;ctx.restore();
 }
 // Camera dinăuntru: o cafenea veche, mică și caldă
 function drawCafeRoom(cx){
@@ -180,10 +181,10 @@ function drawSlotBlock(x,y,used){
   if(lk&&on)P(6,6,20,20,'#5a4020');
   ctx.globalAlpha=used?0.5:1;if(on)drawSlotIcon(c?c.i:0,x+16,y+16);ctx.globalAlpha=1;
 }
-// Ce arată blocul-slot: boaba roșie, afina înghețată
+// Ce arată blocul-slot: ardeiul iute, afina înghețată
 function drawSlotIcon(r,cx,cy){
-  if(r===SLOT_FIRE)ctx.drawImage(BERRY,cx-10,cy-11,20,22);
-  else if(r===SLOT_ICE)ctx.drawImage(ICEBERRY,cx-10,cy-11,20,22);
+  if(r===SLOT_FIRE)ctx.drawImage(BERRY,cx-8,cy-9,16,18);   // mai mici: nu ating marginea
+  else if(r===SLOT_ICE)ctx.drawImage(ICEBERRY,cx-8,cy-9,16,18);
   else if(r===SLOT_2UP){ctx.drawImage(headImg(),cx-4,cy-9);txt('2UP',cx,cy+1,'#7fff7f',1,'c','#0a3a0a');}
   else{for(const [col,o,s] of [['#5a0a10',-1,4],['#ff4a4a',0,2]]){ctx.fillStyle=col;
     for(let i=0;i<12;i++){ctx.fillRect(cx-7+i+o,cy-7+i+o,s,s);ctx.fillRect(cx+4-i+o,cy-7+i+o,s,s);}}}
@@ -200,7 +201,7 @@ function drawCafeNPC(cx){
 function drawCafeHints(cx){
   const a=cafeAction();if(!a||G.talk)return;
   const hx=a==='in'?cafe.x*TS+48:a==='out'?cafe.a*TS+CAFE_DOOR:a==='cups'?cafe.a*TS+176:cafe.npcX+OLD_W/2;
-  const hy=a==='in'?12*TS-49:a==='out'?CAFE_FLOOR*TS-47:a==='cups'?CUPS_TOP-26:CAFE_FLOOR*TS-OLD_H-14;
+  const hy=a==='in'?cafe.y*TS-49:a==='out'?CAFE_FLOOR*TS-47:a==='cups'?CUPS_TOP-26:CAFE_FLOOR*TS-OLD_H-14;
   const x=Math.round(hx-cx)-4,y=hy;
   ctx.fillStyle='rgba(20,14,30,0.7)';ctx.fillRect(x,y,9,11);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,9,1);
   txt('↑',x+2,y+2,'#e0d8c8',1,'l',null);

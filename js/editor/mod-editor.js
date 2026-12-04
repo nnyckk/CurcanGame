@@ -13,10 +13,10 @@ const edZone=()=>ED.region==='cave'&&under?{a:under.a,w:under.w}:{a:0,w:CUSTOM.L
 const edCamClamp=x=>{const z=edZone();return clamp(x,z.a*TS,Math.max(z.a*TS,(z.a+z.w)*TS-W));};
 // Sus: până la rândul -14; jos: 5 pătrate sub nivel (ce se vede la dialog). În peșteră: fix
 const ED_DOWN=5*TS;
-const edCamClampY=y=>ED.region==='cave'?0:clamp(y,topRow*TS,ED_DOWN);
+const edCamClampY=y=>clamp(y,topRow*TS,ED.region==='cave'?0:ED_DOWN);   // în peșteră: doar în sus
 // Arată nivelul nemișcat, pentru desenat
 function edShow(L){
-  const cx=cam.x,cy=cam.y,now=performance.now(),quick=now-ED.lastShow<300,oldShade=SHADE.cv,oldBk=SHADE.bk,oldTheme=theme,wasCave=ED.region==='cave'&&!!under;
+  const cx=cam.x,cy=cam.y,now=performance.now(),quick=now-ED.lastShow<300,oldShade=SHADE.cv,oldBk=SHADE.bk,oldTheme=theme,oldGrid=grid,wasCave=ED.region==='cave'&&!!under;
   ED.lastShow=now;edUse(L);edReset();G.level=CUSTOM_IX;G.cp=null;
   startLevel(true);G.state='edit';topRow=-SKY_ROWS;   // în editor se desenează și sus
   if(!under)ED.region='main';
@@ -24,7 +24,9 @@ function edShow(L){
   player.x=-999;player.y=-9999;player.vx=0;player.vy=0;
   cam.x=edCamClamp(wasCave===G.inUnder?cx:G.inUnder?under.a*TS:0);cam.y=edCamClampY(wasCave===G.inUnder?cy:0);
   // Umbra pământului se reface doar când te oprești din desenat
-  if(quick&&oldShade&&oldShade.width===cols*TS&&theme===oldTheme){SHADE.grid=grid;SHADE.cv=oldShade;SHADE.bk=oldBk;ED.dirty=true;}
+  if(oldShade&&oldGrid&&oldShade.width===cols*TS&&SHADE.top===topRow&&SHADE.bot===botRow&&theme===oldTheme){SHADE.grid=grid;SHADE.cv=oldShade;SHADE.bk=oldBk;
+    let a=1e9,b=-1;for(let y=topRow;y<botRow;y++){const o=oldGrid[y],n=grid[y];if(!o||!n){a=0;b=cols-1;break;}for(let x=0;x<cols;x++)if(o[x]!==n[x]){if(x<a)a=x;if(x>b)b=x;}}   // ce tile-uri s-au schimbat
+    if(b>=0){ED.dx0=Math.min(ED.dx0??1e9,a);ED.dx1=Math.max(ED.dx1??-1,b);if(quick)ED.dirty=true;else{shadeDirty(ED.dx0,ED.dx1);ED.dx0=1e9;ED.dx1=-1;}}}
   if(ED.iconTheme!==CUSTOM.theme)edIcons();
 }
 // Joci nivelul: de la start sau de la coloana from
@@ -47,7 +49,7 @@ function edUpdate(){
   if(keys.ArrowLeft||keys.KeyA)cam.x-=sp;if(keys.ArrowRight||keys.KeyD)cam.x+=sp;
   if(keys.ArrowUp||keys.KeyW)cam.y-=sp;if(keys.ArrowDown||keys.KeyS)cam.y+=sp;   // sus / jos
   cam.x=edCamClamp(cam.x);cam.y=edCamClampY(cam.y);
-  if(ED.dirty&&performance.now()-ED.lastShow>250){SHADE.grid=null;ED.dirty=false;}
+  if(ED.dirty&&performance.now()-ED.lastShow>250){ED.dirty=false;if(ED.dx0<=ED.dx1)shadeDirty(ED.dx0,ED.dx1);ED.dx0=1e9;ED.dx1=-1;}   // doar coloanele schimbate
   updateFx();
 }
 // Panoul află ce se vede și ce face jocul
@@ -55,7 +57,7 @@ function edSendView(){
   // Când testezi: harta urmează curcanul (drum sau peșteră)
   const play=G.state!=='edit',cave=play?!!(G.inUnder&&under):ED.region==='cave',r=cave?'cave':'main';
   const z=!play?edZone():cave?{a:under.a,w:under.w}:{a:0,w:CUSTOM.L?CUSTOM.L.w:cols};
-  const camY=cave?0:cam.y/TS;   // și sus / jos, în rânduri
+  const camY=cam.y/TS;   // și sus / jos, în rânduri
   const v=JSON.stringify([Math.round(cam.x/TS*10)/10,Math.round(camY*10)/10,G.state,r,z.a,z.w]);if(v===ED.view)return;ED.view=v;
   toParent({edView:{cam:cam.x/TS-z.a,camY,view:W/TS,cols:z.w,state:G.state,region:r}});
 }
@@ -78,6 +80,8 @@ function edIcons(){
     mvx:u(plank(tiles['='])),mvy:u(plank(tiles['='])),fall:u(plank(PLANK_WORN[0])),
     wind:u(can(16,16,g=>{g.fillStyle='#cfe8f8';g.fillRect(0,0,16,16);g.fillStyle='#ffffff';for(const [x,y] of [[3,9],[8,4],[12,10],[6,13]])g.fillRect(x,y,1,3);g.fillStyle='#4a78a0';g.fillRect(7,2,2,9);g.fillRect(5,4,6,1);g.fillRect(6,3,4,1);})),
     capt:CAPT.map(s=>u(s.L.r)),
+    bx_grain:u(can(12,12,g=>g.drawImage(GRAIN,1,0))),bx_berry:u(can(12,12,g=>g.drawImage(BERRY,1,0))),bx_ice:u(can(12,12,g=>g.drawImage(ICEBERRY,1,0))),bx_wind:u(can(12,12,g=>g.drawImage(DANDELION,1,0))),bx_coin:u(can(12,12,g=>g.drawImage(COIN,0,0))),
+    bx_auto:u(can(16,14,g=>{g.drawImage(BERRY,0,0);g.drawImage(ICEBERRY,6,3);})),   // ce iese din bloc
     ...Object.fromEntries([0,1,2].flatMap(s=>[0,1,2].map(c=>['gem'+s+c,u(draw(40,40,()=>drawGems({x:15,y:38,dir:-1,c,sz:s},0)))])))},
     edTheme:{sky:theme.sky,grass:theme.grass,dirt:theme.dirt,water:theme.water.body,night:!!theme.night,snow:!!theme.snow}});
 }
@@ -131,16 +135,19 @@ function edWindBox(c,za,cx,ghost){
   if(!ghost&&ED.tool.mode==='pointer'){const hx=X+w-4,hy=Y+h-4;ctx.fillStyle='#14121c';ctx.fillRect(hx-1,hy-1,5,5);ctx.fillStyle='#9fd8ff';ctx.fillRect(hx,hy,3,3);}
   ctx.globalAlpha=a;}
 // Peste lume, cu camera sus / jos
-function drawEditOverlay(){const cy=ED.region==='cave'?0:Math.round(cam.y);ctx.save();ctx.translate(0,-cy);try{drawEditMarks(cy);}finally{ctx.restore();}}
+function drawEditOverlay(){const cy=Math.round(cam.y);ctx.save();ctx.translate(0,-cy);try{drawEditMarks(cy);}finally{ctx.restore();}}
 function drawEditMarks(cy){
   const cx=Math.round(cam.x),x0=Math.floor(cx/TS),x1=Math.min(cols-1,x0+W/TS+1),L=CUSTOM.L,main=ED.region==='main';
   if(ED.grid!==false){ctx.fillStyle='rgba(255,255,255,0.07)';   // grila (se poate ascunde)
     for(let x=-(cx%TS);x<W;x+=TS)ctx.fillRect(x,cy,1,H);
     for(let y=Math.floor(cy/TS)*TS+TS;y<cy+H;y+=TS)ctx.fillRect(0,y,W,1);
     ctx.fillStyle='rgba(255,210,63,0.35)';if(cy<0)ctx.fillRect(0,0,W,1);if(cy>0)ctx.fillRect(0,ROWS*TS,W,1);}   // rândul 0 și capătul nivelului (dedesubt: doar decor)
+  const BZ=main?L:L.cave,ba=main?0:edZone().a,bm=new Map(((BZ&&BZ.boxes)||[]).map(b=>[(b[0]+ba)+','+b[1],b])),BIMG={grain:GRAIN,berry:BERRY,ice:ICEBERRY,wind:DANDELION,coin:COIN};   // ce iese din blocuri
   for(let ty=topRow;ty<botRow;ty++)for(let tx=x0;tx<=x1;tx++){const c=grid[ty][tx],x=tx*TS-cx,y=ty*TS;
     // Blocul cu putere: semn roșu, ca să nu-l confunzi cu M
-    if(c==='H'){ctx.fillStyle='#e8323e';ctx.fillRect(x+11,y+1,4,4);ctx.fillStyle='#fff';ctx.fillRect(x+12,y+2,2,2);}
+    if(c==='H'){ctx.fillStyle='#e8323e';ctx.fillRect(x+11,y+1,4,4);ctx.fillStyle='#fff';ctx.fillRect(x+12,y+2,2,2);
+      const b=bm.get(tx+','+ty)||[tx,ty,'grain','auto'];{ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(x,y+8,TS,8);   // mic | mare (și cel obișnuit)
+        for(const [k,ox] of [[b[2],0],[b[3],8]]){const im=BIMG[k];if(k==='auto'){ctx.drawImage(BERRY,x+ox,y+8,5,5);ctx.drawImage(ICEBERRY,x+ox+3,y+11,5,5);}else if(im){ctx.drawImage(im,x+ox,y+8,8,8);}else{ctx.fillStyle='#aaa';ctx.fillRect(x+ox+3,y+11,2,2);}}}}
     // Pana din cărămidă și pana ascunsă
     else if(c==='P')ctx.drawImage(GOLD_PANA,x+5,y+1);
     else if(c==='V'){ctx.globalAlpha=0.45;ctx.drawImage(GOLD_PANA,x+5,y+1);ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,210,63,0.8)';ctx.setLineDash([2,2]);ctx.strokeRect(x+0.5,y+0.5,TS-1,TS-1);ctx.setLineDash([]);}}
@@ -219,13 +226,14 @@ function drawEditMarks(cy){
     if(drag){ctx.globalAlpha=1;edLabel(w+'',PX+w*TS/2,PY-8,'#ffd23f');}}
   else if(e==='sign'){ctx.fillStyle='#c89050';ctx.fillRect(X,130,72,26);ctx.fillStyle='#5a3510';ctx.fillRect(X+33,156,6,36);}
   else if(e==='rest'){ctx.fillStyle='#a8442a';ctx.fillRect(X,130,192,62);ctx.fillStyle='#16121a';ctx.fillRect(X-8,110,208,20);}
-  else if(e==='cafe'){ctx.fillStyle='#6e5040';ctx.fillRect(X,139,96,53);ctx.fillStyle='#3e3238';ctx.fillRect(X-6,98,108,26);}
+  else if(e==='cafe'){const gy=edCafeRow(L,h.x,h.y),bad=!!edCafeWhy(L,h.x,gy),dy=((gy??12)-12)*TS;   // pe pământul de sub click
+    ctx.fillStyle=bad?'#c04040':'#6e5040';ctx.fillRect(X,139+dy,96,53);ctx.fillStyle=bad?'#802828':'#3e3238';ctx.fillRect(X-6,98+dy,108,26);}
   else if(e==='cavein'||e==='caveout'){const k=e==='cavein'?'in':'out',tc={...L,cave:L.cave?{...L.cave,[k==='in'?'x':'x2']:h.x}:{x:h.x,x2:h.x}};
     edBox(edHoleBox(tc,k),cx,!!edHoleWhy(tc,k),true);ctx.fillStyle='#9fe8ff';ctx.fillRect(X,12*TS,SUB_SHAFT*TS,2*TS);}
   else if(e==='gem'||e==='bat'||e==='icicle'||e==='pool'){
     // Tavanul de deasupra și podeaua de dedesubt: acolo se lipește
     const SOL='DXBMHARQ',dr=e==='pool'&&d&&d.b!==2,sx=dr?d.x:h.x,sy=dr?d.y:h.y,inS=SOL.includes(grid[sy][sx]);
-    let hr=sy;while(hr>0&&!SOL.includes(grid[hr-1][sx]))hr--;let fr=sy;while(fr<ROWS&&!SOL.includes(grid[fr][sx]))fr++;
+    let hr=sy;while(hr>topRow&&!SOL.includes(grid[hr-1][sx]))hr--;let fr=sy;while(fr<ROWS&&!SOL.includes(grid[fr][sx]))fr++;
     const z=edZone(),wall=h.x-z.a<=1||h.x-z.a>=z.w-2;
     if(inS);
     else if(e==='bat'){ctx.fillStyle='#3a3048';ctx.fillRect(X+2,hr*TS,12,5);}
@@ -261,8 +269,8 @@ if(EDIT){
     ED_CMDS[d.cmd](d);
   });
   // Mouse-ul pe hartă: pătrățelul de sub el (în coloanele zonei) ajunge la panou
-  const tileOf=e=>{const r=cv.getBoundingClientRect(),z=edZone(),cy=ED.region==='cave'?0:Math.round(cam.y);
-    return {x:clamp(Math.floor(((e.clientX-r.left)/r.width*W+Math.round(cam.x))/TS),z.a,z.a+z.w-1),y:clamp(Math.floor(((e.clientY-r.top)/r.height*H+cy)/TS),ED.region==='cave'?0:topRow,ED.region==='cave'?ROWS-1:botRow-1)};};
+  const tileOf=e=>{const r=cv.getBoundingClientRect(),z=edZone(),cy=Math.round(cam.y);
+    return {x:clamp(Math.floor(((e.clientX-r.left)/r.width*W+Math.round(cam.x))/TS),z.a,z.a+z.w-1),y:clamp(Math.floor(((e.clientY-r.top)/r.height*H+cy)/TS),topRow,ED.region==='cave'?ROWS-1:botRow-1)};};
   const send=(t,p,b)=>toParent({edPtr:{t,x:p.x-edZone().a,y:p.y,b,r:ED.region}});
   cv.addEventListener('pointerdown',e=>{if(G.state!=='edit')return;cv.setPointerCapture(e.pointerId);const p=tileOf(e);ED.hover=p;ED.down={x:p.x,y:p.y,b:e.button};send('down',p,e.button);});
   cv.addEventListener('pointermove',e=>{if(G.state!=='edit')return;const p=tileOf(e),h=ED.hover;

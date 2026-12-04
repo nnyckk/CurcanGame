@@ -33,7 +33,7 @@ function subGo(dir,at){const p=player;G.subT=DOOR_T;G.subDir=dir;G.subAt=at;p.vx
 function subTeleport(){
   const p=player,u=under;
   if(G.subDir==='down'){
-    G.inUnder=true;achCave();const c=G.subAt==='in'?u.en:u.ex;p.x=c*TS+(SUB_SHAFT*TS-p.w)/2;p.y=-p.h;p.vy=1;playSong('cave');
+    G.inUnder=true;achCave();const c=G.subAt==='in'?u.en:u.ex;p.x=c*TS+(SUB_SHAFT*TS-p.w)/2;p.y=1-p.h;p.vy=1;playSong('cave');
     cam.x=underCam();
   }else{
     // Pornit din peșteră: găurile se deschid acum, ca după intrare
@@ -50,14 +50,16 @@ function updateUnder(){
     // (pământul crăpat se surpă doar sub lovitura în pământ, vezi poundHole)
     const h=holeUnder(p);if(h&&holesOpen()&&p.y>12*TS)subGo('down',h);return;}
   const c=Math.floor((p.x+p.w/2)/TS);
-  if(c>=under.ex&&c<under.ex+SUB_SHAFT&&p.y<under.exH*TS&&p.vy<0)subGo('up','out');
+  if(p.y<-TS){}   // sus, peste puțuri: nu ieși
+  else if(c>=under.ex&&c<under.ex+SUB_SHAFT&&p.y<under.exH*TS&&p.vy<0)subGo('up','out');
   else if(c>=under.en&&c<under.en+SUB_SHAFT&&p.y<(under.enH||SUB_CEIL)*TS&&p.vy<0)subGo('up','in');   // și pe unde ai intrat   // doar când sari în sus, nu când cazi prin puț
   updateCaveLife();
 }
 // ---- Viața din peșteră ----
 // Unde se termină tavanul / unde începe podeaua, pe coloana tx
 // Tavanul: sub cea mai de sus bucată de pământ sau piatră
-const ceilY=tx=>{let y='DX'.includes(grid[0][tx])?0:SUB_CEIL;while(y<12&&'DX'.includes(grid[y][tx]))y++;return y*TS;};
+const ceilY=tx=>{if(topRow<0&&!'DX'.includes(grid[0][tx])&&!'DX'.includes(grid[-1][tx])){let y=0;while(y>topRow&&!'DX'.includes(grid[y-1][tx]))y--;return y*TS;}   // săpat în sus: tavanul de deasupra
+  let y='DX'.includes(grid[0][tx])?0:SUB_CEIL;while(y<12&&'DX'.includes(grid[y][tx]))y++;return y*TS;};
 const floorY=tx=>{let y=ceilY(tx)/TS;while(y<12&&!'DX'.includes(grid[y][tx]))y++;return y*TS;};
 function caveDeco(){
   const u=under;if(u.deco)return u.deco;
@@ -86,9 +88,9 @@ function caveDeco(){
   for(const [tx,ry] of fl){const cy=ry===null?ceilY(tx):ry*TS;let fr=cy/TS,fy=cy/TS;while(fr<12&&grid[fr][tx]==='.')fr++;while(fy<13&&!'DX'.includes(grid[fy][tx]))fy++;
     d.falls.push({x:tx*TS+3,y:cy,len:Math.max(8,Math.min(26,fr*TS-cy-2)),w:10,big:true,st:'wait',t:0,vy:0,floor:fy*TS});}
   d.webs.push({x:(u.a+1)*TS,y:ceilY(u.a+1),dir:1},{x:(u.a+u.w-1)*TS,y:ceilY(u.a+u.w-2),dir:-1});
-  for(const i of o.bats||[6,16]){const bx=typeof i==='number'?i:i[0],hx=col(bx)*TS+8,hy=typeof i==='number'?ceilY(col(bx)):i[1]*TS;d.bats.push({hx,hy,x:hx,y:hy+1,vx:0,vy:0,st:'hang',t:0,ph:bx});}
+  for(const i of o.bats||[6,16]){const bx=typeof i==='number'?i:i[0],hx=col(bx)*TS+8,hy=typeof i==='number'?ceilY(col(bx)):i[1]*TS;d.bats.push({hx,hy,x:hx,y:hy+1,vx:0,vy:0,st:'hang',t:0,ph:bx,top:Math.min(SUB_CEIL*TS,hy)});}
   // Pietre în pereți, tavan și podea: pe tile-urile de pământ ale camerei
-  d.stones=[];for(let tx=u.a;tx<u.a+u.w;tx++)for(let ty=0;ty<ROWS;ty++){if(grid[ty][tx]!=='D')continue;const h=vhash(tx,ty*13+5);
+  d.stones=[];for(let tx=u.a;tx<u.a+u.w;tx++)for(let ty=topRow;ty<ROWS;ty++){if(grid[ty][tx]!=='D')continue;const h=vhash(tx,ty*13+5);
     if(h%6===0)d.stones.push({x:tx*TS+2+(h>>>3)%10,y:ty*TS+2+(h>>>7)%10,n:2+(h>>>11)%3,s:h>>>13});}
   // În fundal: pietre și schelete de curcan
   d.bgStones=[];for(let tx=u.a+1;tx<u.a+u.w-1;tx++){const h=vhash(tx,311);if(h%3===0)d.bgStones.push({x:tx*TS+(h>>>4)%12,y:SUB_CEIL*TS+8+(h>>>9)%60,n:2+(h>>>13)%3,s:h>>>15});}
@@ -125,15 +127,17 @@ function updateCaveLife(){
   if(p.onGround&&inPool(px,p.y+p.h)&&Math.abs(p.vx)>0.5&&G.t%6===0)poolSplash(px,3);
   for(const s of d.falls){
     if(s.st!=='gone')s.floor=spikeFloor(s);   // primul bloc tare de sub el (și cărămizile)
-    if(s.st==='wait'&&Math.abs(px-(s.x+s.w/2))<22&&p.y>s.y&&p.y<s.floor){s.st='shake';s.t=0;sfx.bump();}
+    const mob=e=>!e.dead&&!e.remove&&e.active&&!moleSafe(e);   // mobii: și ei îl pornesc
+    if(s.st==='wait'&&((Math.abs(px-(s.x+s.w/2))<22&&p.y>s.y&&p.y<s.floor)||enemies.some(e=>mob(e)&&e.x<s.x+s.w&&e.x+e.w>s.x&&e.y>s.y&&e.y<s.floor))){s.st='shake';s.t=0;sfx.bump();}
     else if(s.st==='shake'&&++s.t>=28)s.st='fall';
     else if(s.st==='fall'){s.vy=Math.min(s.vy+0.35,7);s.y+=s.vy;
-      if(!p.dead&&overlap(p,{x:s.x+1,y:s.y+s.len*0.3,w:s.w-2,h:s.len*0.7}))hurt(0);
+      const hb={x:s.x+1,y:s.y+s.len*0.3,w:s.w-2,h:s.len*0.7};if(!p.dead&&overlap(p,hb))hurt(0);
+      for(const e of enemies)if(mob(e)&&overlap(e,hb)){if(e.frozen)shatter(e,200);else if(e.type==='man')killMan(e,2,200);else lightBomb(e);}   // cade pe mob: îl omoară
       if(s.y+s.len>=s.floor){s.st='gone';sfx.brk();G.shake=4;
         for(let i=0;i<10;i++)parts.push({x:s.x+Math.random()*s.w,y:s.floor-2,vx:(Math.random()-0.5)*2.4,vy:-1.5-Math.random()*2,g:0.2,life:24,max:24,col:i%2?theme.dirt:mixHex(theme.dirtD,'#000000',0.3),s:i%3?1:2});}}}
 }
 // Unde se oprește țurțurele: primul tile solid sub vârf
-function spikeFloor(s){const tx=Math.floor((s.x+s.w/2)/TS);let ty=Math.max(0,Math.floor((s.y+s.len)/TS));while(ty<13&&!solid(tileAt(tx,ty)))ty++;return ty*TS;}
+function spikeFloor(s){const tx=Math.floor((s.x+s.w/2)/TS);let ty=Math.max(topRow,Math.floor((s.y+s.len)/TS));while(ty<13&&!solid(tileAt(tx,ty)))ty++;return ty*TS;}
 // Ești în balta din peșteră?
 function inPool(x,y){const d=under&&G.inUnder&&under.deco;return !!d&&d.pools.some(pl=>x>pl.x0&&x<pl.x1&&Math.abs(y-pl.y)<6);}
 // Stropi de apă din baltă
@@ -141,14 +145,14 @@ function poolSplash(x,n){const ps=under.deco.pools,pl=ps.find(p=>x>p.x0-8&&x<p.x
   for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-0.5)*8,y:y,vx:(Math.random()-0.5)*1.6,vy:-1-Math.random()*1.4,g:0.18,life:18,max:18,col:i%3?'#9ad4f4':'#e0f4ff',s:i%4?1:2});}
 // Liliacul zboară cu viteză, iar fiecare pas e verificat: cutia lui (cu tot cu aripi) nu intră niciodată în pământ sau blocuri
 const BAT_HW=8,BAT_H=9;
-function batFree(x,y){
-  if(y<SUB_CEIL*TS)return false;   // nu urcă în puțuri
+function batFree(x,y,top=SUB_CEIL*TS){
+  if(y<top)return false;   // nu urcă în puțuri (top: cât de sus, pentru liliacul de sus)
   for(let ty=Math.floor(y/TS);ty<=Math.floor((y+BAT_H)/TS);ty++)for(let tx=Math.floor((x-BAT_HW)/TS);tx<=Math.floor((x+BAT_HW)/TS);tx++)if(solid(tileAt(tx,ty)))return false;
   return true;
 }
 // Un punct liber prin peșteră, spre care zboară
 function batTarget(b){
-  const u=under;for(let k=0;k<12;k++){const x=(u.a+2)*TS+Math.random()*(u.w-4)*TS,y=SUB_CEIL*TS+4+Math.random()*44;if(batFree(x,y)){b.tx=x;b.ty=y;return;}}
+  const u=under;for(let k=0;k<12;k++){const t=b.top??SUB_CEIL*TS,x=(u.a+2)*TS+Math.random()*(u.w-4)*TS,y=t+4+Math.random()*(SUB_CEIL*TS+44-t);if(batFree(x,y,t)){b.tx=x;b.ty=y;return;}}
   b.tx=b.hx;b.ty=b.hy+1;
 }
 function updateBat(b,px,p){
@@ -159,8 +163,8 @@ function updateBat(b,px,p){
   // Se îndreaptă spre țintă, cu o fluturare
   const sp=b.st==='back'?1.6:2.2;
   b.vx=clamp(b.vx+(b.tx-b.x)*0.01,-sp,sp);b.vy=clamp(b.vy+(b.ty-b.y)*0.012+Math.sin(G.t*0.3+b.ph)*0.12,-sp,sp);
-  if(batFree(b.x+b.vx,b.y))b.x+=b.vx;else{b.vx=-b.vx*0.5;if(b.st==='fly')batTarget(b);}
-  if(batFree(b.x,b.y+b.vy))b.y+=b.vy;else{b.vy=-b.vy*0.5;if(b.st==='fly')batTarget(b);}
+  if(batFree(b.x+b.vx,b.y,b.top))b.x+=b.vx;else{b.vx=-b.vx*0.5;if(b.st==='fly')batTarget(b);}
+  if(batFree(b.x,b.y+b.vy,b.top))b.y+=b.vy;else{b.vy=-b.vy*0.5;if(b.st==='fly')batTarget(b);}
   if(b.st==='back'&&Math.hypot(b.hx-b.x,b.hy+1-b.y)<4){b.st='hang';b.t=0;b.x=b.hx;b.y=b.hy+1;}
   else if(b.st==='back'&&b.t>120){b.t=0;batRoost(b);}   // n-a ajuns: alt loc, deasupra lui
   if(b.st==='fly'&&G.t%90===b.ph%90)batSound(b);
@@ -171,7 +175,7 @@ function batRoost(b){
   const sh=c=>(c>=u.en&&c<u.en+SUB_SHAFT)||(c>=u.ex&&c<u.ex+SUB_SHAFT);
   for(let k=0;k<6&&(sh(Math.floor((x-BAT_HW)/TS))||sh(Math.floor((x+BAT_HW)/TS)));k++)x+=x<(u.a+u.w/2)*TS?TS:-TS;   // nu sub puțuri
   // Tavanul de deasupra lui (nu neapărat cel de sus)
-  const up=tx=>{let r=Math.max(0,Math.min(13,Math.floor(b.y/TS)));while(r<13&&solid(grid[r][tx]))r++;while(r>0&&!solid(grid[r-1][tx]))r--;return r*TS;};
+  const up=tx=>{let r=Math.max(topRow,Math.min(13,Math.floor(b.y/TS)));while(r<13&&solid(grid[r][tx]))r++;while(r>topRow&&!solid(grid[r-1][tx]))r--;return r*TS;};
   const hy=Math.max(up(Math.floor((x-BAT_HW)/TS)),up(Math.floor((x+BAT_HW)/TS)));
   b.hx=x;b.hy=hy;b.tx=x;b.ty=hy+1;
 }
@@ -331,18 +335,21 @@ function drawHoleCracks(cx){
 }
 // Fundalul peșterii: același pământ întunecat ca în puțuri și pasaje, cu diamante care sclipesc
 const DIAMOND_COL=['150,230,255','255,150,230','190,255,200','255,240,170'];
-function drawUnderBG(cx){
-  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS);
-  for(let tx=x0;tx<=x1;tx++)for(let ty=0;ty<ROWS;ty++)ctx.drawImage(tiles.Yv[vhash(tx,ty)%3],tx*TS-cx,ty*TS);
+function drawUnderBG(cx,cy=0){
+  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS),y0=Math.max(topRow,Math.floor(cy/TS)),y1=Math.min(ROWS-1,Math.floor((cy+H)/TS));
+  ctx.save();ctx.translate(0,-cy);   // camera sus / jos
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)ctx.drawImage(tiles.Yv[vhash(tx,ty)%3],tx*TS-cx,ty*TS);
   // Mereu umbra de noapte, ca peste puțuri
-  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H);
   // Pietre, oase și cranii în peretele din spate
   if(under&&under.deco){for(const s of under.deco.bgStones)drawStones(s,cx,true);ctx.globalAlpha=0.4;for(const b of under.deco.bones)drawBones(b,cx);ctx.globalAlpha=1;}
-  // Diamantele, prinse în perete: mici, mijlocii și mari
-  for(let i=Math.floor(cx/38)-1;i<(cx+W)/38+1;i++){const h=vhash(i,123);if(h%3===0)continue;
-    const x=Math.round(i*38+(h>>>4)%30-cx),y=SUB_CEIL*TS+6+(h>>>9)%72,c=DIAMOND_COL[(h>>>14)%4],a=0.5+0.5*Math.sin(G.t*0.04+(h%50)),sz=(h>>>18)%5;
+  // Diamantele, prinse în perete: mici, mijlocii și mari (și mai sus, câte o fâșie)
+  for(let b=0;b<=Math.ceil(-topRow*TS/96);b++){const by=SUB_CEIL*TS+6-b*96;if(by+72<cy||by>cy+H)continue;
+  for(let i=Math.floor(cx/38)-1;i<(cx+W)/38+1;i++){const h=vhash(i,123+b*31);if(h%3===0)continue;
+    const x=Math.round(i*38+(h>>>4)%30-cx),y=by+(h>>>9)%72,c=DIAMOND_COL[(h>>>14)%4],a=0.5+0.5*Math.sin(G.t*0.04+(h%50)),sz=(h>>>18)%5;
     if(nearRock(x+cx,y))continue;   // lumina nu intră în pereți sau puțuri
-    drawDiamond(x,y,sz<2?0:sz<4?1:2,c,a);}
+    drawDiamond(x,y,sz<2?0:sz<4?1:2,c,a);}}
+  ctx.restore();
 }
 // Diamant: 0 = sclipire mică, 1 = romb mijlociu, 2 = piatră mare cu fețe
 function drawDiamond(x,y,k,c,a){

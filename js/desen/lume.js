@@ -5,8 +5,8 @@ function drawWorld(){
   const cx=clamp(Math.round(cam.x)+sh,0,cols*TS-W);   // zguduirea nu arată marginea hărții
   // În cafenea, camera dinăuntru ține loc de cer și fundal
   const lift=inCafe()?0:Math.round(G.lift||0),vy=inCafe()?CAFE_VY:-lift;ctx.save();ctx.translate(0,vy);
-  const cy=inRoom()?0:Math.round(cam.y);   // camera sus / jos
-  if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx);else drawBG(cy);
+  const cy=inCafe()?0:Math.round(cam.y);   // camera sus / jos (și în peșteră)
+  if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx,cy);else drawBG(cy);
   ctx.translate(0,-cy);
   // Noaptea: lumea de joc se desenează pe un canvas separat
   const night=theme.night||inUnder(),main=ctx;   // în peșteră e mereu întuneric

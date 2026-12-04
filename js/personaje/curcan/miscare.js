@@ -18,6 +18,7 @@ function updatePlayer(){
   if(p.ice&&G.t%12===0)parts.push({x:p.x+Math.random()*p.w,y:p.y+4+Math.random()*(p.h-6),vx:0,vy:-0.2,g:0,life:16,max:16,col:'#ffffff',s:1});
   // ↓ în aer: lovitura în pământ — o clipă stă pe loc, apoi cade drept în jos
   if(!p.onGround&&!p.pound&&downPressed()){p.pound=POUND_HANG;p.vx=0;p.vy=0;p.walkOff=false;p.jbuf=0;sfx.poundUp();}
+  {const c=p.pound&&p.wind&&p.big&&currentAt(p);if(c&&c.dir==='up'&&jumpPressed()){p.pound=0;p.vy=0;p.jbuf=0;}}   // păpădie în curent: space oprește lovitura
   if(p.pound)p.vx=0;   // în timpul loviturii nu se mișcă în lateral
   else if(p.onGround){
     const target=dir*(run?RUN:WALK);
@@ -61,7 +62,8 @@ function updatePlayer(){
   if(p.onGround&&wasAir){p.landT=0;p.landK=vyB<SOFT_VY?-1:clamp((vyB-2.5)/4.5,0,1);}   // cât de tare a aterizat
   if(p.pound<0&&p.onGround)poundLand();
 
-  if(p.headHit)hitBlock(p.headHit[0],p.headHit[1]);
+  if(p.headHit&&!p.headPrev)hitBlock(p.headHit[0],p.headHit[1]);   // lipit de tavan: o singură lovitură
+  p.headPrev=!!p.headHit;
   // Aterizat pe blocurile cu note: cântă și ele
   if(p.onGround&&wasAir&&inCafe()){const ty=Math.floor((p.y+p.h+1)/TS),tx=Math.floor((p.x+p.w/2)/TS);if(tileAt(tx,ty)==='N')noteHit(tx,ty,true);}
   if(p.onGround&&wasAir&&vyB>3)dust(p.x+p.w/2,p.y+p.h,4);

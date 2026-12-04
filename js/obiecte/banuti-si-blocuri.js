@@ -20,6 +20,15 @@ function addCoin(x,y){
   G.coins++;G.lvlCoins=(G.lvlCoins||0)+1;addScore(100);sfx.coin();   // lvlCoins: bănuții din nivelul ăsta
   if(G.coins>=100){G.coins-=100;G.lives++;sfx.oneup();popup('1 VIAȚĂ!',x,y-10,'#7fff7f');}
 }
+// Ce iese din blocurile H alese în editor: "tx,ty" → [x, y, mic, mare]
+let boxMap=new Map();
+// Ce iese din bloc: t = grain / berry / ice / wind / coin
+function blockSpawn(t,tx,ty,dn,iy){
+  if(t==='coin'){parts.push(dn?{type:'coin',x:tx*TS+8,y:(ty+1)*TS+4,vx:0,vy:0.8,g:0.1,life:14,max:14}:{type:'coin',x:tx*TS+8,y:ty*TS-6,vx:0,vy:-3.6,g:0.35,life:16,max:16});addCoin(tx*TS+8,dn?(ty+1)*TS+8:ty*TS);return;}
+  if(t==='wind')items.push({type:'wind',x:tx*TS+4,y:iy,w:9,h:11,vx:0,vy:0,rise:11,down:dn,dir:player.face||1});
+  else items.push({type:t,x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:t==='grain'?(player.x<tx*TS?1:-1):1});
+  sfx.sprout();
+}
 // top = lovit de sus (lovitura în pământ): ce iese din bloc iese pe dedesubt, dacă e loc
 function hitBlock(tx,ty,top){
   const c=tileAt(tx,ty),dn=!!top&&!solid(tileAt(tx,ty+1)),iy=dn?ty*TS+5:ty*TS;
@@ -31,10 +40,11 @@ function hitBlock(tx,ty,top){
     else if(c==='A'){items.push({type:'ice',x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:1});sfx.sprout();}
     // Blocul cu păpădie
     else if(c==='Q'){items.push({type:'wind',x:tx*TS+4,y:iy,w:9,h:11,vx:0,vy:0,rise:11,down:dn,dir:player.face||1});sfx.sprout();}
-    // Blocul de foc: mereu boaba de foc
+    // Blocul de foc: mereu ardeiul iute
     else if(c==='R'){items.push({type:'berry',x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:1});sfx.sprout();}
     // Curcan mic → grăunte auriu
-    else{items.push({type:player.big?(theme.snow?'ice':'berry'):'grain',x:tx*TS+3,y:iy,w:10,h:11,vx:0,vy:0,rise:11,down:dn,dir:player.x<tx*TS?1:-1});sfx.sprout();}
+    else{const b=boxMap.get(tx+','+ty),k=b?(player.big?b[3]:b[2]):'auto';   // ales în editor
+      blockSpawn(k==='auto'?(player.big?(theme.snow?'ice':'berry'):'grain'):k,tx,ty,dn,iy);}
   }else if(c==='B'||c==='P'){if(player.big)breakBrick(tx,ty);else{bumps.push({tx,ty,t:0,dn:!!top});sfx.bump();}}
   else if(c==='V'){grid[ty][tx]='U';bumps.push({tx,ty,t:0,dn:!!top});sfx.bump();goldFromTile(tx,ty);}   // blocul invizibil apare
   else if(c==='S')slotHit();   // blocul-slot din cafenea

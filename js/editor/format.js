@@ -3,7 +3,7 @@
 const ED_SKY=14;   // rândurile de deasupra (= SKY_ROWS din joc), în L.sky: sky[0] = rândul -14
 // L.grid are ED_ROWS+ED_DEEP rânduri: ultimele 5 sunt sub nivel, doar decor (doar teren)
 const ED_DEEP=5;
-const ED_ROWS=14,ED_MIN_W=25,ED_MAX_W=2000,ED_CAVE_MIN=25,ED_CAVE_MAX=80,ED_GOLDS=3,ED_CAFE_W=25;
+const ED_ROWS=14,ED_MIN_W=25,ED_MAX_W=2000,ED_CAVE_MIN=25,ED_CAVE_MAX=300,ED_GOLDS=3,ED_CAFE_W=25;
 // Biomul, zi sau noapte → tema jocului
 const ED_BIOMES={ferma:{name:'Fermă',day:0,night:3},iarna:{name:'Iarnă',day:1,night:5},desert:{name:'Deșert',day:7,night:2}};
 const edTheme=L=>{const b=ED_BIOMES[L.biome]||ED_BIOMES.ferma;return L.night?b.night:b.day;};
@@ -15,6 +15,12 @@ const ED_SPIKES={up:'^',down:'v',left:'<',right:'>'},ED_SPIKE_NAMES={up:'În sus
 const ED_CAFE_GAMES=['slot','cups','blocks','mouse','hotcold','random'];   // random: Moș alege unul, la fiecare joc
 const ED_MOBS=['boy','man','bomb','mole','racc'];   // mole: cârtița miner, doar în peșteră; racc: ratonul (doar se plimbă)
 const ED_GOLD_KINDS=['open','brick','hidden'];
+// Ce iese din blocul cu putere obișnuit: când curcanul e mic / mare (auto = foc sau gheață, după biom)
+const ED_BOX_SMALL=['grain','berry','ice','wind','coin'],ED_BOX_BIG=['auto',...ED_BOX_SMALL];
+// [x, y, mic, mare], doar pe blocurile H
+function edBoxes(a,g,w){const o=[],seen=new Set();for(const b of a||[])if(Array.isArray(b)&&Number.isInteger(b[0])&&Number.isInteger(b[1])&&b[0]>=0&&b[0]<w&&b[1]>=-ED_SKY&&b[1]<ED_ROWS&&g[b[1]]&&g[b[1]][b[0]]==='H'&&!seen.has(b[0]+','+b[1])){seen.add(b[0]+','+b[1]);
+    const s=ED_BOX_SMALL.includes(b[2])?b[2]:'grain',k=ED_BOX_BIG.includes(b[3])?b[3]:'auto';if(s!=='grain'||k!=='auto')o.push([b[0],b[1],s,k]);}
+  return o;}
 // Viteza platformei care se mișcă: 1–5, în pătrate pe secundă
 const ED_SPEEDS=[1,2,3,4,6],ED_SPEED_NAMES=['Foarte încet','Încet','Normal','Repede','Foarte repede'];
 // Curentul de aer: încotro bate și cât de tare (px/cadru): în sus = cât de repede urci, altfel = cât împinge
@@ -22,7 +28,7 @@ const ED_WIND_DIRS=['up','down','left','right'],ED_WIND_UP=[0.8,1.2,1.6,2.0,2.5]
 // Pânza goală: doar solul
 function edNewLevel(w=60){
   const L={v:1,name:'NIVEL NOU',biome:'ferma',night:false,w,grid:[],coins:[],ents:[],cps:[],start:2,
-    golds:[],cage:null,plats:[],winds:[],goal:null,cave:null,cafe:null};
+    golds:[],cage:null,plats:[],winds:[],boxes:[],goal:null,cave:null,cafe:null};
   for(let y=0;y<ED_ROWS+ED_DEEP;y++)L.grid.push((y>=12?'D':'.').repeat(w));
   L.sky=Array.from({length:ED_SKY},()=>'.'.repeat(w));
   return edSkyFix(L);
@@ -33,6 +39,7 @@ const edDeepRow=r=>[...r].map(c=>'DZWYX'.includes(c)?c:'.').join('');
 function edSkyFix(L){
   if(!L||!Array.isArray(L.grid)||!Array.isArray(L.sky))return L;
   for(let k=1;k<=ED_SKY;k++)Object.defineProperty(L.grid,-k,{get(){return L.sky[ED_SKY-k];},set(v){L.sky[ED_SKY-k]=v;},configurable:true,enumerable:false});
+  if(L.cave)edSkyFix(L.cave);   // și peștera are rânduri sus
   return L;
 }
 // Camera peșterii, nouă: doar pereții (îi face jocul)
@@ -46,7 +53,9 @@ function edCaveBase(w,ceil){
   for(const [x,y] of [[w-4,10],[w-3,10],[w-4,11],[w-3,11],[w-5,11]])set(x,y,'D');
   return g;
 }
-function edNewCave(x,x2){const w=30;return {v:2,x,x2,w,in:2,out:w-4,grid:edCaveBase(w),coins:[],ents:[],golds:[],gems:[],bats:[],fall:[],pools:[],plats:[],winds:[],cps:[]};}
+// Sus, peste peșteră: piatră (o sapi cum vrei)
+const edCaveSky=w=>Array.from({length:ED_SKY},()=>'D'.repeat(w));
+function edNewCave(x,x2){const w=30;return edSkyFix({v:2,x,x2,w,in:2,out:w-4,grid:edCaveBase(w),sky:edCaveSky(w),coins:[],ents:[],golds:[],gems:[],bats:[],fall:[],pools:[],plats:[],winds:[],boxes:[],cps:[]});}
 // Rândurile grilei, curățate
 function edRows(src,w,def,n=ED_ROWS){const out=[];
   for(let y=0;y<n;y++){const r=String(src&&src[y]||'');let s='';
@@ -79,11 +88,12 @@ function edNorm(L){
   o.sky=edRows(L.sky,w,()=>'.',ED_SKY);edSkyFix(o);
   edObjs(L,w,o,-ED_SKY);
   o.cps=[...new Set((L.cps||[]).filter(inX))].sort((a,b)=>a-b);
+  o.boxes=edBoxes(L.boxes,o.grid,w);
   o.start=inX(L.start)?L.start:2;
   o.cage=L.cage&&inX(L.cage.x)?{x:L.cage.x,y:edInt(L.cage.y,1-ED_SKY,13,12),capt:edInt(L.cage.capt,0,4,0)}:null;
   o.plats=edPlats(L.plats,inX,-ED_SKY);o.winds=edWinds(L.winds,w,-ED_SKY);
   o.goal=L.goal&&(L.goal.type==='sign'||L.goal.type==='restaurant')&&inX(L.goal.x)?{type:L.goal.type,x:L.goal.x}:null;
-  o.cafe=L.cafe&&inX(L.cafe.x)?{x:L.cafe.x,game:ED_CAFE_GAMES.includes(L.cafe.game)?L.cafe.game:'slot'}:null;
+  o.cafe=L.cafe&&inX(L.cafe.x)?{x:L.cafe.x,y:edInt(L.cafe.y,6-ED_SKY,13,12),game:ED_CAFE_GAMES.includes(L.cafe.game)?L.cafe.game:'slot'}:null;
   const c=L.cave;o.cave=null;o.cstart=null;
   if(c&&inX(c.x)&&inX(c.x2)){
     const cw=edInt(c.w,ED_CAVE_MIN,ED_CAVE_MAX,30),cx=x=>Number.isInteger(x)&&x>=0&&x<cw,rng=r=>Array.isArray(r)&&cx(r[0])&&cx(r[1])&&r[0]<=r[1]?[r[0],r[1]]:null;
@@ -92,15 +102,17 @@ function edNorm(L){
     else{   // peștera de dinainte: forma de pornire, cu ce desenaseși peste ea
       cv.grid=edCaveBase(cw,edInt(c.ceil,4,7,4));const old=edRows(c.grid,cw,()=>'.');
       cv.grid=cv.grid.map((r,y)=>[...r].map((ch,x)=>old[y][x]!=='.'?old[y][x]:(c.pit&&y>=12&&x>=c.pit[0]&&x<=c.pit[1]?'.':ch)).join(''));}
-    edObjs(c,cw,cv);
+    cv.sky=Array.isArray(c.sky)?edRows(c.sky,cw,()=>'D',ED_SKY):edCaveSky(cw);edSkyFix(cv);   // rândurile de sus
+    cv.boxes=edBoxes(c.boxes,cv.grid,cw);
+    edObjs(c,cw,cv,-ED_SKY);
     // Decorul: pe tavanul sau podeaua aleasă (y); cristalele cu mărime și culoare
     const topHang=x=>{let y=0;while(y<12&&cv.grid[y][x]==='D')y++;return y;},topFloor=x=>{let y=topHang(x);while(y<12&&!'DX'.includes(cv.grid[y][x]))y++;return y;};
-    const ry=y=>Number.isInteger(y)&&y>=0&&y<ED_ROWS,o2=v=>Number.isInteger(v)&&v>=0&&v<=2,sc=(b,s,k)=>o2(s)&&o2(k)?b.concat([s,k]):b;
+    const ry=y=>Number.isInteger(y)&&y>=-ED_SKY&&y<ED_ROWS,o2=v=>Number.isInteger(v)&&v>=0&&v<=2,sc=(b,s,k)=>o2(s)&&o2(k)?b.concat([s,k]):b;
     const uq=a=>[...new Map(a.map(v=>[JSON.stringify(v),v])).values()],hang=a=>uq((a||[]).map(b=>cx(b)?[b,topHang(b)]:Array.isArray(b)&&cx(b[0])&&ry(b[1])?[b[0],b[1]]:null).filter(Boolean));
     cv.gems=(c.gems||[]).map(g=>cx(g)?g:!Array.isArray(g)?null:(g[0]==='L'||g[0]==='R')&&ry(g[1])&&g[1]<12?sc([g[0],g[1]],g[2],g[3])
       :g[0]==='C'&&cx(g[1])?sc(['C',g[1],ry(g[2])?g[2]:topHang(g[1])],g[3],g[4]):g[0]==='F'&&cx(g[1])&&ry(g[2])?sc(['F',g[1],g[2]],g[3],g[4]):null).filter(g=>g!==null);
-    cv.bats=hang(c.bats);cv.fall=hang(c.fall);cv.plats=edPlats(c.plats,cx);cv.winds=edWinds(c.winds,cw);cv.cps=[...new Set((c.cps||[]).filter(x=>cx(x)&&x>0&&x<cw-1))].sort((a,b)=>a-b);
-    cv.cage=!o.cage&&c.cage&&cx(c.cage.x)?{x:c.cage.x,y:edInt(c.cage.y,1,13,12),capt:edInt(c.cage.capt,0,4,0)}:null;   // colivia din peșteră (doar una pe nivel)
+    cv.bats=hang(c.bats);cv.fall=hang(c.fall);cv.plats=edPlats(c.plats,cx,-ED_SKY);cv.winds=edWinds(c.winds,cw,-ED_SKY);cv.cps=[...new Set((c.cps||[]).filter(x=>cx(x)&&x>0&&x<cw-1))].sort((a,b)=>a-b);
+    cv.cage=!o.cage&&c.cage&&cx(c.cage.x)?{x:c.cage.x,y:edInt(c.cage.y,1-ED_SKY,13,12),capt:edInt(c.cage.capt,0,4,0)}:null;   // colivia din peșteră (doar una pe nivel)
     cv.pools=(c.v===2?(c.pools||[]):(c.pool?[c.pool]:[])).map(r=>{const v=rng(r);return v?[v[0],v[1],ry(r[2])?r[2]:topFloor(v[0])]:null;}).filter(Boolean).slice(0,30);
     o.cave=cv;o.cstart=Number.isInteger(L.cstart)&&L.cstart>0&&L.cstart<cw-1?L.cstart:null;   // startul din peșteră
   }
@@ -141,7 +153,7 @@ function edPlatWhy(L,p){
   const g=L.goal,sg=g&&g.type==='sign';
   if(Number.isInteger(L.in)&&(hit({x0:L.in,x1:L.in+1,y0:0,y1:(L.inH||6)-1})||hit({x0:L.out,x1:L.out+1,y0:0,y1:(L.outH||6)-1})))return 'Platforma blochează puțul peșterii.';
   if(hit({x0:L.start,x1:L.start,y0:sr-1,y1:sr})||(L.cps||[]).some(c=>hit({x0:c,x1:c,y0:9,y1:13}))
-    ||(g&&hit({x0:g.x,x1:g.x+(sg?4:11),y0:sg?8:7,y1:13}))||(L.cafe&&hit({x0:L.cafe.x,x1:L.cafe.x+5,y0:6,y1:13})))return 'Platforma trece prin start, checkpoint, final sau cafenea.';
+    ||(g&&hit({x0:g.x,x1:g.x+(sg?4:11),y0:sg?8:7,y1:13}))||(L.cafe&&hit({x0:L.cafe.x,x1:L.cafe.x+5,y0:(L.cafe.y??12)-6,y1:(L.cafe.y??12)+1})))return 'Platforma trece prin start, checkpoint, final sau cafenea.';
   return '';
 }
 // Găurile peșterii: intrarea (o spargi; ieșind pe ea sari spre stânga) și ieșirea (sari afară spre dreapta)
@@ -156,6 +168,14 @@ function edHoleWhy(L,k){
   return '';
 }
 // Ce s-a stricat: colivia și fiecare platformă (true = stricat)
+// Cafeneaua: pe orice pământ (y = rândul pământului de sub ea); 6 coloane, 6 rânduri deasupra
+function edCafeRow(L,x,y){if(x<0||x+5>=L.w)return null;let r=Math.max(-ED_SKY,y);while(r<ED_ROWS&&!ED_CAGE_GROUND.includes(L.grid[r][x+3]))r++;return r<ED_ROWS?r:null;}
+function edCafeWhy(L,x,gy){
+  if(gy==null||x<0||x+5>=L.w||gy-6<-ED_SKY)return 'Cafeneaua nu încape aici.';
+  for(let i=0;i<6;i++)if(!ED_CAGE_GROUND.includes(L.grid[gy][x+i]))return 'Sub cafenea trebuie pământ drept, pe toată lățimea ei.';
+  for(let r=gy-6;r<gy;r++)for(let i=0;i<6;i++)if(ED_SOLID.includes(L.grid[r][x+i]))return 'Cafeneaua are nevoie de loc liber deasupra pământului.';
+  return '';
+}
 const edZoneBad=L=>[!!(L.cage&&edCageWhy(L,L.cage.x,L.cage.y)),...L.plats.map(p=>!!edPlatWhy(L,p)),!!edHoleWhy(L,'in'),!!edHoleWhy(L,'out')];
 function customBuild(L){
   const cv=L.cave,ca=L.w+(cv?cv.w:0),m=newMap(ca+(L.cafe?CAFE_W:0));
@@ -172,17 +192,17 @@ function customBuild(L){
   // Curenții de aer, în pixeli
   m.winds=[];const winds=(a,ox)=>{for(const c of a||[])m.winds.push({x:(ox+c.x)*TS,y:c.y*TS,w:c.w*TS,h:c.h*TS,dir:c.dir,v:(c.dir==='up'?ED_WIND_UP:ED_WIND_PUSH)[(c.speed||3)-1]});};
   winds(L.winds,0);
-  objs(L,0);
+  objs(L,0);m.boxes=(L.boxes||[]).map(b=>b.slice());   // ce iese din blocuri
   for(const x of L.cps)m.cp(x);
   if(L.cage)m.colivie(L.cage.x,L.cage.y);
   if(L.goal)m.goal(L.goal.type,L.goal.x);
   if(cv){const a=L.w;
-    put(cv.grid,a);
+    put(cv.grid,a);cv.sky.forEach((r,i)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.')m.grid[i-ED_SKY][a+x]=r[x];});   // și sus
     // Tavanul: cel mai de sus rând fără pământ, pe coloanele camerei (fără puțuri)
     let ceil=12;for(let x=1;x<cv.w-1;x++){if((x>=cv.in&&x<cv.in+2)||(x>=cv.out&&x<cv.out+2))continue;let y=0;while(y<12&&cv.grid[y][x]==='D')y++;ceil=Math.min(ceil,y);}
     m.underDef={x:cv.x,x2:cv.x2,a,w:cv.w,opt:{ceil:Math.max(2,Math.min(7,ceil)),gems:cv.gems,bats:cv.bats,fall:cv.fall,pools:cv.pools,in:cv.in,out:cv.out,inH:cv.inH,outH:cv.outH}};
-    objs(cv,a);plats(cv.plats,a);winds(cv.winds,a);for(const x of cv.cps)m.cp(a+x);if(cv.cage)m.colivie(a+cv.cage.x,cv.cage.y);}
-  if(L.cafe)m.cafe(L.cafe.x,ca,L.cafe.game);
+    objs(cv,a);for(const b of cv.boxes||[])m.boxes.push([a+b[0],b[1],b[2],b[3]]);plats(cv.plats,a);winds(cv.winds,a);for(const x of cv.cps)m.cp(a+x);if(cv.cage)m.colivie(a+cv.cage.x,cv.cage.y);}
+  if(L.cafe)m.cafe(L.cafe.x,ca,L.cafe.game,L.cafe.y??12);
   return m.done();
 }
 
@@ -193,15 +213,15 @@ const edUnrle=r=>r.replace(/(\D)(\d*)/g,(m,c,n)=>c.repeat(n?Math.min(+n,ED_MAX_W
 const edB64=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);};
 const edUnB64=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
 // Nivelul strâns (rândurile scurtate) și desfăcut la loc
-function edPack(L){const o=JSON.parse(JSON.stringify(edNorm(L)));o.grid=o.grid.map(edRle);o.sky=o.sky.map(edRle);if(o.cave)o.cave.grid=o.cave.grid.map(edRle);return o;}
-function edUnpack(o){if(!o||!Array.isArray(o.grid))return null;o.grid=o.grid.map(r=>edUnrle(String(r)));if(Array.isArray(o.sky))o.sky=o.sky.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.grid))o.cave.grid=o.cave.grid.map(r=>edUnrle(String(r)));return edNorm(o);}
+function edPack(L){const o=JSON.parse(JSON.stringify(edNorm(L)));o.grid=o.grid.map(edRle);o.sky=o.sky.map(edRle);if(o.cave){o.cave.grid=o.cave.grid.map(edRle);o.cave.sky=o.cave.sky.map(edRle);}return o;}
+function edUnpack(o){if(!o||!Array.isArray(o.grid))return null;o.grid=o.grid.map(r=>edUnrle(String(r)));if(Array.isArray(o.sky))o.sky=o.sky.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.grid))o.cave.grid=o.cave.grid.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.sky))o.cave.sky=o.cave.sky.map(r=>edUnrle(String(r)));return edNorm(o);}
 function edEncode(L){return ED_CODE+edB64(JSON.stringify(edPack(L)));}
 // Nivelul din cod, sau null dacă nu e un cod bun
 function edDecode(code){
   const t=String(code||'').replace(/\s+/g,''),i=t.indexOf(ED_CODE);if(i<0)return null;
   try{const s=atob(t.slice(i+ED_CODE.length)),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
     if(!o||!Array.isArray(o.grid))return null;
-    o.grid=o.grid.map(r=>edUnrle(String(r)));if(Array.isArray(o.sky))o.sky=o.sky.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.grid))o.cave.grid=o.cave.grid.map(r=>edUnrle(String(r)));
+    o.grid=o.grid.map(r=>edUnrle(String(r)));if(Array.isArray(o.sky))o.sky=o.sky.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.grid))o.cave.grid=o.cave.grid.map(r=>edUnrle(String(r)));if(o.cave&&Array.isArray(o.cave.sky))o.cave.sky=o.cave.sky.map(r=>edUnrle(String(r)));
     return edNorm(o);}catch(e){return null;}
 }
 // ---- Codul poveștii: CURCANP1: + numele și nivelurile ei (cel mult 10) ----
