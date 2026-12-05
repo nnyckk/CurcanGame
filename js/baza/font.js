@@ -12,19 +12,29 @@ u:"00HHHJD",v:"00HHHA4",w:"00HHLLA",x:"00HA4AH",y:"00HHHF1E",z:"00V248V","ı":"0
 ">":"8421248","<":"248G842","'":"4480000","+":"044V440","(":"2488842",")":"8422248","→":"042V240","←":"048V840","↑":"4EL4444","↓":"4444LE4"
 };
 const DIA={'Ă':['A',1],'Â':['A',2],'Î':['I',2],'Ș':['S',3],'Ş':['S',3],'Ț':['T',3],'Ţ':['T',3],'É':['E',4],'ă':['a',5],'â':['a',6],'î':['ı',6],'ș':['s',3],'ş':['s',3],'ț':['t',3],'ţ':['t',3],'é':['e',7]};   // É, é: din MesoCafé
+function txtChar(g,chr,x,y,sc){
+  let ch=chr,m=0;if(DIA[ch]){m=DIA[ch][1];ch=DIA[ch][0];}
+  const gl=FONT[ch]||FONT[' '];
+  for(let r=0;r<gl.length;r++){const v=parseInt(gl[r],32);for(let b=0;b<5;b++)if(v&(16>>b))g.fillRect(x+b*sc,y+r*sc,sc,sc);}
+  if(m===1){g.fillRect(x+sc,y-3*sc,sc,sc);g.fillRect(x+3*sc,y-3*sc,sc,sc);g.fillRect(x+2*sc,y-2*sc,sc,sc);}
+  else if(m===2){g.fillRect(x+sc,y-2*sc,sc,sc);g.fillRect(x+3*sc,y-2*sc,sc,sc);g.fillRect(x+2*sc,y-3*sc,sc,sc);}
+  else if(m===3){g.fillRect(x+2*sc,y+8*sc,sc,sc);g.fillRect(x+sc,y+9*sc,sc,sc);}
+  else if(m===4){g.fillRect(x+3*sc,y-3*sc,sc,sc);g.fillRect(x+2*sc,y-2*sc,sc,sc);}
+  else if(m===5){g.fillRect(x+sc,y,sc,sc);g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // ă
+  else if(m===6){g.fillRect(x+sc,y+sc,sc,sc);g.fillRect(x+3*sc,y+sc,sc,sc);g.fillRect(x+2*sc,y,sc,sc);}   // â, î
+  else if(m===7){g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // é
+}
+// Literele gata desenate: o literă = un drawImage. Doar pentru culori opace, scară întreagă, fără rotire/scalare
+const GLYPHS=new Map(),OPAQUE=/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+function glyphImg(chr,col,sc){const k=chr+'|'+col+'|'+sc;let c=GLYPHS.get(k);if(c)return c;
+  if(GLYPHS.size>3000)GLYPHS.clear();
+  const [gc,g]=mkCanvas(5*sc,13*sc);g.fillStyle=col;txtChar(g,chr,0,3*sc,sc);GLYPHS.set(k,gc);return gc;}
 function txtRaw(g,s,x,y,col,sc){
   g.fillStyle=col;
+  let fast=OPAQUE.test(col)&&sc>0&&sc%1===0&&x%1===0&&y%1===0&&g.globalCompositeOperation==='source-over';
+  if(fast){const t=g.getTransform();fast=t.a===1&&t.b===0&&t.c===0&&t.d===1&&t.e%1===0&&t.f%1===0;}
   for(const chr of s){
-    let ch=chr,m=0;if(DIA[ch]){m=DIA[ch][1];ch=DIA[ch][0];}
-    const gl=FONT[ch]||FONT[' '];
-    for(let r=0;r<gl.length;r++){const v=parseInt(gl[r],32);for(let b=0;b<5;b++)if(v&(16>>b))g.fillRect(x+b*sc,y+r*sc,sc,sc);}
-    if(m===1){g.fillRect(x+sc,y-3*sc,sc,sc);g.fillRect(x+3*sc,y-3*sc,sc,sc);g.fillRect(x+2*sc,y-2*sc,sc,sc);}
-    else if(m===2){g.fillRect(x+sc,y-2*sc,sc,sc);g.fillRect(x+3*sc,y-2*sc,sc,sc);g.fillRect(x+2*sc,y-3*sc,sc,sc);}
-    else if(m===3){g.fillRect(x+2*sc,y+8*sc,sc,sc);g.fillRect(x+sc,y+9*sc,sc,sc);}
-    else if(m===4){g.fillRect(x+3*sc,y-3*sc,sc,sc);g.fillRect(x+2*sc,y-2*sc,sc,sc);}
-    else if(m===5){g.fillRect(x+sc,y,sc,sc);g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // ă
-    else if(m===6){g.fillRect(x+sc,y+sc,sc,sc);g.fillRect(x+3*sc,y+sc,sc,sc);g.fillRect(x+2*sc,y,sc,sc);}   // â, î
-    else if(m===7){g.fillRect(x+3*sc,y,sc,sc);g.fillRect(x+2*sc,y+sc,sc,sc);}   // é
+    if(fast){if(chr!==' ')g.drawImage(glyphImg(chr,col,sc),x,y-3*sc);}else txtChar(g,chr,x,y,sc);
     x+=6*sc;
   }
 }

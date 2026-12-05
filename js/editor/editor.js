@@ -543,7 +543,7 @@ function leaveOk(what,fn){
 $('#new').addEventListener('click',()=>{if(playing)return;leaveOk('pornești un nivel nou',()=>{openLevel(edNewLevel(),null);status('Nivel nou. Apasă Salvează ca să-l păstrezi.');});});
 $('#save').addEventListener('click',saveLevel);
 // Lista
-const mineBox=$('#mineBox'),codeBox=$('#codeBox'),BIO_PX={ferma:'sun',iarna:'flake',desert:'palm'},BIO_N={ferma:'Fermă',iarna:'Iarnă',desert:'Deșert'};
+const mineBox=$('#mineBox'),codeBox=$('#codeBox'),BIO_N={ferma:'Fermă',iarna:'Iarnă',desert:'Deșert'};
 const helpBox=$('#helpBox');
 // ---- Poveștile: până la 10 niveluri jucate unul după altul (curcan_povesti) ----
 const STORIES='curcan_povesti';

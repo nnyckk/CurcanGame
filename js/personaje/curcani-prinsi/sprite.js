@@ -53,4 +53,3 @@ const CAPT=CAPT_LOOK.map(d=>{
   return {S:spr(sad.concat(LEG_A),pal),L:spr(top.concat(LEG_A),pal),J:spr(top.concat(LEG_J),pal),
     SI:spr(sad.concat(LEG_A.slice(1)),pal),LI:spr(top.concat(LEG_A.slice(1)),pal)};
 });
-const CAPT_W=20,CAPT_H=CAPT_PAD+23;

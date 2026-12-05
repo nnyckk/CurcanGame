@@ -51,7 +51,7 @@ MOLE.SQ=spr([
 "kPPkDDDDDDDDkPPk",
 ],MOLE_PAL);
 // Ritmul: 3 lovituri de târnăcop, apoi se scufundă; sub pământ; praful; iese. Lovitura cu târnăcopul
-const MOLE_SPEED=0.4,MOLE_STRIKES=30,MOLE_DIG=58,MOLE_RISE=28,MOLE_DUST=60,MOLE_WIND=20,MOLE_HIT=12,MOLE_REACH=16,MOLE_LAMP=80;   // lanterna: 5 pătrate (felinarul: ~7)
+const MOLE_SPEED=0.4,MOLE_STRIKES=30,MOLE_DIG=58,MOLE_RISE=28,MOLE_DUST=60,MOLE_WIND=20,MOLE_HIT=12,MOLE_LAMP=80;   // lanterna: 5 pătrate (felinarul: ~7)
 const MOLE_DIRT=['#6a4a30','#8a6040','#4a3220'];
 // Afară (se vede, poate fi lovită) / sub pământ (nu se vede, nu rănește)
 const moleOut=e=>e.ph==='walk'||e.ph==='atk';

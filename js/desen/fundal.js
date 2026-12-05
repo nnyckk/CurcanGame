@@ -28,16 +28,19 @@ function earthEdge(img,l,r,b,grass,bare){
 }
 // Tile-ul de bază al pământului, fără margini
 const earthBase=(c,tx,ty)=>c==='G'?(tiles.Gv?pickVar(tiles.Gv,tx,ty):tiles.G):(tiles.Dv?pickVar(tiles.Dv,tx,ty):tiles.D);
-// Pământul din spate: iarbă sus, tot mai închis în jos
 // Dealurile din spate: aceeași culoare pe toată înălțimea; umbra vine din harta de umbră, ca la prim-plan
-function wImg(tx,ty){let d=0;while(d<4&&tileDraw(tx,ty-1-d)==='W')d++;if(!d&&tileDraw(tx,ty-1)!=='Z')return tiles.WG;const a=tiles.Wd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
-function zImg(tx,ty){let d=0;while(d<4&&tileDraw(tx,ty-1-d)==='Z')d++;if(!d)return tiles.ZG;const a=tiles.Zd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
+function wImg(tx,ty){const u=tileDraw(tx,ty-1);if(u!=='W'&&u!=='Z')return tiles.WG;const a=tiles.Wd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
+function zImg(tx,ty){if(tileDraw(tx,ty-1)!=='Z')return tiles.ZG;const a=tiles.Zd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
 // Ce se vede prin colțurile rotunjite: pasajul sau pământul din spate
 function behindEarth(tx,ty){
-  const ns=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[tx+a,ty+b,tileDraw(tx+a,ty+b)]);
-  if(ns.some(n=>n[2]==='Y'))return tiles.Yv[vhash(tx,ty)%3];
-  const z=ns.find(n=>n[2]==='Z');if(z)return zImg(z[0],z[1]);const w=ns.find(n=>n[2]==='W');return w?wImg(w[0],w[1]):null;
+  let z=-1,w=-1;
+  for(let i=0;i<4;i++){const t=tileDraw(tx+N4[i][0],ty+N4[i][1]);if(t==='Y')return tiles.Yv[vhash(tx,ty)%3];if(t==='Z'&&z<0)z=i;else if(t==='W'&&w<0)w=i;}
+  if(z>=0)return zImg(tx+N4[z][0],ty+N4[z][1]);
+  return w>=0?wImg(tx+N4[w][0],ty+N4[w][1]):null;
 }
+// Vecinul lipit de tile-ul de pământ c (fără margine între ei)
+function earthNb(c,t){if(c==='W')return t==='W'||t==='Z'||EARTH_N.includes(t);if(c==='Z')return t==='Z'||EARTH_N.includes(t);return EARTH_N.includes(t)||EARTH_BLK.includes(t);}
 // Pământul e mai închis spre mijloc, mai deschis lângă margini (hartă de umbră, câte 4 px)
 const SHADE={grid:null,cv:null},SHADE_STEP=[12,26],SHADE_A=[0,0.14,0.26];
 function earthShade(){
@@ -50,10 +53,11 @@ function shadeDirty(tx0,tx1){if(SHADE.grid!==grid||!SHADE.cv)return;shadePaint(M
 // Umbra pe coloanele ox0..ox1; distanța se calculează cu 3 coloane în plus de fiecare parte
 function shadePaint(ox0,ox1){
   const cx0=Math.max(0,ox0-3),cx1=Math.min(cols-1,ox1+3);
-  const T=-topRow,w=(cx1-cx0+1)*4,h=(botRow+T)*4,D=new Float32Array(w*h),L=new Uint8Array(w*h),INF=1e9;
+  const T=-topRow,R=botRow+T,cw=cx1-cx0+1,w=cw*4,h=R*4,D=new Float32Array(w*h),L=new Uint8Array(w*h),INF=1e9;
   // Fiecare strat are umbra lui: 1 = pământul din față, 2 = dealul din spate, 3 = cel și mai din spate
   const layer=c=>c==='G'||c==='D'?1:c==='Z'?2:c==='W'?3:0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=layer(grid[(y>>2)-T][(x>>2)+cx0]);L[y*w+x]=l;D[y*w+x]=l?INF:0;}
+  const LT=new Uint8Array(cw*R);for(let r=0;r<R;r++){const row=grid[r-T];for(let c=0;c<cw;c++)LT[r*cw+c]=layer(row[c+cx0]);}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=LT[(y>>2)*cw+(x>>2)];L[y*w+x]=l;D[y*w+x]=l?INF:0;}
   // Distanța până la marginea propriului strat (două treceri); alt strat contează ca loc gol
   const at=(x,y,l)=>x<0||x>=w||y>=h||y<0?INF:L[y*w+x]===l?D[y*w+x]:0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=L[i];if(!l)continue;
@@ -61,15 +65,24 @@ function shadePaint(ox0,ox1){
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x,l=L[i];if(!l)continue;
     D[i]=Math.min(D[i],at(x+1,y,l)+3,at(x,y+1,l)+3,at(x+1,y+1,l)+4,at(x-1,y+1,l)+4);}
   // Pe pixeli: 3 trepte de umbră, cu margini puțin colțuroase
-  const PW=(ox1-ox0+1)*TS,PH=(botRow+T)*TS,OX=ox0*TS,QX=cx0*TS,g=SHADE.cv.getContext('2d'),gb=SHADE.bk.getContext('2d');
+  const PW=(ox1-ox0+1)*TS,PH=R*TS,OX=ox0*TS,QX=cx0*TS,g=SHADE.cv.getContext('2d'),gb=SHADE.bk.getContext('2d');
   const img=g.createImageData(PW,PH),imb=gb.createImageData(PW,PH),A=SHADE_A.map(a=>a*255);   // față / dealurile din spate
-  const cd=(x,y,l)=>{x=Math.max(0,Math.min(w-1,x));y=Math.max(0,Math.min(h-1,y));const i=y*w+x;return L[i]===l?D[i]/3*4:0;};
-  for(let Y=0;Y<PH;Y++){const fy=Y/4-0.5,y0=Math.floor(fy),ty=fy-y0;
-    for(let X=0;X<PW;X++){const AX=X+OX,l=layer(grid[(Y>>4)-T][AX>>4]);if(!l)continue;
-      const fx=(AX-QX)/4-0.5,x0=Math.floor(fx),tx=fx-x0;
-      const dd=(cd(x0,y0,l)*(1-tx)+cd(x0+1,y0,l)*tx)*(1-ty)+(cd(x0,y0+1,l)*(1-tx)+cd(x0+1,y0+1,l)*tx)*ty+(vhash(AX>>2,Y>>2)%7)-3;
-      const lv=dd<SHADE_STEP[0]?0:dd<SHADE_STEP[1]?1:2,i=(Y*PW+X)*4,o=(l===1?img:imb).data;
-      o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[lv];}}
+  const V=new Float64Array(w*h);for(let i=0;i<w*h;i++)V[i]=D[i]/3*4;
+  const cd=(x,y,l)=>{x=x<0?0:x>=w?w-1:x;y=y<0?0:y>=h?h-1:y;const i=y*w+x;return L[i]===l?V[i]:0;};
+  // Tile adânc: toți vecinii din același strat, departe de margine → umbra maximă peste tot
+  const deep=(r,cc,l)=>{const x0=Math.max(0,cc*4-1),x1=Math.min(w-1,cc*4+4),y0=Math.max(0,r*4-1),y1=Math.min(h-1,r*4+4);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x;if(L[i]!==l||V[i]<30)return false;}return true;};
+  // Doar tile-urile cu pământ (cerul e sărit)
+  for(let r=0;r<R;r++)for(let c=ox0;c<=ox1;c++){const l=LT[r*cw+c-cx0];if(!l)continue;const o=(l===1?img:imb).data;
+    if(deep(r,c-cx0,l)){for(let Y=r*TS;Y<r*TS+TS;Y++)for(let i=(Y*PW+c*TS-OX)*4,e=i+TS*4;i<e;i+=4){o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[2];}continue;}
+    for(let Y=r*TS;Y<r*TS+TS;Y++){const fy=Y/4-0.5,y0=Math.floor(fy),ty=fy-y0;let px=NaN,a=0,b=0,e=0,f=0,hx=-1,hv=0;
+      for(let AX=c*TS;AX<c*TS+TS;AX++){
+        const fx=(AX-QX)/4-0.5,x0=Math.floor(fx),tx=fx-x0;
+        if(x0!==px){px=x0;a=cd(x0,y0,l);b=cd(x0+1,y0,l);e=cd(x0,y0+1,l);f=cd(x0+1,y0+1,l);}   // colțurile, o dată la 4 pixeli
+        if((AX>>2)!==hx){hx=AX>>2;hv=vhash(hx,Y>>2)%7;}
+        const dd=(a*(1-tx)+b*tx)*(1-ty)+(e*(1-tx)+f*tx)*ty+hv-3;
+        const lv=dd<SHADE_STEP[0]?0:dd<SHADE_STEP[1]?1:2,i=(Y*PW+AX-OX)*4;
+        o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[lv];}}}
   g.putImageData(img,OX,0);gb.putImageData(imb,OX,0);   // înlocuiește doar fâșia
 }
 function drawEarthShade(cx,back){const f=earthShade(),s=back?SHADE.bk:f;ctx.drawImage(s,cx,0,W,s.height,0,topRow*TS,W,s.height);}
@@ -125,13 +138,11 @@ function drawTiles(cx,mid){
     if(c==='Y'){drawTunnel(tx,ty,cx);continue;}
     if(c==='G'||c==='D'){const u=behindEarth(tx,ty);if(u)ctx.drawImage(u,tx*TS-cx,ty*TS);}
     // Dealul din spate peste cel și mai din spate: colțurile arată dealul de dedesubt
-    if(c==='Z'){const w=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[tx+a,ty+b]).find(([x,y])=>at(x,y)==='W');if(w)ctx.drawImage(wImg(w[0],w[1]),tx*TS-cx,ty*TS);}
-    // Pământul: margini rotunjite unde se termină
-    // Pământul din spate continuă și în spatele celui din față
-    if(c==='G'||c==='D'||c==='Z'||c==='W'){const n=c==='W'?(x,y)=>{const t=at(x,y);return t==='W'||t==='Z'||EARTH_N.includes(t);}:c==='Z'?(x,y)=>{const t=at(x,y);return t==='Z'||EARTH_N.includes(t);}:(x,y)=>EARTH_N.includes(at(x,y));
+    if(c==='Z')for(let i=0;i<4;i++){const x=tx+N4[i][0],y=ty+N4[i][1];if(at(x,y)==='W'){ctx.drawImage(wImg(x,y),tx*TS-cx,ty*TS);break;}}
+    // Pământul: margini rotunjite unde se termină; lângă (și peste) cărămizi și blocuri: lipit, fără margine
+    if(c==='G'||c==='D'||c==='Z'||c==='W'){
       const up=at(tx,ty-1),bare=c==='D'&&ty>topRow&&up!=='Z'&&up!=='W'&&up!=='Y'&&!EARTH_N.includes(up);
-      const sn=c==='G'||c==='D'?(x,y)=>n(x,y)||EARTH_BLK.includes(at(x,y)):n;   // lângă (și peste) cărămizi și blocuri: lipit, fără margine
-      img=earthEdge(img,!sn(tx-1,ty),!sn(tx+1,ty),ty<botRow-1&&!sn(tx,ty+1),c==='G'||img===tiles.ZG||img===tiles.WG,bare);}
+      img=earthEdge(img,!earthNb(c,at(tx-1,ty)),!earthNb(c,at(tx+1,ty)),ty<botRow-1&&!earthNb(c,at(tx,ty+1)),c==='G'||img===tiles.ZG||img===tiles.WG,bare);}
     if(!img)continue;let oy=0;for(const b of bumps)if(b.tx===tx&&b.ty===ty)oy=b.dn?BUMPY[b.t]>>1:-BUMPY[b.t];   // lovit de sus: se lasă puțin în jos
     ctx.drawImage(img,tx*TS-cx,ty*TS+oy);
     // Iarna: puțină zăpadă pe blocuri, platforme și trepte

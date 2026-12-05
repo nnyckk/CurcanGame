@@ -74,6 +74,5 @@ function drawCups(cx){
     P(px+1,py,10,1,'#e8e2d8');P(px,py+1,12,8,'#f4efe6');P(px+9,py+1,3,8,'#d0c8bc');P(px,py+9,12,1,'#bfb6a8');
     P(px+12,py+3,2,1,'#e8e2d8');P(px+13,py+4,1,3,'#e8e2d8');P(px+12,py+7,2,1,'#e8e2d8');P(px+2,py+3,1,4,'#ffffff');}
   // Săgeata în sus, deasupra ceștii la care ești
-  const n=cupNear(c);if(n>=0){const x=Math.round(cupX(c,n)-cx)-4,y=ty-30;
-    ctx.fillStyle='rgba(20,14,30,0.7)';ctx.fillRect(x,y,9,11);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,9,1);txt('↑',x+2,y+2,'#e0d8c8',1,'l',null);}
+  const n=cupNear(c);if(n>=0){const x=Math.round(cupX(c,n)-cx)-4,y=ty-30;upHint(x,y);}
 }

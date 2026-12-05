@@ -3,7 +3,7 @@
 const ED_SKY=14;   // rândurile de deasupra (= SKY_ROWS din joc), în L.sky: sky[0] = rândul -14
 // L.grid are ED_ROWS+ED_DEEP rânduri: ultimele 5 sunt sub nivel, doar decor (doar teren)
 const ED_DEEP=5;
-const ED_ROWS=14,ED_MIN_W=25,ED_MAX_W=2000,ED_CAVE_MIN=25,ED_CAVE_MAX=300,ED_GOLDS=3,ED_CAFE_W=25;
+const ED_ROWS=14,ED_MIN_W=25,ED_MAX_W=2000,ED_CAVE_MIN=25,ED_CAVE_MAX=300,ED_GOLDS=3;
 // Biomul, zi sau noapte → tema jocului
 const ED_BIOMES={ferma:{name:'Fermă',day:0,night:3},iarna:{name:'Iarnă',day:1,night:5},desert:{name:'Deșert',day:7,night:2}};
 const edTheme=L=>{const b=ED_BIOMES[L.biome]||ED_BIOMES.ferma;return L.night?b.night:b.day;};

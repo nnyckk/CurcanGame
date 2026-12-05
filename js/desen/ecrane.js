@@ -95,7 +95,6 @@ const CUP_PIX=["lgggggd","l.lgd.d",".lggdd.","..lgd..","...d...","..lgd..",".lgg
 const FEATHER_PIX=["..g..",".lgd.","lgwgd","lgwgd","lgwgd",".gwd.","..w..","..w.."];
 // sh: umbră închisă, doar când e mouse-ul pe insignă
 function drawPix(map,x,y,sh,pal=ICON_PAL){if(sh)map.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.'){ctx.fillStyle='#5a1008';ctx.fillRect(x+i+1,y+j+1,1,1);}});map.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.'){ctx.fillStyle=pal[r[i]];ctx.fillRect(x+i,y+j,1,1);}});}
-const CUP_ICON=["#######","#.###.#",".#####.","..###..","...#...","..###..",".#####."];
 const NOTE_ICON=["..#####","..#####","..#...#","..#...#",".##..##","###.###","##..##."];
 function drawRecordBadge(){
   const w=98,h=15,x=4,y=H-4-h,ty=y+4;

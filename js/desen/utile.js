@@ -11,6 +11,8 @@ function glow(x,y,r,rgb,a){
   r=Math.max(1,Math.round(r));const img=glowImg(r,rgb,Math.round(a*20));
   ctx.globalCompositeOperation='lighter';ctx.drawImage(img,Math.round(x-r),Math.round(y-r));ctx.globalCompositeOperation='source-over';
 }
+// Tasta „↑” de deasupra unei uși sau a cuiva cu care poți vorbi
+function upHint(x,y){ctx.fillStyle='rgba(20,14,30,0.7)';ctx.fillRect(x,y,9,11);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,9,1);txt('↑',x+2,y+2,'#e0d8c8',1,'l',null);}
 function panel(x,y,w,h){ctx.fillStyle='rgba(16,8,32,0.85)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffcf40';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y+h-2,w,2);ctx.fillRect(x,y,2,h);ctx.fillRect(x+w-2,y,2,h);}
 // Casetă în stilul meniului: colțuri rotunjite, contur
 function uiBox(x,y,w,h,fill='#1c1730',edge='rgba(255,255,255,0.45)',hi='#2c2645',lo='#120e20'){

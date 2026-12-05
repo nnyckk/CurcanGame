@@ -23,7 +23,6 @@ function inPoly(p){return (x,y)=>{let o=false;
 // Stea cu n colțuri
 const starPts=(cx,cy,n,ro,ri)=>Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro,a=-Math.PI/2+i*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];});
 function artStar(R,x,y,c){R(x-1,y,3,1,c);R(x,y-1,1,3,c);}
-const ART_M=["#.....#","##...##","#.#.#.#","#..#..#","#.....#"];
 // Câte o iconiță pentru fiecare achievement
 const ACH_DRAW={
   zapada(g,R){   // omul de zăpadă, cu joben și morcov

@@ -176,8 +176,7 @@ function drawCageHint(cx){
   if(G.talk)return;
   const out=captNear();if(!out&&!cageNear())return;
   const x=Math.round((out?cage.b.x+5:cage.x)-cx)-4,y=cage.y-(out?44:54);
-  ctx.fillStyle='rgba(20,14,30,0.7)';ctx.fillRect(x,y,9,11);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,9,1);
-  txt('↑',x+2,y+2,'#e0d8c8',1,'l',null);
+  upHint(x,y);
 }
 // Cheia la brâu și cheia căzută
 function drawKeys(cx){

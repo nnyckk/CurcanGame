@@ -123,6 +123,5 @@ const restAtDoor=()=>!!goal&&goal.type==='restaurant'&&!!player&&!player.dead&&o
 function drawRestHint(cx){
   if(G.state!=='play'||G.talk||!restAtDoor())return;
   const d=doorRect(),x=Math.round(d.x+d.w/2-cx)-4,y=d.y-16;
-  ctx.fillStyle='rgba(20,14,30,0.7)';ctx.fillRect(x,y,9,11);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,9,1);
-  txt('↑',x+2,y+2,'#e0d8c8',1,'l',null);
+  upHint(x,y);
 }
