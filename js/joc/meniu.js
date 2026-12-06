@@ -19,7 +19,7 @@ function settingsItems(){return [
 // Sliderul de volum: o treaptă în sus / jos (Enter: în sus, apoi de la 0)
 function volStep(it,d,wrap){const s=it.slider;let v=s.get()+d;if(wrap&&v>VOL_STEPS)v=0;s.set(Math.max(0,Math.min(VOL_STEPS,v)));saveSettings();applyAudio();}
 // Click pe slider: treapta de sub mouse
-function volClick(e,i,drag){const b=menuRects()[i],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,x0=b.x+b.w-VOL_W-8;
+function volClick(e,i,drag){const b=menuRects()[i],r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*cv.width-OXV)/KV,x0=b.x+b.w-VOL_W-8;
   if(x<x0-6&&!drag){volStep(b.it,1,true);return;}b.it.slider.set(Math.max(0,Math.min(VOL_STEPS,Math.round((x-x0)/VOL_SEG))));saveSettings();applyAudio();}
 const VOL_SEG=6,VOL_W=VOL_STEPS*VOL_SEG;
 // Meniul e deschis: pe ecranul de titlu sau pe pauză, în timpul jocului
@@ -111,7 +111,7 @@ function menuRects(){
     :{it,x:W/2-L.w/2,y:L.y0+i*(h+L.gap)+(m==='settings'&&i===items.length-1?6:0),w:L.w,h});
 }
 function menuHit(e){
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*cv.width-OXV)/KV,y=((e.clientY-r.top)/r.height*cv.height-OYV)/KV;
   return menuRects().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
 function menuPick(i){const it=MENU[G.menu][i];if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.tick();return;}it.act();sfx.click();}

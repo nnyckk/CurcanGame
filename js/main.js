@@ -13,7 +13,7 @@ function drawPerf(t){
 function frame(now){
   acc+=Math.min(100,now-last)*(G.speed||1);last=now;
   const t0=performance.now();
-  while(acc>=STEP){update();acc-=STEP;}
+  while(acc>=STEP){applyView();update();acc-=STEP;}
   const t1=performance.now();render();const t2=performance.now();
   PERF.u=PERF.u*0.9+(t1-t0)*0.1;PERF.r=PERF.r*0.9+(t2-t1)*0.1;PERF.log.push([t2,t2-t0]);
   if(PERF.on)drawPerf(t2);else if(PERF.log.length>200)PERF.log.splice(0,100);

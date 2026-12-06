@@ -14,7 +14,7 @@ function drawHUD(){
   else{ctx.globalAlpha=0.4;drawPix(KEY_PIX,kx,3);ctx.globalAlpha=1;}   // eliberat sau fără colivie: cheia ștearsă
   drawStashSlot();   // traista
   txt('SCOR '+pad(G.score,6),W/2,4,'#fff',1,'c');
-  txt(TEST?(LEVELS[G.level].custom?'EDITOR':'TEST '+levelTag(G.level)):(LEVELS[G.level].custom?(G.story?storyTag():'NIVELUL TĂU'):'NIVEL '+levelTag(G.level)),262,4,'#9fe8ff');
+  txt(TEST?(LEVELS[G.level].custom?'EDITOR':'TEST '+levelTag(G.level)):(LEVELS[G.level].custom?(G.story?storyTag():'NIVELUL TĂU'):'NIVEL '+levelTag(G.level)),W/2+62,4,'#9fe8ff');
   txt('TIMP '+pad(G.time,3),W-5,4,(G.time<=100&&(G.t>>4)%2)?'#ff5050':'#fff',1,'r');
   drawBossBar();
 }

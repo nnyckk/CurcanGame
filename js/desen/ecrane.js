@@ -20,9 +20,9 @@ function drawTitle(){
   if(G.menu==='news'){txtCute('CHANGELOG',W/2,14,3,'#e8323e','#000000');drawNewsInfo();drawMenuButtons();return;}
   if(G.menu==='mine'){txtCute('NIVELURILE MELE',W/2,10,3,'#e8323e','#000000');drawMineInfo();drawMenuButtons();return;}
   if(G.menu==='ach'){txtCute('ACHIEVEMENTS',W/2,5,3,'#e8323e','#000000');drawMenuButtons();drawAchInfo();return;}
-  txtCute('CURCANUL',W/2,18,4,'#e8323e','#000000');
-  txtCute('ÎN FUGĂ',W/2,59,3,'#e8323e','#000000');
-  txt('DRUMUL SPRE MESOPOTAMIA',W/2,88,'#ffffff',1,'c','#2a6aa0');
+  txtCute('CURCANUL',W/2,8,4,'#e8323e','#000000');
+  txtCute('ÎN FUGĂ',W/2,49,3,'#e8323e','#000000');
+  txt('DRUMUL SPRE MESOPOTAMIA',W/2,78,'#ffffff',1,'c','#2a6aa0');
   drawMenuButtons();
   drawRecordBadge();   // insigna penelor e un buton al meniului
   // Versiunea jocului, în colțul din dreapta jos

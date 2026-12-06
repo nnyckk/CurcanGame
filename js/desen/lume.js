@@ -2,15 +2,15 @@
 // ===== DESEN: lumea nivelului =====
 function drawWorld(){
   const sa=G.shake>0?Math.min(3,1+G.shake/5):0,sh=Math.round((Math.random()-0.5)*2*sa),shy=Math.round((Math.random()-0.5)*2*sa);   // zguduirea: și sus-jos; explozia: până la 3px
-  const cx=clamp(Math.round(cam.x)+sh,0,cols*TS-W);   // zguduirea nu arată marginea hărții
+  const cq=Math.round(clamp(cam.x+sh,0,cols*TS-W)*K)/K,cx=Math.floor(cq),fx=cq-cx;   // zguduirea nu arată marginea hărții
   // În cafenea, camera dinăuntru ține loc de cer și fundal
   const lift=inCafe()?0:Math.round(G.lift||0),vy=(inCafe()?CAFE_VY:-lift)+shy;ctx.save();ctx.translate(0,vy);
-  const cy=inCafe()?0:Math.round(cam.y);   // camera sus / jos (și în peșteră)
-  if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx,cy);else drawBG(cy);
-  ctx.translate(0,-cy);
+  const cyq=inCafe()?0:Math.round(cam.y*K)/K,cy=Math.floor(cyq),fy=cyq-cy;   // camera sus / jos (și în peșteră)
+  if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx,cy);else drawBG(cyq);
+  ctx.translate(-fx,-cy-fy);
   // Noaptea: lumea de joc se desenează pe un canvas separat
   const night=theme.night||inUnder(),main=ctx;   // în peșteră e mereu întuneric
-  if(night){ctx=shadeCtx;ctx.setTransform(1,0,0,1,0,-cy);ctx.clearRect(0,cy,W,H+32);}
+  if(night){ctx=shadeCtx;ctx.setTransform(K,0,0,K,-fx*K,(-cy-fy)*K);ctx.clearRect(0,cy,W+1,H+32);}
   const drawItem=it=>{
     if(it.ghost&&!it.onGround&&(G.t>>2)%2)return;   // din traistă: clipește cât cade
     const gx=Math.round(it.x-cx),gy=Math.round(it.y),ice=it.type==='ice',berry=it.type==='berry'||ice;
@@ -61,7 +61,7 @@ function drawWorld(){
     // Umbra de noapte
     ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H+32);
     ctx.globalCompositeOperation='source-over';ctx.setTransform(1,0,0,1,0,0);
-    ctx=main;drawRestaurantBehind(cx);ctx.drawImage(shadeCv,0,cy);   // ferestrele luminate, sub umbră
+    ctx=main;drawRestaurantBehind(cx);ctx.save();ctx.setTransform(1,0,0,1,0,vy*K);ctx.drawImage(shadeCv,0,0);ctx.restore();   // ferestrele luminate, sub umbră
     // Curcanul de aur luminează noaptea
     if(player&&!player.dead&&goldSkinOn()){ctx.globalAlpha=0.62+0.18*Math.sin(G.t*0.035);drawPlayer(cx);ctx.globalAlpha=1;}
     drawNightLights(cx);
@@ -85,8 +85,8 @@ function drawWorld(){
     if(p.type==='bucket'){drawBucket(p,cx);continue;}
     if(p.type==='twinkle'){const x=Math.round(p.x-cx),y=Math.round(p.y),k=p.life/p.max,r=k>0.3&&k<0.7?1:0;ctx.fillStyle='#ffe27a';ctx.fillRect(x-r,y,r*2+1,1);ctx.fillRect(x,y-r,1,r*2+1);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,1,1);continue;}   // sclipirea cheii: o cruciuliță
     if(p.type==='gold'){ctx.globalAlpha=Math.min(1,p.life/(p.max*0.4));ctx.drawImage(GOLD_PANA,Math.round(p.x-cx)-3,Math.round(p.y)-7);ctx.globalAlpha=1;continue;}
-    if(p.edge){ctx.fillStyle=p.edge;ctx.fillRect(Math.round(p.x-cx)-1,Math.round(p.y)-1,p.s+2,p.s+2);}
-    ctx.globalAlpha=p.max?Math.min(1,p.life/(p.max*0.5)):1;ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x-cx),Math.round(p.y),p.s,p.s);ctx.globalAlpha=1;
+    if(p.edge){ctx.fillStyle=p.edge;ctx.fillRect(Math.round((p.x-cx)*K)/K-1,Math.round(p.y*K)/K-1,p.s+2,p.s+2);}
+    ctx.globalAlpha=p.max?Math.min(1,p.life/(p.max*0.5)):1;ctx.fillStyle=p.col;ctx.fillRect(Math.round((p.x-cx)*K)/K,Math.round(p.y*K)/K,p.s,p.s);ctx.globalAlpha=1;
   }
   if(theme.snow&&!inRoom())drawSnowfall();
   // Textele plutitoare: litere mici, puțin transparente
@@ -97,8 +97,8 @@ function drawWorld(){
   ctx.restore();
   // Lumea urcată
   // (și în editor, sub rândul 13: ce se vede la dialog)
-  const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<H;y+=TS){const h=Math.min(TS,H-y);ctx.drawImage(cv,0,bot-TS,W,h,0,y,W,h);}
-  drawTalk();   // caseta de dialog, fixă pe ecran
+  const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<H;y+=TS){const h=Math.min(TS,H-y);ctx.drawImage(ctx.canvas,0,(bot-TS)*K,W*K,h*K,0,y,W,h);}
+  ctx.save();ctx.translate(0,CROP);drawTalk();ctx.restore();   // caseta de dialog, fixă pe ecran
   // Intrarea / ieșirea din cafenea
   const fade=G.doorT>0?G.doorT:G.subT>0?G.subT:0;   // ușa cafenelei sau gaura peșterii
   if(fade){ctx.fillStyle=`rgba(13,11,20,${1-Math.abs(fade-DOOR_T/2)/(DOOR_T/2)})`;ctx.fillRect(0,0,W,H);}

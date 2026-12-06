@@ -1,7 +1,14 @@
 'use strict';
 // ===== DESEN: funcția principală =====
 function render(){
-  ctx.imageSmoothingEnabled=false;
+  applyView();const vis=ctx;
+  if(VG.css){ctx.imageSmoothingEnabled=false;ctx.setTransform(1,0,0,1,0,0);renderView();return;}
+  ctx=bufCtx;ctx.imageSmoothingEnabled=false;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W*K,VH*K);ctx.setTransform(K,0,0,K,0,0);
+  try{renderView();}finally{ctx=vis;}
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.imageSmoothingEnabled=KV!==K;ctx.drawImage(buf,0,0,W*K,VH*K,OXV,OYV,Math.round(W*KV),Math.round(VH*KV));ctx.imageSmoothingEnabled=false;
+}
+function renderView(){ctx.setTransform(K,0,0,K,0,0);
   switch(G.state){
     case 'title':drawTitle();break;
     case 'intro':drawIntro();break;
@@ -14,7 +21,7 @@ function render(){
       if(G.stateT>90&&(G.t>>5)%2===0)txt(G.story?'ENTER - DE LA PRIMUL NIVEL':G.custRun?'ENTER - ÎNAPOI LA NIVELURI':'ENTER - ÎNCEARCĂ DIN NOU',W/2,176,'#9fe8ff',1,'c',null);
       break;
     default:
-      drawWorld();drawHUD();
+      drawWorld();ctx.setTransform(K,0,0,K,0,0);drawHUD();ctx.setTransform(K,0,0,K,0,0);
       if(G.state==='clear'&&G.stateT>60)drawClearCard();
       if(G.state==='storyEnd')drawStoryEnd();
       if(G.state==='clear'&&G.custRun&&!G.story&&G.tally>90){ctx.fillStyle='rgba(16,8,32,0.8)';ctx.fillRect(0,195,W,29);

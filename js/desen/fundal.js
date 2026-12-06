@@ -1,6 +1,6 @@
 'use strict';
 // ===== DESEN: fundalul cu paralaxă și tile-urile =====
-function par(img,f,y=0,extra=0){const w=img.width;let ox=-((cam.x*f+extra)%w);if(ox>0)ox-=w;ox=Math.floor(ox);ctx.drawImage(img,ox,y);ctx.drawImage(img,ox+w,y);}
+function par(img,f,y=0,extra=0){const w=img.width;let ox=-((cam.x*f+extra)%w);if(ox>0)ox-=w;ox=Math.floor(ox*K)/K;ctx.drawImage(img,ox,y);ctx.drawImage(img,ox+w,y);}
 // cy: camera sus/jos; dealurile coboară mai încet (paralaxă), cerul stă
 const BG_CAM_Y=0.35;
 function drawBG(cy=0){ctx.drawImage(bg.sky,0,0);const by=Math.round(-cy*BG_CAM_Y);ctx.save();ctx.translate(0,by);if(bg.clouds){par(bg.clouds,0.1,0,G.t*0.08);if(by>0){par(bg.clouds,0.08,-115,G.t*0.06+300);par(bg.clouds,0.06,-230,G.t*0.05+520);}}   // sus: încă două rânduri de nori
@@ -85,7 +85,7 @@ function shadePaint(ox0,ox1){
         o[i]=18;o[i+1]=8;o[i+2]=16;o[i+3]=A[lv];}}}
   g.putImageData(img,OX,0);gb.putImageData(imb,OX,0);   // înlocuiește doar fâșia
 }
-function drawEarthShade(cx,back){const f=earthShade(),s=back?SHADE.bk:f;ctx.drawImage(s,cx,0,W,s.height,0,topRow*TS,W,s.height);}
+function drawEarthShade(cx,back){const f=earthShade(),s=back?SHADE.bk:f;ctx.drawImage(s,cx,0,W+1,s.height,0,topRow*TS,W+1,s.height);}
 // Lățimea gurii pasajului, rând cu rând
 const MOUTH=[7,5,4,3,2,2,1,1];
 // Zăpadă sau iarbă întunecată sus în gaura peșterii: doar grosimea stratului, cu marginea de jos neregulată
