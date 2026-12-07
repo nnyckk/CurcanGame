@@ -316,7 +316,7 @@ function crackCrumbs(){
 }
 function drawHoleCracks(cx){
   if(!under||inUnder())return;
-  if(holesOpen()){for(const hx of [under.x,under.x2])drawDarkSnow(hx,cx);return;}   // zăpadă sau iarbă întunecată sus în găuri, peste colțuri
+  if(holesOpen()){for(const hx of [under.x,under.x2]){drawDarkSnow(hx,cx);drawCaveSparks(hx,cx);}return;}   // zăpadă sau iarbă întunecată sus în găuri, peste colțuri
   const x=Math.round(under.x*TS-cx),y=12*TS;if(x<-40||x>W+8)return;
   ctx.fillStyle=mixHex(theme.dirtD,'#000000',0.6);
   for(const [dx,dy] of [[9,7],[10,8],[11,8],[12,9],[13,10],[14,10],[15,9],[16,9],[17,10],[18,11],[19,11],[20,10],[21,10],[22,11],[14,11],[14,12],[19,12]])ctx.fillRect(x+dx,y+dy,1,1);
@@ -336,6 +336,18 @@ function drawHoleCracks(cx){
   ctx.fillStyle=theme.dirtL;for(const [dx,dy] of [[10,7],[16,8],[21,9],[5,13],[11,16],[23,19],[8,21],[19,23],[4,27]])ctx.fillRect(x+dx,y+dy,1,1);
   // Câteva pietre ca în peșteră, printre crăpături
   for(const st of [{x:under.x*TS+1,y:y+16,n:2,s:0x9a3c51},{x:under.x*TS+20,y:y+22,n:3,s:0x3f81e7},{x:under.x*TS+9,y:y+27,n:1,s:0x7c2d13}])drawStones(st,cx,false);
+}
+// Sclipiri care urcă din peșteră, ca scânteile din foc (în culorile diamantelor)
+function drawCaveSparks(hx,cx){
+  const x=Math.round(hx*TS-cx),y=12*TS,sw=SUB_SHAFT*TS;if(x<-48||x>W+16)return;
+  for(let k=0;k<4;k++){const L=110+k*13,T=G.t+k*53,n=Math.floor(T/L),ph=T%L,h=vhash(hx*13+k,n);if(h%2===0)continue;   // jumătate din runde lipsesc: rare
+    const sx=x+5+h%(sw-10)+Math.round(Math.sin(ph*0.05+h)*2),sy=Math.round(y+46-(h>>>4)%6-ph/L*30);   // de jos până sus pe al doilea pătrățel
+    const a=Math.min(1,ph/25,(L-ph)/30);if(a<=0)continue;const col=DIAMOND_COL[(h>>>9)%DIAMOND_COL.length];
+    glow(sx,sy,5,col,0.7*a);   // aura, ca la diamante
+    ctx.globalAlpha=a;ctx.fillStyle='rgb('+col+')';const tw=(ph>>3)%4===0;   // sclipește: o cruciuliță
+    if(tw){ctx.fillRect(sx-1,sy,3,1);ctx.fillRect(sx,sy-1,1,3);}
+    ctx.fillStyle=tw?'#ffffff':'rgb('+col+')';ctx.fillRect(sx,sy,1,1);}
+  ctx.globalAlpha=1;
 }
 // Fundalul peșterii: același pământ întunecat ca în puțuri și pasaje, cu diamante care sclipesc
 const DIAMOND_COL=['150,230,255','255,150,230','190,255,200','255,240,170'];
