@@ -9,7 +9,7 @@ const EDIT=/[?&]edit\b/.test(location.search);
 const TEST=EDIT;
 // W: lățimea zonei de joc (variabilă); K: mărirea la care se desenează în buf; KV: mărirea de pe ecran (poate fi x,5); CROP: cât e în plus jos
 let W=400,K=1,KV=1,OXV=0,OYV=0,VH=224,CROP=0,buf=null,bufCtx=null,VG={k:1,kv:1,w:400,vh:224};
-const H=224,TS=16,ROWS=14,TAU=Math.PI*2;
+const H=224,TS=16,ROWS=14,TAU=Math.PI*2,ED_VH=240;
 const SKY_ROWS=14;   // rândurile de deasupra (-1 … -14), doar în nivelurile din editor
 const cv=document.getElementById('game');
 // „let”: noaptea
@@ -22,7 +22,8 @@ const INFO={V:document.getElementById('infoV'),out:false,shown:false};
 INFO.V.width=INFO_VW;INFO.V.height=INFO_VH;
 function resize(){
   const iw=innerWidth,ih=innerHeight,s=Math.min(iw/400,ih/224);
-  if(EDIT||s<2){VG={k:1,kv:1,w:400,vh:224,css:EDIT||s<2?s:Math.floor(s)};cv.width=400;cv.height=224;cv.style.width=Math.floor(400*VG.css)+'px';cv.style.height=Math.floor(224*VG.css)+'px';}
+  if(EDIT){const vh=ED_VH,k=Math.min(iw/400,ih/vh);VG={k:1,kv:1,w:400,vh,css:k};cv.width=400;cv.height=vh;cv.style.width=Math.floor(400*k)+'px';cv.style.height=Math.floor(vh*k)+'px';}   // editorul: un rând de pământ în plus, ca jocul pe 1920×1080
+  else if(s<2){VG={k:1,kv:1,w:400,vh:224,css:s};cv.width=400;cv.height=224;cv.style.width=Math.floor(400*s)+'px';cv.style.height=Math.floor(224*s)+'px';}
   else{
     // mărire în trepte de 1/2; jos se vede pământ în plus (până la 32 px), benzi doar dincolo
     const kv=Math.floor(s*2)/2;VG={kv,k:Math.ceil(kv),w:Math.min(520,Math.ceil(iw/kv-0.01)),vh:Math.min(H+32,Math.ceil(ih/kv-0.01))};

@@ -94,6 +94,7 @@ function drawWorld(){
   if(cafe)drawCafeHints(cx);
   drawCageHint(cx);drawRestHint(cx);
   if(TEST&&G.showHB)drawHitboxes(cx);
+  if(inCafe())drawCafeMask(cx);   // nimic din nivel nu se vede în jurul cafenelei
   ctx.restore();
   // Lumea urcată
   // (și în editor, sub rândul 13: ce se vede la dialog)

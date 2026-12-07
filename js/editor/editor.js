@@ -1018,10 +1018,10 @@ function layout(){
   // Lățimea pentru joc, socotită cu panoul din stânga la mărimea lui de bază (așa nu se bate cu el însuși)
   const box=mainEl.parentElement,cs=getComputedStyle(box),bg=parseFloat(cs.columnGap)||14,props=$('#props');
   const free=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2*bg-(props.offsetParent?props.offsetWidth:0)-PAL_W-B;
-  const fit=Math.min(free,ah*400/224),extra=Math.max(0,Math.floor(free-fit));
+  const fit=Math.min(free,ah*400/240),extra=Math.max(0,Math.floor(free-fit));
   $('#pal').style.width=PAL_W+Math.min(extra,PAL_MAX-PAL_W)+'px';
   const aw=free-Math.min(extra,PAL_MAX-PAL_W);   // cât rămâne pentru joc
-  const w=Math.max(320,Math.floor(Math.min(aw,ah*400/224))),h=Math.round(w*224/400);
+  const w=Math.max(320,Math.floor(Math.min(aw,ah*400/240))),h=Math.round(w*240/400);
   frame.style.width=w+B+'px';frame.style.height=h+B+'px';
   for(const id of ['#regionbar','#mapbox','#statusbar'])$(id).style.width=w+B+'px';
   // Testul: jos, în dreptul jocului (deasupra hărții mici)

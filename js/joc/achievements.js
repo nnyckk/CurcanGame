@@ -63,7 +63,7 @@ function updateAch(){const a=achToasts[0];if(!a)return;if(a.t===0)sfx.ach();if(+
 function drawAchToast(){
   const a=achToasts[0];if(!a)return;const d=ACH.find(x=>x.id===a.id);
   const k=a.t<ACH_IN?a.t/ACH_IN:a.t>ACH_IN+ACH_STAY?Math.max(0,1-(a.t-ACH_IN-ACH_STAY)/ACH_IN):1,e=1-(1-k)**3;
-  const w=46+Math.max(72,[...d.name].length*6),h=34,x=Math.round(W/2-w/2),y=Math.round(-h-4+(h+20)*e);
+  const w=46+Math.max(72,[...d.name].length*6),h=34,x=Math.round(W+4-(w+8)*e),y=VH-h-24;   // toaster: intră din dreapta, jos, deasupra butonului de sunet
   uiBox(x,y,w,h,'#2a1f08','#ffd23f','#3a2c0c','#140e04');
   const art=achArt(d.id,'on');ctx.drawImage(art,x+3+art.ox,y+3+art.oy);
   txt('ACHIEVEMENT!',x+38,y+7,'#ffd23f',1,'l',null);txt(d.name,x+38,y+20,'#ffffff',1,'l',null);

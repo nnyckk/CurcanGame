@@ -165,6 +165,10 @@ function drawCafeFrame(cx){
   P(mx-(bw>>1)+2,by+2,bw-4,bh-4,'#16121a');
   ctx.drawImage(MESO_LOGO,x0+mx-(lw>>1),by+4,lw,lh);
 }
+// La final: întunericul din jurul camerei, peste mobi, bănuți și particule din nivel
+function drawCafeMask(cx){
+  const x0=Math.round(cafe.a*TS-cx),L=CAFE_L,R=CAFE_R,fy=CAFE_FLOOR*TS+2*TS+8;ctx.fillStyle='#120c0a';
+  ctx.fillRect(x0-W*2,-H,W*2+L-5,H*3);ctx.fillRect(x0+R+5,-H,W*2,H*3);ctx.fillRect(x0+L-5,fy,R-L+10,H*2);}
 // Blocul-slot, desenat o dată
 function drawSlotBlock(x,y,used){
   const c=cafe;if(c&&c.bump>=0)y-=BUMPY[c.bump];

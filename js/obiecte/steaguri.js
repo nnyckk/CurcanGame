@@ -1,7 +1,7 @@
 'use strict';
 // ===== SEMNUL DE FINAL ȘI PUNCTELE DE SALVARE =====
 // Poarta de final: cu cât treci mai sus, cu atât mai multe puncte; clopotul de sus = maximul
-const GATE_BANDS=[[0,40,100,'#4a8ad0'],[40,80,500,'#e0403a'],[80,120,2000,'#f09a30']],GATE_BELL=5000;   // [de la, până la (px peste sol), puncte, culoare]
+const GATE_BANDS=[[0,60,100,'#4a8ad0'],[60,95,500,'#e0403a'],[95,120,2000,'#f09a30']],GATE_BELL=5000;   // [de la, până la (px peste sol), puncte, culoare]
 const GATE_TOP=40,GATE_PL=6,GATE_PR=60;   // arcada și stâlpii, față de goal.x*TS
 const gateBellBox=()=>({x:goal.x*TS+28,y:GATE_TOP+8,w:16,h:24});
 function drawSign(cx){

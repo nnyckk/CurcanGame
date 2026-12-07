@@ -139,9 +139,9 @@ function drawEditOverlay(){const cy=Math.round(cam.y);ctx.save();ctx.translate(0
 function drawEditMarks(cy){
   const cx=Math.round(cam.x),x0=Math.floor(cx/TS),x1=Math.min(cols-1,x0+W/TS+1),L=CUSTOM.L,main=ED.region==='main';
   if(ED.grid!==false){ctx.fillStyle='rgba(255,255,255,0.07)';   // grila (se poate ascunde)
-    for(let x=-(cx%TS);x<W;x+=TS)ctx.fillRect(x,cy,1,H);
-    for(let y=Math.floor(cy/TS)*TS+TS;y<cy+H;y+=TS)ctx.fillRect(0,y,W,1);
-    ctx.fillStyle='rgba(255,210,63,0.35)';if(cy<0)ctx.fillRect(0,0,W,1);if(cy>0)ctx.fillRect(0,ROWS*TS,W,1);}   // rândul 0 și capătul nivelului (dedesubt: doar decor)
+    for(let x=-(cx%TS);x<W;x+=TS)ctx.fillRect(x,cy,1,VH);
+    for(let y=Math.floor(cy/TS)*TS+TS;y<cy+VH;y+=TS)ctx.fillRect(0,y,W,1);
+    ctx.fillStyle='rgba(255,210,63,0.35)';if(cy<0)ctx.fillRect(0,0,W,1);if(cy>0)ctx.fillRect(0,ED_VH,W,1);}   // rândul 0 și marginea de jos din joc (1920×1080)
   const BZ=main?L:L.cave,ba=main?0:edZone().a,bm=new Map(((BZ&&BZ.boxes)||[]).map(b=>[(b[0]+ba)+','+b[1],b])),BIMG={grain:GRAIN,berry:BERRY,ice:ICEBERRY,wind:DANDELION,coin:COIN};   // ce iese din blocuri
   for(let ty=topRow;ty<botRow;ty++)for(let tx=x0;tx<=x1;tx++){const c=grid[ty][tx],x=tx*TS-cx,y=ty*TS;
     // Blocul cu putere: semn roșu, ca să nu-l confunzi cu M
@@ -272,7 +272,7 @@ if(EDIT){
   });
   // Mouse-ul pe hartă: pătrățelul de sub el (în coloanele zonei) ajunge la panou
   const tileOf=e=>{const r=cv.getBoundingClientRect(),z=edZone(),cy=Math.round(cam.y);
-    return {x:clamp(Math.floor(((e.clientX-r.left)/r.width*W+Math.round(cam.x))/TS),z.a,z.a+z.w-1),y:clamp(Math.floor(((e.clientY-r.top)/r.height*H+cy)/TS),topRow,ED.region==='cave'?ROWS-1:botRow-1)};};
+    return {x:clamp(Math.floor(((e.clientX-r.left)/r.width*W+Math.round(cam.x))/TS),z.a,z.a+z.w-1),y:clamp(Math.floor(((e.clientY-r.top)/r.height*VH+cy)/TS),topRow,ED.region==='cave'?ROWS-1:botRow-1)};};
   const send=(t,p,b)=>toParent({edPtr:{t,x:p.x-edZone().a,y:p.y,b,r:ED.region}});
   cv.addEventListener('pointerdown',e=>{if(G.state!=='edit')return;cv.setPointerCapture(e.pointerId);const p=tileOf(e);ED.hover=p;ED.down={x:p.x,y:p.y,b:e.button};send('down',p,e.button);});
   cv.addEventListener('pointermove',e=>{if(G.state!=='edit')return;const p=tileOf(e),h=ED.hover;
