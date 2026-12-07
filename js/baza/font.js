@@ -64,12 +64,12 @@ function cuteLetter(ch,sc,fill,shadow){
   bold(fill,0,0);
   return cuteCache[k]={c,ox,oy,b};
 }
-function txtCute(s,cx,y,sc,fill,shadow){
-  const chars=[...String(s).toUpperCase()],b=Math.floor(sc/2),adv=6*sc+2+b,w=chars.length*adv-sc-2,x0=Math.round(cx-w/2);
+function txtCute(s,cx,y,sc,fill,shadow,f=1){   // f: micșorare fină
+  const chars=[...String(s).toUpperCase()],b=Math.floor(sc/2),adv=(6*sc+2+b)*f,w=chars.length*adv-(sc+2)*f,x0=Math.round(cx-w/2);
   chars.forEach((ch,i)=>{
     if(ch===' ')return;
     const L=cuteLetter(ch,sc,fill,shadow);
     const lx=x0+i*adv,by=y+Math.round(Math.sin(G.t*0.08+i*0.7)*1.5);
-    ctx.drawImage(L.c,lx-L.ox,by-L.oy);
+    if(f===1)ctx.drawImage(L.c,lx-L.ox,by-L.oy);else ctx.drawImage(L.c,lx-L.ox*f,by-L.oy*f,L.c.width*f,L.c.height*f);
   });
 }

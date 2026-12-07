@@ -12,7 +12,7 @@ function makeUnder(d){SUB_CEIL=(d.opt&&d.opt.ceil)||7;const o=d.opt||{};
   if(G.underOpen===G.level)openHoles(u);return u;}
 // Găurile sunt ascunse până le folosești prima dată; apoi rămân deschise în nivelul ăsta
 const holesOpen=()=>!!under&&grid[12][under.x]==='Y';
-function openHoles(u=under){for(const x of [u.x,u.x2])for(let j=12;j<14;j++)for(let i=0;i<SUB_SHAFT;i++)grid[j][x+i]='Y';for(const x of [u.x,u.x2])shadeDirty(x,x+SUB_SHAFT-1);}
+function openHoles(u=under){for(const x of [u.x,u.x2])for(let j=12;j<botRow;j++)for(let i=0;i<SUB_SHAFT;i++)grid[j][x+i]='Y';for(const x of [u.x,u.x2])shadeDirty(x,x+SUB_SHAFT-1);}
 // Pământul se surpă / sare în aer: bulgări de pământ
 function holeBurst(x,up){for(let i=0;i<16;i++)parts.push({x:x*TS+Math.random()*SUB_SHAFT*TS,y:12*TS-2+Math.random()*4,vx:(Math.random()-0.5)*2.2,vy:up?-2-Math.random()*2.5:-0.5-Math.random(),g:0.2,life:26,max:26,col:i%3?theme.dirt:theme.dirtD,s:i%3?1:2});G.shake=5;sfx.brk();}
 // Pe pământul crăpat: doar lovitura în pământ (săritură + ↓) îl surpă. Întoarce true dacă s-a deschis.
@@ -306,6 +306,7 @@ function drawCaveLife(cx){
 }
 // Semnul intrării ascunse: crăpături mici în pământ, sub iarbă și mai jos
 // Fisura mare: [dx, dy, lățime]
+const CRACK_ZZ=[16,16,17,17,16,16,15,15,14,14,15,15,16,16,16,16];   // zigzagul de sub rândul 13
 const CRACK_MAIN=[[15,7,2],[15,8,2],[16,9,2],[16,10,2],[15,11,2],[14,12,2],[15,13,2],[16,14,2],[17,15,2],[17,16,2],[16,17,2],[15,18,2],[14,19,2],[15,20,2],[15,21,2],[16,22,2],[17,23,2],[17,24,2],[16,25,2],[16,26,1],[15,27,1],
   [13,13,1],[12,14,1],[11,15,1],[10,15,1],[19,16,1],[20,17,1],[21,17,1],[22,18,1],[13,20,1],[12,21,1],[11,21,1],[10,22,1],[19,24,1],[20,25,1],[21,26,1]];
 // Din când în când, câteva firișoare de pământ sar din fisură
@@ -329,6 +330,9 @@ function drawHoleCracks(cx){
     [22,19],[23,20],[24,20],[7,22],[8,22],[9,23],[10,24],[11,24],[9,25],
     [18,24],[19,25],[20,25],[21,26],[22,27],[23,27],[21,27],[21,28],
     [3,27],[4,28],[5,28],[6,29],[27,29],[28,30],[29,30],[14,29],[15,30],[16,30],[17,31]])ctx.fillRect(x+dx,y+dy,1,1);
+  // Sub rândul 13: fisura continuă până jos
+  for(let dy=27;dy<32+64;dy++){const zx=CRACK_ZZ[dy%CRACK_ZZ.length];ctx.fillRect(x+zx,y+dy,dy<32?1:2,1);
+    if(dy>34&&dy%11===0){const s=dy%22?1:-1;for(let i=1;i<4;i++)ctx.fillRect(x+zx+(s>0?1+i:-i),y+dy+i,1,1);}}   // ramuri mici
   ctx.fillStyle=theme.dirtL;for(const [dx,dy] of [[10,7],[16,8],[21,9],[5,13],[11,16],[23,19],[8,21],[19,23],[4,27]])ctx.fillRect(x+dx,y+dy,1,1);
   // Câteva pietre ca în peșteră, printre crăpături
   for(const st of [{x:under.x*TS+1,y:y+16,n:2,s:0x9a3c51},{x:under.x*TS+20,y:y+22,n:3,s:0x3f81e7},{x:under.x*TS+9,y:y+27,n:1,s:0x7c2d13}])drawStones(st,cx,false);
@@ -336,11 +340,11 @@ function drawHoleCracks(cx){
 // Fundalul peșterii: același pământ întunecat ca în puțuri și pasaje, cu diamante care sclipesc
 const DIAMOND_COL=['150,230,255','255,150,230','190,255,200','255,240,170'];
 function drawUnderBG(cx,cy=0){
-  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS),y0=Math.max(topRow,Math.floor(cy/TS)),y1=Math.min(botRow+1,Math.floor((cy+H+(G.lift||0))/TS));   // și sub podea, la dialog
+  const x0=Math.floor(cx/TS),x1=Math.floor((cx+W)/TS),y0=Math.max(topRow,Math.floor(cy/TS)),y1=Math.min(botRow+1,Math.floor((cy+VH+(G.lift||0))/TS));   // și sub podea, la dialog
   ctx.save();ctx.translate(0,-cy);   // camera sus / jos
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)ctx.drawImage(tiles.Yv[vhash(tx,ty)%3],tx*TS-cx,ty*TS);
   // Mereu umbra de noapte, ca peste puțuri
-  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H+(G.lift||0));
+  ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,VH+(G.lift||0));
   // Pietre, oase și cranii în peretele din spate
   if(under&&under.deco){for(const s of under.deco.bgStones)drawStones(s,cx,true);ctx.globalAlpha=0.4;for(const b of under.deco.bones)drawBones(b,cx);ctx.globalAlpha=1;}
   // Diamantele, prinse în perete: mici, mijlocii și mari (și mai sus, câte o fâșie)

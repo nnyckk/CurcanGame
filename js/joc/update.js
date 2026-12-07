@@ -14,7 +14,7 @@ function updateCam(){
   // Arcul: pornește încet, se oprește încet (ca un resort moale)
   cam.lv=((cam.lv||0)+(cam.dir*CAM_LOOK-(cam.look||0))*CAM_SPRING)*CAM_DAMP;cam.look=(cam.look||0)+cam.lv;
   // În lupta cu boss-ul, camera stă pe poiană
-  const target=boss&&boss.lock?boss.a0-TS:inCafe()?cafe.a*TS+CAFE_CAMX:inUnder()?underCam():clamp(camX(),0,camMax());
+  const target=boss&&boss.lock?boss.a0-TS:inCafe()?cafeCamX():inUnder()?underCam():clamp(camX(),0,camMax());
   cam.x+=(target-cam.x)*CAM_FOLLOW;
   updateCamY();
 }
@@ -65,7 +65,7 @@ function updatePlay(){
     if(!e.active||e.dead||e.remove||e.sink||player.dead||offstage(e)||(e.mole&&moleUnder(e)))continue;   // cârtița mai mult de jumătate în pământ: nu se atinge
     const box=e.sit?{x:e.x-BOMB_PUSH_PAD,y:e.y,w:e.w+BOMB_PUSH_PAD*2,h:e.h}:mobBox(e);   // hitbox cu 2 px mai mic
     if(!overlap(player,box))continue;
-    const stomp=player.vy>0&&(player.y+player.h-e.y)<=Math.max(8,player.vy+3);
+    const stomp=(player.y+player.h-e.y)<=Math.max(8,player.vy+3);   // picioarele pe capul lui: moare, oricum te miști
     if(stomp&&e.mole&&!moleOut(e)){player.y=e.y-player.h;player.vy=-4.3;sfx.bump();continue;}   // cât intră/iese: săritura doar te respinge
     if(stomp){
       player.y=e.y-player.h;player.vy=inJump()||player.jbuf>0?-6.6:-4.3;player.jbuf=0;player.airT=0;

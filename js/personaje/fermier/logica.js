@@ -88,7 +88,7 @@ function updateMan(e){
   }
   e.vy=Math.min(e.vy+0.4,7);
   const moving=e.vx!==0,x0=e.x;
-  moveX(e);if(e.hitWall&&!e.atk){if(e.chasing&&e.onGround)e.vy=-5.6;else if(!e.chasing)e.dir*=-1;}
+  moveX(e);if(e.hitWall&&!e.atk){if(e.chasing&&e.onGround){const h=wallH(e);if(h<=2)e.vy=-Math.sqrt(0.8*(h*TS+3));}else if(!e.chasing)e.dir*=-1;}
   moveY(e);
   if(e.y+e.h>WATER_Y&&overPit(e)){enterWater(e);return;}
   // Ajuns totuși cu picioarele pe țepi
@@ -96,3 +96,5 @@ function updateMan(e){
   if(moving)e.dist=(e.dist||0)+Math.abs(e.x-x0);   // cadrele de mers merg după drum
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }
+// Cât de înalt e peretele din față (în tile-uri): sare doar cât trebuie
+function wallH(e){const tx=Math.floor((e.dir>0?e.x+e.w+1:e.x-1)/TS),fy=Math.floor((e.y+e.h-1)/TS);let h=0;while(h<3&&solid(tileAt(tx,fy-h)))h++;return Math.max(1,h);}

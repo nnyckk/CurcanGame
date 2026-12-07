@@ -93,13 +93,14 @@ SONGS.winter.lead=SONGS.title.lead.map(n=>n>0?n+12:n);   // iarna: tema, o octav
 const SONG_GAIN={title:1.29,main:1.28,night:1.01,winter:1.21,cafe:0.75,boss:0.9,cave:1.26,clear:0.88,death:1.32,gameover:1.27,win:0.96};
 for(const k in SONG_GAIN)SONGS[k].gain=SONG_GAIN[k];
 const seq={song:null,step:0,next:0,pending:null};
+const SFX_JINGLE=0.46;   // jingle-urile pe sunete: cât muzica (0.32 față de 0.7)
 function playSong(n){if(!AC){seq.pending=n;return;}seq.song=SONGS[n];seq.step=0;seq.next=AC.currentTime+0.06;}
 function stopSong(){seq.song=null;seq.pending=null;}
 function sched(){
   if(!AC||!seq.song)return;
   if(seq.next<AC.currentTime-0.2)seq.next=AC.currentTime+0.05;
   while(seq.song&&seq.next<AC.currentTime+0.15){
-    const s=seq.song,sd=60/s.bpm/4,i=seq.step,out=s.echo?echoIn:musicG,k=s.gain||1;   // echo: ecoul de peșteră; k: toate piesele la fel de tare
+    const s=seq.song,sd=60/s.bpm/4,i=seq.step,out=s.echo?echoIn:s.loop?musicG:sfxG,k=(s.gain||1)*(s.loop?1:SFX_JINGLE);   // echo: ecoul de peșteră; fără buclă = sunet (merge și cu muzica oprită)
     if(!s.loop&&i>=s.lead.length){seq.song=null;if(s.next)playSong(s.next);break;}
     const li=i%s.lead.length,L=s.lead[li];
     if(L>0){let n=1;while(n<16&&s.lead[(li+n)%s.lead.length]===0&&(s.loop||li+n<s.lead.length))n++;if(s.leadMax)n=Math.min(n,s.leadMax);tone(s.leadType||'pulse',mtof(L),seq.next,sd*n*0.95,(s.leadVol||0.1)*k,out);}

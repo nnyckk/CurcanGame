@@ -103,7 +103,7 @@ function achRects(items){
   achPageRows(p).forEach((row,r)=>row.forEach((i,c)=>{const n=row.length;
     Object.assign(out[i],{x:Math.round(W/2-(n*CARD_W+(n-1)*CARD_GAP)/2)+c*(CARD_W+CARD_GAP),y:35+r*(CARD_H+CARD_VGAP),w:CARD_W,h:CARD_H});}));
   items.forEach((it,i)=>{
-    if(it.label==='ÎNAPOI')Object.assign(out[i],{x:W/2-48,y:200,w:96,h:15});
+    if(it.label==='ÎNAPOI')Object.assign(out[i],{x:W/2-48,y:BACK_Y,w:96,h:15});
     else if(it.pg&&(it.pg<0?p>0:p<achPages()-1))Object.assign(out[i],{x:it.pg<0?18:W-36,y:81,w:18,h:24});});
   return out;
 }

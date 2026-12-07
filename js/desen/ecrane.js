@@ -5,7 +5,7 @@ function drawTitle(){
   drawBG();
   const fc=Math.floor(cam.x),off=-(fc%16);
   for(let x=off;x<W;x+=16){const tx=(fc+x)/16;
-    ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);}
+    ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);if(VH>H)ctx.drawImage(tiles.D,x,224);}
   // Curcanul mic fuge, doar în meniul principal
   if(G.menu==='main'){
   ctx.drawImage(tkSmall().RN[Math.floor(G.t/4)%6].r,239,176);   // alergatul nou, fără săltat
@@ -20,8 +20,8 @@ function drawTitle(){
   if(G.menu==='news'){txtCute('CHANGELOG',W/2,14,3,'#e8323e','#000000');drawNewsInfo();drawMenuButtons();return;}
   if(G.menu==='mine'){txtCute('NIVELURILE MELE',W/2,10,3,'#e8323e','#000000');drawMineInfo();drawMenuButtons();return;}
   if(G.menu==='ach'){txtCute('ACHIEVEMENTS',W/2,5,3,'#e8323e','#000000');drawMenuButtons();drawAchInfo();return;}
-  txtCute('CURCANUL',W/2,8,4,'#e8323e','#000000');
-  txtCute('ÎN FUGĂ',W/2,49,3,'#e8323e','#000000');
+  txtCute('CURCANUL',W/2,10,4,'#e8323e','#000000',0.85);
+  txtCute('ÎN FUGĂ',W/2,46,3,'#e8323e','#000000',0.85);
   txt('DRUMUL SPRE MESOPOTAMIA',W/2,78,'#ffffff',1,'c','#2a6aa0');
   drawMenuButtons();
   drawRecordBadge();   // insigna penelor e un buton al meniului
@@ -30,7 +30,7 @@ function drawTitle(){
 }
 // Meniul de pauză, peste joc
 function drawPauseMenu(){
-  ctx.fillStyle='rgba(10,8,20,0.6)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(10,8,20,0.6)';ctx.fillRect(0,0,W,VH);
   if(G.menu==='settings')txtCute('SETĂRI',W/2,40,3,'#e8323e','#000000');   // ca titlul PAUZĂ
   else if(G.menu==='controls'){txtCute('CONTROALE',W/2,20,3,'#e8323e','#000000');drawControls();}
   else txtCute('PAUZĂ',W/2,40,3,'#e8323e','#000000');
@@ -226,8 +226,8 @@ function drawIntro(){
   ctx.fillStyle='rgba(13,11,20,0.3)';ctx.fillRect(0,0,W,192);
   const fc=Math.floor(s),off=-(fc%16);
   for(let x=off;x<W;x+=16){const tx=(fc+x)/16;
-    ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);}
-  if(th.night){ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,192,W,32);}
+    ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);if(VH>H)ctx.drawImage(T.D,x,224);}
+  if(th.night){ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,192,W,VH-192);}
   // Curcanul: mic, mare, de foc sau de gheață
   const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():G.carryWind?tkWind():tkBig()):tkSmall(),img=S.RN[Math.floor(G.t/4)%6].r;
   ctx.drawImage(img,100-(img.width>>1),192-img.height);
@@ -278,7 +278,7 @@ function drawIntro(){
   uiBox(4,iy,iw,15);ctx.drawImage(headImg(),9,iy+3);txt('X '+G.lives,20,iy+4,'#ffffff',1,'l',null);
   ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(44,iy+3,1,9);
   txt('SCOR',50,iy+4,'#ffd23f',1,'l',null);txt(pad(G.score,6),4+iw-6,iy+4,'#ffffff',1,'r',null);
-  if(e<1){ctx.fillStyle=`rgba(13,11,20,${1-e})`;ctx.fillRect(0,0,W,H);}
+  if(e<1){ctx.fillStyle=`rgba(13,11,20,${1-e})`;ctx.fillRect(0,0,W,VH);}
 }
 // NIVELURILE MELE: lista goală, sau săgețile când sunt mai mult de 8
 function drawMineInfo(){
@@ -295,7 +295,7 @@ function drawMineArrow(b,d,on){
 }
 // Povestea terminată: titlul, numele ei, scorul
 function drawStoryEnd(){
-  ctx.fillStyle='rgba(10,8,20,0.78)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(10,8,20,0.78)';ctx.fillRect(0,0,W,VH);
   txtCute('POVESTE TERMINATĂ!',W/2,46,2,'#e8323e','#000000');
   txt(G.story?G.story.name:'',W/2,84,'#ffd23f',1,'c',null);
   txt((G.story?G.story.items.length:0)+' NIVELURI',W/2,100,'#d8e4f0',1,'c',null);
@@ -317,7 +317,7 @@ function drawNewsInfo(){
   for(const g of NEWS){
     txt(g.t,B.x+12,y,'#ffd23f',1,'l',null);ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(B.x+12,y+10,B.w-36,1);y+=NEWS_TITLE;
     for(const c of g.cats){txt(c.c,B.x+16,y,'#9fd4ff',1,'l',null);y+=NEWS_CAT;   // categoria
-      for(const t of c.items){ctx.fillStyle='#ffd23f';ctx.fillRect(B.x+20,y+3,2,2);txtMix(t,B.x+27,y,'#e8f4ff');y+=NEWS_ROW;}y+=3;}
+      for(const t of c.items){ctx.fillStyle='#ffd23f';ctx.fillRect(B.x+20,y+3,2,2);for(const l of newsWrap(t)){txtMix(l,B.x+27,y,'#e8f4ff');y+=NEWS_ROW;}}y+=3;}
     y+=NEWS_GAP;}
   ctx.restore();
   // Bara de derulare

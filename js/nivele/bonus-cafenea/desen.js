@@ -159,11 +159,11 @@ function drawCafeFrame(cx){
   for(const x of [L-5,R]){P(x,top,5,fy-top,'#2a1a12');P(x+(x<L?4:0),top,1,fy-top,'#4a3020');}
   // Grinda de jos, ca cea de sus
   P(L-5,fy,R-L+10,8,'#2a1a12');P(L-5,fy,R-L+10,1,'#4a3020');P(L-5,fy+7,R-L+10,1,'#1a100a');
-  // Firma MesoCafé: deasupra camerei, ca un titlu, de două ori mai mare
-  const lw=MESO_LOGO.width*2,lh=MESO_LOGO.height*2,mx=(L+R)>>1,bw=lw+18,bh=lh+10,by=top-bh-6;
+  // Firma MesoCafé: deasupra camerei, ca un titlu
+  const lw=MESO_LOGO.width,lh=MESO_LOGO.height,mx=(L+R)>>1,bw=lw+12,bh=lh+8,by=top-bh-6;
   P(mx-(bw>>1),by,bw,bh,'#c8962c');P(mx-(bw>>1),by,bw,1,'#e8c060');P(mx-(bw>>1),by+bh-1,bw,1,'#8a6418');
   P(mx-(bw>>1)+2,by+2,bw-4,bh-4,'#16121a');
-  ctx.drawImage(MESO_LOGO,x0+mx-(lw>>1),by+5,lw,lh);
+  ctx.drawImage(MESO_LOGO,x0+mx-(lw>>1),by+4,lw,lh);
 }
 // Blocul-slot, desenat o dată
 function drawSlotBlock(x,y,used){

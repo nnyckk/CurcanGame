@@ -7,7 +7,8 @@ const CAFE_TOP=88;
 // Tavanul solid (rândurile 0-3)
 const CAFE_CEIL=4;
 // Ca cafeneaua să stea la mijlocul ecranului
-const CAFE_CAMX=-8,CAFE_VY=-12;
+const CAFE_VY=-12;
+const cafeCamX=()=>cafe.a*TS+((CAFE_L+CAFE_R)>>1)-W/2;   // camera: camera cafenelei la mijloc
 const SLOT_FIRE=0,SLOT_ICE=1,SLOT_2UP=2,SLOT_NONE=3;
 // Sigla „MesoCafé”: „Meso” albă, „Café” galbenă
 const MESO_LOGO=(()=>{
@@ -61,7 +62,7 @@ function cafeTeleport(){
   const p=player,c=cafe;
   // Înăuntru cântă piesa cafenelei
   if(G.doorTo==="in"&&!G.cafeSeen){G.cafeSeen=true;MOS.cafe++;mosSave();if(MOS.cafe>=10)achUnlock('nepot');}   // Moș Curcan ține minte că ai fost la el
-  if(G.doorTo==="in"){G.inCafe=true;p.x=c.a*TS+CAFE_DOOR-p.w/2;cam.x=c.a*TS+CAFE_CAMX;playSong('cafe');}
+  if(G.doorTo==="in"){G.inCafe=true;p.x=c.a*TS+CAFE_DOOR-p.w/2;cam.x=cafeCamX();playSong('cafe');}
   else{G.inCafe=false;if(G.duck){G.duck=false;applyAudio();}p.x=c.x*TS+48-p.w/2;cam.x=clamp(camX(),0,camMax());playSong(LEVELS[G.level].song||'main');}
   p.y=(G.inCafe?CAFE_FLOOR:c.y)*TS-p.h;p.vx=0;p.vy=0;p.face=1;feathers=[];if(!G.inCafe)snapCamY();
 }

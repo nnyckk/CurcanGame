@@ -2,7 +2,7 @@
 // ===== DESEN: lumea nivelului =====
 function drawWorld(){
   const sa=G.shake>0?Math.min(3,1+G.shake/5):0,sh=Math.round((Math.random()-0.5)*2*sa),shy=Math.round((Math.random()-0.5)*2*sa);   // zguduirea: și sus-jos; explozia: până la 3px
-  const cq=Math.round(clamp(cam.x+sh,0,cols*TS-W)*K)/K,cx=Math.floor(cq),fx=cq-cx;   // zguduirea nu arată marginea hărții
+  const cq=Math.round((inCafe()?cam.x+sh:clamp(cam.x+sh,0,cols*TS-W))*K)/K,cx=Math.floor(cq),fx=cq-cx;   // zguduirea nu arată marginea hărții
   // În cafenea, camera dinăuntru ține loc de cer și fundal
   const lift=inCafe()?0:Math.round(G.lift||0),vy=(inCafe()?CAFE_VY:-lift)+shy;ctx.save();ctx.translate(0,vy);
   const cyq=inCafe()?0:Math.round(cam.y*K)/K,cy=Math.floor(cyq),fy=cyq-cy;   // camera sus / jos (și în peșteră)
@@ -10,7 +10,7 @@ function drawWorld(){
   ctx.translate(-fx,-cy-fy);
   // Noaptea: lumea de joc se desenează pe un canvas separat
   const night=theme.night||inUnder(),main=ctx;   // în peșteră e mereu întuneric
-  if(night){ctx=shadeCtx;ctx.setTransform(K,0,0,K,-fx*K,(-cy-fy)*K);ctx.clearRect(0,cy,W+1,H+32);}
+  if(night){ctx=shadeCtx;ctx.setTransform(K,0,0,K,-fx*K,(-cy-fy)*K);ctx.clearRect(0,cy,W+1,VH+32);}
   const drawItem=it=>{
     if(it.ghost&&!it.onGround&&(G.t>>2)%2)return;   // din traistă: clipește cât cade
     const gx=Math.round(it.x-cx),gy=Math.round(it.y),ice=it.type==='ice',berry=it.type==='berry'||ice;
@@ -22,7 +22,7 @@ function drawWorld(){
     const a=G.t*(berry?-0.16:0.12);
     for(let k=0;k<3;k++){const ang=a+k*TAU/3;ctx.fillStyle=berry&&k%2?(ice?'#bfe8ff':'#ffd040'):'#fff';ctx.fillRect(Math.round(gx+5+Math.cos(ang)*10),Math.round(gy+5+Math.sin(ang)*10),1,1);}};
   // Noaptea bănuții strălucesc
-  const drawCoins=()=>coins.forEach((c,i)=>{if(c.taken||c.x-cx<=-10||c.x-cx>=W+10)return;const y=c.y+Math.round(Math.sin(G.t*0.08+i)*1);
+  const drawCoins=()=>coins.forEach((c,i)=>{if(c.taken||(cafe&&inCafe()&&c.x<cafe.a*TS)||c.x-cx<=-10||c.x-cx>=W+10)return;const y=c.y+Math.round(Math.sin(G.t*0.08+i)*1);
     if(night)glow(Math.round(c.x-cx),y,13+Math.sin(G.t*0.1+i)*1.5,'255,190,70',0.6);
     drawCoin(c.x-cx,y,i*0.5);});
   if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
@@ -59,7 +59,7 @@ function drawWorld(){
   if(lakeLife&&!inRoom())drawLakeLife(cx);   // în peșteră nu sunt pești
   if(night){
     // Umbra de noapte
-    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,H+32);
+    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,VH+32);
     ctx.globalCompositeOperation='source-over';ctx.setTransform(1,0,0,1,0,0);
     ctx=main;drawRestaurantBehind(cx);ctx.save();ctx.setTransform(1,0,0,1,0,vy*K);ctx.drawImage(shadeCv,0,0);ctx.restore();   // ferestrele luminate, sub umbră
     // Curcanul de aur luminează noaptea
@@ -97,9 +97,9 @@ function drawWorld(){
   ctx.restore();
   // Lumea urcată
   // (și în editor, sub rândul 13: ce se vede la dialog)
-  const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<H;y+=TS){const h=Math.min(TS,H-y);ctx.drawImage(ctx.canvas,0,(bot-TS)*K,W*K,h*K,0,y,W,h);}
+  const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<VH;y+=TS){const h=Math.min(TS,VH-y);ctx.drawImage(ctx.canvas,0,(bot-TS)*K,W*K,h*K,0,y,W,h);}
   ctx.save();ctx.translate(0,CROP);drawTalk();ctx.restore();   // caseta de dialog, fixă pe ecran
   // Intrarea / ieșirea din cafenea
   const fade=G.doorT>0?G.doorT:G.subT>0?G.subT:0;   // ușa cafenelei sau gaura peșterii
-  if(fade){ctx.fillStyle=`rgba(13,11,20,${1-Math.abs(fade-DOOR_T/2)/(DOOR_T/2)})`;ctx.fillRect(0,0,W,H);}
+  if(fade){ctx.fillStyle=`rgba(13,11,20,${1-Math.abs(fade-DOOR_T/2)/(DOOR_T/2)})`;ctx.fillRect(0,0,W,VH);}
 }

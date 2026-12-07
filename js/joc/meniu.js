@@ -79,8 +79,11 @@ const NEWS=[
   {t:'VERSIUNEA 1.2.1',cats:[{c:'CAFENEA',items:['Mini-jocuri: Ghicește ceșcuța, Blocurile lui Moș','Fiecare cafenea are alt mini-joc']},{c:'NIVELURI',items:['Blocuri de foc și de gheață','Deșertul are acum și ziua']}]},
   {t:'VERSIUNEA 1.2',cats:[{c:'EDITOR',items:['Editor de niveluri și Nivelurile mele','Povești de până la 10 niveluri','Cod de partajare, pentru prieteni']}]}];
 // Chenarul listei și cât se derulează
-const NEWS_BOX={x:24,y:44,w:352,h:154},NEWS_TITLE=15,NEWS_CAT=11,NEWS_ROW=12,NEWS_GAP=9;
-const newsH=()=>NEWS.reduce((h,g)=>h+NEWS_TITLE+g.cats.reduce((k,c)=>k+NEWS_CAT+c.items.length*NEWS_ROW+3,0)+NEWS_GAP,8);
+const NEWS_BOX={get w(){return Math.min(W-24,440);},get x(){return Math.round((W-this.w)/2);},y:44,h:154},NEWS_TITLE=15,NEWS_CAT=11,NEWS_ROW=12,NEWS_GAP=9;
+const newsH=()=>NEWS.reduce((h,g)=>h+NEWS_TITLE+g.cats.reduce((k,c)=>k+NEWS_CAT+c.items.reduce((n,t)=>n+newsWrap(t).length,0)*NEWS_ROW+3,0)+NEWS_GAP,8);
+// Rândurile lungi se rup pe cuvinte, înainte de bara de derulare
+function newsWrap(t){const mx=Math.floor((NEWS_BOX.w-42)/6),out=[];let l='';
+  for(const w of t.split(' ')){if(l&&[...(l+' '+w)].length>mx){out.push(l);l=w;}else l=l?l+' '+w:w;}out.push(l);return out;}
 function newsScroll(d){G.newsTo=clamp((G.newsTo||0)+d,0,Math.max(0,newsH()-NEWS_BOX.h));}
 cv.addEventListener('wheel',e=>{if(menuOn()&&G.menu==='news'){e.preventDefault();newsScroll(Math.sign(e.deltaY)*24);}},{passive:false});
 // Pe telefon: tragi lista cu degetul
@@ -102,13 +105,14 @@ function menuBack(){
 const BADGE_W=50;   // PENE și ACHIEVEMENTS: doar iconița și numărul
 const goldBadgeRect=()=>({x:106,y:H-19,w:BADGE_W,h:15,s:goldFound()+'/'+goldTotal()});
 const cageBadgeRect=()=>({x:106+BADGE_W+4,y:H-19,w:BADGE_W,h:15,s:cageFound()+'/'+cageTotal()});
+const BACK_Y=H-19;   // ÎNAPOI: mereu jos, în dreptul butonului de sunet
 function menuRects(){
   const m=G.menu,items=MENU[m],h=15;
   if(m==='ach')return achRects(items);
   if(m==='mine')return mineRects(items);
   const L=m==='main'?{w:112,gap:3,y0:98}:m==='settings'?{w:168,gap:4,y0:76}:m==='pause'?{w:120,gap:5,y0:78}:m==='pene'?{w:96,gap:0,y0:168}:m==='custi'?{w:96,gap:0,y0:186}:m==='news'?{w:96,gap:0,y0:204}:{w:96,gap:0,y0:156};
   return items.map((it,i)=>it.badge?Object.assign({it},it.badge==='ach'?achBadgeRect():it.badge==='news'?newsBadgeRect():it.badge==='custi'?cageBadgeRect():goldBadgeRect())
-    :{it,x:W/2-L.w/2,y:L.y0+i*(h+L.gap)+(m==='settings'&&i===items.length-1?6:0),w:L.w,h});
+    :{it,x:W/2-L.w/2,y:it.label==='ÎNAPOI'?BACK_Y:L.y0+i*(h+L.gap),w:L.w,h});
 }
 function menuHit(e){
   const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*cv.width-OXV)/KV,y=((e.clientY-r.top)/r.height*cv.height-OYV)/KV;
@@ -148,7 +152,7 @@ function mineRects(items){
   return items.map((it,i)=>{
     if(mineRow(it)){const k=i-G.mineTop;return k>=0&&k<MINE_VIS?{it,x:W/2-120,y:42+k*18,w:240,h:15}:Object.assign({it},off);}
     if(it.scroll)return nl>MINE_VIS?{it,x:W/2+124,y:it.scroll<0?42:42+(MINE_VIS-1)*18,w:15,h:15}:Object.assign({it},off);
-    return {it,x:it.label==='EDITOR'?W/2-102:W/2+4,y:H-24,w:98,h:15};
+    return {it,x:it.label==='EDITOR'?W/2-102:W/2+4,y:BACK_Y,w:98,h:15};
   });
 }
 function mineScroll(d){

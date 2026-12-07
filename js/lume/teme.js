@@ -224,5 +224,7 @@ function getBG(ti){
   // Iarna noaptea: munții
   if(th.snow&&th.night)for(const c of [far,mid,clouds,near])if(c){const g=c.getContext('2d');
     g.globalCompositeOperation='source-atop';g.fillStyle='rgba(8,14,44,0.6)';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';}
-  return bgCache[ti]={sky,far,mid,clouds,dyn,near,night:!!th.night};
+  return bgCache[ti]={sky:bgTall(sky),far:bgTall(far),mid:bgTall(mid),clouds,dyn,near:near&&bgTall(near),night:!!th.night};
 }
+// Straturile continuă în jos (ecran înalt, lume urcată): ultimul rând întins
+function bgTall(c){const [t,g]=mkCanvas(c.width,H+96);g.drawImage(c,0,0);g.drawImage(c,0,H-1,c.width,1,0,H,c.width,96);return t;}

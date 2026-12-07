@@ -121,7 +121,7 @@ const BACK_T='WZY';   // dealurile din spate și pasajul
 function drawTiles(cx,mid){
   const x0=Math.max(0,Math.floor(cx/TS)),x1=Math.min(cols-1,Math.floor((cx+W)/TS));
   const fi=[0,1,2,1][(G.t>>3)%4],mf=tiles.M[fi];
-  const cy=inCafe()?0:Math.round(cam.y),y0=Math.max(topRow,Math.floor(cy/TS)-1),y1=Math.min(botRow-1,Math.floor((cy+H+(G.lift||0))/TS)+1);   // doar rândurile din ecran
+  const cy=inCafe()?0:Math.round(cam.y),y0=Math.max(topRow,Math.floor(cy/TS)-1),y1=Math.min(botRow-1,Math.floor((cy+VH+(G.lift||0))/TS)+1);   // doar rândurile din ecran
   const at=tileDraw;
   for(const back of [true,false]){
   if(!back){drawEarthShade(cx,true);if(mid)mid();}
