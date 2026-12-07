@@ -80,6 +80,19 @@ const SONGS={
            A1 - - - - - - - - - - - - - - - D2 - - - - - - - - - - - - - - -
            G1 - - - - - - - - - - - - - - - A1 - - - - - - - - - - - - - - -
            Bb1 - - - - - - - - - - - - - - - A1 - - - - - - - - - - - - - - -`)},
+  // Povestea de la început: tema în Sol major, lentă, cu speranță — viori, timpane, ecou
+  tale:{bpm:80,loop:true,echo:true,leadType:'strings',leadVol:0.07,bassVol:0.3,chordType:'strings',chordVol:0.022,
+    drums:'T...............T.......t.......T...............T.......t.t.tttt',
+    lead:P(`B4 - - - D5 - - - B4 - A4 - G4 - - -    C5 - - - - - - - E5 - - - C5 - B4 -
+            D5 - - - - - B4 - G4 - - - A4 - B4 -    A4 - - - - - - - - - - - . . . .
+            B4 - - - D5 - - - B4 - A4 - G4 - - -    E5 - - - - - - - G5 - - - E5 - C5 -
+            D5 - - - - - - - F#5 - - - A5 - F#5 -   A4 - - - - - - - - - - - . . . .
+            G4 - - - B4 - - - E5 - - - G5 - - -     G5 - - - - - E5 - C5 - - - E5 - - -
+            B4 - - - D5 - - - G5 - - - B5 - - -     A5 - - - - - F#5 - D5 - - - A4 - - -
+            C6 - - - - - B5 - A5 - - - G5 - - -     B5 - - - - - G5 - D5 - - - G5 - B5 -
+            A5 - - - - - - - F#5 - - - D5 - - -     G5 - - - - - - - - - - - . . . .`),
+    bass:[43,36,40,38,43,36,38,38,40,36,43,38,36,43,38,43].flatMap(r=>[r,0,0,0,0,0,0,0,r,0,0,0,0,0,0,0]),
+    chords:chord16(['G','C','Em','D','G','C','D','D','Em','C','G','D','C','G','D','G'].map(c=>[[0,TR[c],16]]))},
   clear:{bpm:190,loop:false,drums:'k...k...k.......',lead:P('D5 F#5 A5 D6 - - A5 D6 - - - - - - - -'),bass:P('D3 - - - - - A2 D3 - - - - - - - -')},
   death:{bpm:170,loop:false,drums:'',lead:P('A4 Bb4 A4 G4 F#4 Eb4 D4 - - - - - . . . .'),bass:P('D3 - - - - - D2 - - - - - . . . .')},
   gameover:{bpm:120,loop:false,drums:'',lead:P('D5 - - A4 - - F#4 - - Eb4 - - D4 - - - - - - - . . . .'),bass:P('D3 - - - - - - - - Eb2 - - D2 - - - - - - - . . . .')},
@@ -90,7 +103,7 @@ const SONGS={
 SONGS.night.lead=SONGS.title.lead.map(n=>n>0?n-12:n);   // noaptea: tema, o octavă mai jos
 SONGS.winter.lead=SONGS.title.lead.map(n=>n>0?n+12:n);   // iarna: tema, o octavă mai sus, pe clopoței
 // Toate piesele la fel de tare (măsurat: energia pe o buclă, basul cântărit mai puțin)
-const SONG_GAIN={title:1.29,main:1.28,night:1.01,winter:1.21,cafe:0.75,boss:0.9,cave:1.26,clear:0.88,death:1.32,gameover:1.27,win:0.96};
+const SONG_GAIN={tale:1.1,title:1.29,main:1.28,night:1.01,winter:1.21,cafe:0.75,boss:0.9,cave:1.26,clear:0.88,death:1.32,gameover:1.27,win:0.96};
 for(const k in SONG_GAIN)SONGS[k].gain=SONG_GAIN[k];
 const seq={song:null,step:0,next:0,pending:null};
 const SFX_JINGLE=0.46;   // jingle-urile pe sunete: cât muzica (0.32 față de 0.7)
@@ -113,6 +126,9 @@ function sched(){
       else if(d==='h')noise(t,0.03,0.1*k,out,7000);
       // Peștera: vânt înfundat și o picătură
       else if(d==='w')noise(t,1.4,0.07*k,out,380,'lowpass');
+      // Timpane: T lovitură mare, t mică (tremolo)
+      else if(d==='T'){tone('sine',82,t,1.1,0.42*k,out,52);noise(t,0.3,0.08*k,out,220,'lowpass');}
+      else if(d==='t')tone('sine',82,t,0.3,0.2*k,out,60);
       else if(d==='p')tone('sine',1300,t,0.08,0.05*k,out,600);
       // Zurgălăi de sanie: j încet, J mai tare
       else if(d==='j'||d==='J')noise(t,0.07,(d==='J'?0.14:0.07)*k,out,7500,'bandpass');
