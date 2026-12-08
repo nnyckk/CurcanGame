@@ -25,6 +25,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
       drawWorld();ctx.setTransform(K,0,0,K,0,0);drawHUD();ctx.setTransform(K,0,0,K,0,0);
       if(G.state==='clear'&&G.stateT>60)drawClearCard();
       if(G.state==='storyEnd')drawStoryEnd();
+      if(G.state==='clear'&&!LEVELS[G.level].custom&&G.tally>90&&(G.t>>5)%2===0)txt('ENTER - CONTINUĂ',W/2,211+CROP,'#7fff7f',1,'c','#000');   // așteaptă să apeși
       if(G.state==='clear'&&G.custRun&&!G.story&&G.tally>90){ctx.fillStyle='rgba(16,8,32,0.8)';ctx.fillRect(0,195+CROP,W,29);
         txt('SCOR '+pad(G.score,6),W/2,199+CROP,'#9fe8ff',1,'c',null);if((G.t>>5)%2===0)txt('ENTER - ÎNAPOI LA NIVELURI',W/2,211+CROP,'#7fff7f',1,'c',null);}
       // Poza de grup: un flash alb

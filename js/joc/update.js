@@ -138,6 +138,7 @@ function updateClear(){
         else if(G.story&&G.storyIdx<G.story.items.length-1)storyLevel(G.storyIdx+1);   // povestea: nivelul următor, cu puterile de acum
         else if(G.story){G.state='storyEnd';G.stateT=0;playSong('win');}
         else if(startPressed())custBack();}   // nivelul tău: cartonașul rămâne până apeși
+      else if(!startPressed()){}   // cartonașul rămâne până apeși, ca să ai timp să citești
       else if(G.final){G.state='win';G.stateT=0;G.winTalk=false;G.photoT=0;saveHi();playSong('win');MOS.wins++;mosSave();
         achUnlock('pofta');if(MOS.wins>=5)achUnlock('gustul');if(G.fullRun&&!G.runDeaths)achUnlock('nemuritor');}
       else{G.level++;G.cp=null;toIntro(true);}
