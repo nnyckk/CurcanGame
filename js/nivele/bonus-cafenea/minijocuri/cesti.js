@@ -3,8 +3,8 @@
 // Trei cești pe o masă joasă; premiul e sub cea din mijloc, apoi se amestecă
 const CUPS_X=[156,176,196],CUPS_TOP=146,CUPS_SWAPS=6,CUPS_LIFT=14,CUPS_DUR=[24,21,18,16,14,12];   // cât ține fiecare schimb (tot mai repede)   // centrele ceștilor (față de cameră), blatul mesei
 function cupsStart(c){
-  c.mg={ph:'talk',t:0,pos:[0,1,2],prize:[SLOT_FIRE,SLOT_ICE,SLOT_2UP][Math.random()*3|0],swaps:[],k:0,lift:[0,0,0],pick:-1};
-  openTalk(['URMĂREȘTE BOABA DE AUR, FIULE! O PUN SUB O CEAȘCĂ ȘI LE AMESTEC.']);
+  c.mg={ph:'talk',t:0,pos:[0,1,2],prize:[SLOT_FIRE,SLOT_ICE,SLOT_WIND,SLOT_2UP][Math.random()*4|0],swaps:[],k:0,lift:[0,0,0],pick:-1};
+  openTalk(['URMĂREȘTE BOABA DE AUR! O PUN SUB O CEAȘCĂ ȘI LE AMESTEC.']);
 }
 // Ceașca 1 ascunde premiul; pos[i] = locul ceștii i (0, 1, 2)
 const cupAt=(m,p)=>m.pos.indexOf(p);
@@ -53,8 +53,8 @@ function cupsAtTable(){const c=cafe;if(!c||c.game!=='cups'||c.mg||c.done)return 
 // Ce spune Moș când vorbești cu el
 function cupsTalk(c){
   if(c.done){openTalk([CAFE_BYE]);return;}
-  if(!c.mg){openTalk(['JOCUL ÎNCEPE LA MASĂ, FIULE. TE AȘTEAPTĂ CEȘTILE!']);return;}   // jocul pornește de la masă
-  if(c.mg.ph==='pick')openTalk(['ALEGE O CEAȘCĂ, FIULE! UNDE E BOABA?']);
+  if(!c.mg){openTalk(['JOCUL ÎNCEPE LA MASĂ. TE AȘTEAPTĂ CEȘTILE!']);return;}   // jocul pornește de la masă
+  if(c.mg.ph==='pick')openTalk(['ALEGE O CEAȘCĂ! UNDE E BOABA?']);
 }
 // Masa joasă, ceștile, premiul de sub ceașcă, săgeata
 function drawCups(cx){

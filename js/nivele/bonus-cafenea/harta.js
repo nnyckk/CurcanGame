@@ -1,7 +1,7 @@
 'use strict';
 // ===== NIVELUL BONUS — POPAS LA MESOCAFÉ: harta =====
 // Nivelul BONUS — POPAS LA MESOCAFÉ: la începutul iernii
-LEVELS.push({id:'bonus',theme:6,song:'winter',bonus:true,tip:'TE AȘTEPT LA CAFENEA, FIULE! APASĂ ↑ LA UȘĂ.',build(){const m=newMap(168);m.g(0,142);   // sol până lângă camera cafenelei
+LEVELS.push({id:'bonus',theme:6,song:'winter',bonus:true,tip:'TE AȘTEPT LA CAFENEA! APASĂ ↑ LA UȘĂ.',build(){const m=newMap(168);m.g(0,142);   // sol până lângă camera cafenelei
   // Bănuții: exact 50 cu totul
   const arc=(x0,x1,top,bot,n)=>{for(let i=0;i<n;i++){const t=i/(n-1),u=2*t-1;m.coins.push([x0+(x1-x0)*t,top+(bot-top)*u*u]);}};
   m.r(10,8,'MBMBM');   // 3

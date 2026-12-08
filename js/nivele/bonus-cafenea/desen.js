@@ -55,7 +55,7 @@ function drawCafeRoom(cx){
     P(lx-6,T+24,13,1,BRD);P(lx-2,T+25,5,2,'#fff0b0');P(lx-1,T+27,3,1,'#ffe080');
     glow(x0+lx,T+28,44,'255,190,110',0.4);}
   // Fereastra: afară e ca în nivel (iarnă, fermă sau deșert; zi sau noapte). La blocuri: mai lată, mai spre mijloc
-  const big=cafe.game==='blocks',fx=big?136:104,fy=big?108:126,fw=big?48:24,fh=big?28:26,ix=fx+2,iy=fy+2,iw=fw-4,ih=fh-4,sc=iw/20;
+  const big=cafe.game==='blocks'||cafe.game==='hotcold',fx=big?136:104,fy=big?108:126,fw=big?48:24,fh=big?28:26,ix=fx+2,iy=fy+2,iw=fw-4,ih=fh-4,sc=iw/20;
   const A=o=>Math.round(o*sc),Wp=(px,py,w,h,col)=>P(ix+px,iy+py,w,h,col);   // A: locul pe lățime, scalat cu geamul
   const snow=!!theme.snow,des=theme===THEMES[2]||theme===THEMES[7],nt=!!theme.moon;
   const sky=nt?'#141c40':snow?'#8aa6bc':des?'#9ccbea':'#7cc4f0';
@@ -189,14 +189,23 @@ function drawSlotBlock(x,y,used){
 function drawSlotIcon(r,cx,cy){
   if(r===SLOT_FIRE)ctx.drawImage(BERRY,cx-8,cy-9,16,18);   // mai mici: nu ating marginea
   else if(r===SLOT_ICE)ctx.drawImage(ICEBERRY,cx-8,cy-9,16,18);
+  else if(r===SLOT_WIND)ctx.drawImage(DANDELION,cx-7,cy-9,DANDELION.width*1.5,DANDELION.height*1.5);
   else if(r===SLOT_2UP){ctx.drawImage(headImg(),cx-4,cy-9);txt('2UP',cx,cy+1,'#7fff7f',1,'c','#0a3a0a');}
   else{for(const [col,o,s] of [['#5a0a10',-1,4],['#ff4a4a',0,2]]){ctx.fillStyle=col;
     for(let i=0;i<12;i++){ctx.fillRect(cx-7+i+o,cy-7+i+o,s,s);ctx.fillRect(cx+4-i+o,cy-7+i+o,s,s);}}}
+}
+// Premiul mic, în mărime naturală (pe bloc, pe șoricel)
+function drawPrizeSmall(r,cx,cy){
+  const img=r===SLOT_FIRE?BERRY:r===SLOT_ICE?ICEBERRY:r===SLOT_WIND?DANDELION:r===SLOT_2UP?headImg():null;if(!img)return;
+  ctx.drawImage(img,Math.round(cx-img.width/2),Math.round(cy-img.height/2));
+  if(r===SLOT_2UP)tinyTxt('2',Math.round(cx+img.width/2-1),Math.round(cy+img.height/2-4),'#7fff7f');
 }
 // Bătrânelul, cu o respirație lentă
 function drawCafeNPC(cx){
   if(cafe.game==='cups')drawCups(cx);   // masa cu ceștile, în spatele curcanului
   if(cafe.game==='blocks')drawNotes(cx);
+  if(cafe.game==='mouse')drawMouse(cx);
+  if(cafe.game==='hotcold')drawHot(cx);
   const c=cafe,x=Math.round(c.npcX-cx);if(x<-40||x>W+40)return;
   const img=OLD[oldFace()>0?'r':'l'],y=CAFE_FLOOR*TS-OLD_H,b=(G.t%110)<14?1:0;
   ctx.drawImage(img,0,0,OLD_W,OLD_H-3,x,y+b,OLD_W,OLD_H-3);ctx.drawImage(img,0,OLD_H-3,OLD_W,3,x,y+OLD_H-3,OLD_W,3);

@@ -110,8 +110,8 @@ const OPT={'^':{dir:'up'},H:{kind:'normal',small:'grain',big:'auto'},mvx:{w:3,ra
 const CAFE_GAMES=[{id:'slot',name:'Blocul-slot',px:'slot',d:'Dai cu capul în bloc fix când arată ce vrei.'},
   {id:'cups',name:'Ghicește ceșcuța',px:'cup',d:'Moș ascunde premiul sub o ceașcă și le amestecă.'},
   {id:'blocks',name:'Blocurile lui Moș',px:'note',d:'Moș aprinde blocurile într-o ordine; tu le lovești la fel. Trei runde.'},
-  {id:'mouse',name:'Prinde șoricelul',px:'mouse',d:'Vine în curând.',soon:true},
-  {id:'hotcold',name:'Cald sau rece',px:'temp',d:'Vine în curând.',soon:true},
+  {id:'mouse',name:'Prinde șoricelul',px:'mouse',d:'Un șoricel fuge prin cafenea. Ai 10 secunde să-i sari în cap.'},
+  {id:'hotcold',name:'Cald sau rece',px:'temp',d:'Premiul e într-unul din 8 blocuri. Moș zice cald sau rece; ai 3 încercări.'},
   {id:'random',name:'La întâmplare',px:'help',d:'La fiecare joc, Moș alege unul dintre mini-jocuri.'}];
 const GEM_SZ=['Mic','Mijlociu','Mare'],GEM_CN=['Mov','Albastru','Verde'];
 const gemSC=g=>g[0]==='L'||g[0]==='R'?[g[2],g[3]]:[g[3],g[4]];

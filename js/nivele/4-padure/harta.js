@@ -1,7 +1,7 @@
 'use strict';
 // ===== NIVELUL 4 — PĂDUREA DE BRAZI: harta =====
 // Nivelul 4 — pădurea de brazi, iarna: zăpadă
-LEVELS.push({id:'padure',legend:'ÎN PĂDUREA ÎNGHEȚATĂ, COPACII TROSNEAU DE GER ȘI DRUMURILE SE PIERDEAU SUB ZĂPADĂ. PE UNDE TRECEA, LĂSA ÎN URMĂ O PANĂ DE AUR. NU PENTRU EL... CI CA SĂ GĂSEASCĂ ȘI ALȚII DRUMUL, DUPĂ EL.',theme:1,song:'winter',tip:'PE GHEAȚĂ NU STA PE LOC, FIULE. CRAPĂ!',build(){const m=newMap(506);m.g(0,465);
+LEVELS.push({id:'padure',legend:'ÎN PĂDUREA ÎNGHEȚATĂ, COPACII TROSNEAU DE GER ȘI DRUMURILE SE PIERDEAU SUB ZĂPADĂ. PE UNDE TRECEA, LĂSA ÎN URMĂ O PANĂ DE AUR. NU PENTRU EL... CI CA SĂ GĂSEASCĂ ȘI ALȚII DRUMUL, DUPĂ EL.',theme:1,song:'winter',tip:'PE GHEAȚĂ NU STA PE LOC. CRAPĂ!',build(){const m=newMap(506);m.g(0,465);
   m.c(3,10,3);m.r(7,8,'BMBHB');m.c(8,5,3);
   // Deal dublu înainte de primul lac
   m.hill(16,[2,2,2,2]);m.back(19,[4,4,4,4]);m.e('boy',20,7);m.e('bomb',24);

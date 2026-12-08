@@ -1,6 +1,6 @@
 'use strict';
 // ===== POVESTEA: cadrele ilustrate de la început =====
-// Fiecare cadru: poza (2560×1440, cu benzi negre) și textul de jos; voice: vocea naratorului (mai târziu)
+// Fiecare cadru: poza (2560×1440, cu benzi negre) și textul de jos
 const TALE=[
   {img:'img/poveste/01.png',text:'DEMULT, LA FERMA FERMIERULUI-ȘEF, CURCANII TRĂIAU FERICIȚI. SE PLIMBAU PRIN CURTE, CIUGULEAU GRĂUNȚE ȘI NU SE GÂNDEAU LA NIMIC RĂU.'},
   {img:'img/poveste/02.png',text:'DAR ÎNTR-O DIMINEAȚĂ, PE GARD A APĂRUT UN AFIȘ MARE: MARELE FESTIVAL! FERMIERII ZÂMBEAU... IAR CURCANII AU ÎNȚELES CĂ NU E DE BINE.'},
@@ -9,21 +9,18 @@ const TALE=[
   {img:'img/poveste/05.png',text:'ÎN NOAPTEA ACEEA, MESO A VĂZUT DEPARTE, PE CER, O PANĂ DE AUR STRĂLUCIND. ȘI PENTRU PRIMA DATĂ A AVUT SPERANȚĂ: LEGENDA ERA ADEVĂRATĂ!'},
   {img:'img/poveste/06.png',text:'AȘA CĂ MESO ȘI-A LUAT INIMA ÎN DINȚI... ADICĂ ÎN CIOC, ȘI A FUGIT DE LA FERMĂ, ÎN CĂUTAREA MESOPOTAMIEI.'},
 ];
-for(const f of TALE){f.pic=new Image();f.pic.src=f.img;if(f.voice){f.snd=new Audio(f.voice);f.snd.preload='auto';}}
+for(const f of TALE){f.pic=new Image();f.pic.src=f.img;}
 const TALE_SPEED=0.5,TALE_FADE=30,TALE_ZOOM=0.0025/60,TALE_BAND=1045/1440;   // zoom: foarte încet; BAND: unde se termină poza în imagine
-function taleStart(){G.state='tale';G.stateT=0;G.taleI=0;G.taleN=0;G.taleOut=0;taleVoice();playSong('tale');}
-function taleEnd(){taleHush();toIntro(true);stopSong();}
-// Vocea naratorului: pornește cu fiecare cadru
-function taleVoice(){const f=TALE[G.taleI];if(f&&f.snd){try{f.snd.currentTime=0;f.snd.volume=G.sfx?Math.min(1,G.sfxVol/VOL_DEF):0;f.snd.play();}catch(e){}}}
-function taleHush(){for(const f of TALE)if(f.snd)f.snd.pause();}
+function taleStart(){G.state='tale';G.stateT=0;G.taleI=0;G.taleN=0;G.taleOut=0;playSong('tale');}
+function taleEnd(){toIntro(true);stopSong();}
 function updateTale(){
   G.stateT++;const len=[...TALE[G.taleI].text].length,prev=Math.floor(G.taleN);
-  if(G.taleOut>0){if(--G.taleOut===0){if(++G.taleI>=TALE.length){taleEnd();return;}G.taleN=0;G.stateT=0;taleVoice();}return;}   // trecerea prin negru
-  if(G.stateT>TALE_FADE&&G.taleN<len){G.taleN=Math.min(len,G.taleN+TALE_SPEED);const n=Math.floor(G.taleN);if(n!==prev&&n%2===0&&!TALE[G.taleI].snd)sfx.talk();}
+  if(G.taleOut>0){if(--G.taleOut===0){if(++G.taleI>=TALE.length){taleEnd();return;}G.taleN=0;G.stateT=0;}return;}   // trecerea prin negru
+  if(G.stateT>TALE_FADE&&G.taleN<len){G.taleN=Math.min(len,G.taleN+TALE_SPEED);const n=Math.floor(G.taleN);if(n!==prev&&n%2===0)sfx.talk();}
   if(pressed.Escape){taleEnd();return;}   // sari peste tot
   if(G.stateT>TALE_FADE&&startPressed()){sfx.blip();
     if(G.taleN<len)G.taleN=len;
-    else{taleHush();G.taleOut=TALE_FADE;}}
+    else G.taleOut=TALE_FADE;}
 }
 // Rânduri egale, nu un cuvânt singur jos
 function taleWrap(t){let m=Math.min(62,Math.floor((W-40)/6));const n=wrapWords(t,m).length;while(m>20&&wrapWords(t,m-1).length===n)m--;return wrapWords(t,m);}

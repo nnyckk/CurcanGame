@@ -9,7 +9,8 @@ const CAFE_CEIL=4;
 // Ca cafeneaua să stea la mijlocul ecranului
 const CAFE_VY=-12;
 const cafeCamX=()=>cafe.a*TS+((CAFE_L+CAFE_R)>>1)-W/2;   // camera: camera cafenelei la mijloc
-const SLOT_FIRE=0,SLOT_ICE=1,SLOT_2UP=2,SLOT_NONE=3;
+const SLOT_FIRE=0,SLOT_ICE=1,SLOT_2UP=2,SLOT_NONE=3,SLOT_WIND=4;
+const cafePower=()=>[SLOT_FIRE,SLOT_ICE,SLOT_WIND][Math.random()*3|0];   // ardei, afină sau păpădie
 // Sigla „MesoCafé”: „Meso” albă, „Café” galbenă
 const MESO_LOGO=(()=>{
   const L={M:["#.....#","##...##","#.#.#.#","#..#..#","#.....#","#.....#","#.....#"],
@@ -23,7 +24,7 @@ const MESO_LOGO=(()=>{
     L[ch].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')g.fillRect(x+i,j,1,1);});x+=L[ch][0].length+1;}
   return c;})();
 // În jocul principal, mini-jocul se alege la întâmplare o dată pe nivel (rămâne la fel după o viață pierdută)
-const CAFE_RANDOM=['slot','cups','blocks'];
+const CAFE_RANDOM=['slot','cups','blocks','mouse','hotcold'];
 function cafeGameFor(d){
   if(LEVELS[G.level].custom&&d.game!=='random')return d.game||'slot';   // editorul: cel ales, sau la întâmplare
   const k=G.level+'/'+d.x;if(G.cafeLv!==k||!G.cafeGame){G.cafeLv=k;G.cafeGame=CAFE_RANDOM[Math.random()*CAFE_RANDOM.length|0];}
@@ -35,6 +36,7 @@ function makeCafe(d){
     game:cafeGameFor(d),mg:null,done:used,bump:-1,met:false,react:-1,reactT:0,bonks:0,dust:[],npcX:d.a*TS+276-OLD_W/2};   // bătrânelul: în fața tejghelei
   if(c.game!=='slot')setSlotTiles(c,'.');   // alt mini-joc: fără blocul-slot
   if(c.game==='blocks')notesPlace(c,true);
+  else if(c.game==='hotcold')hotPlace(c);
   else if(used)setSlotTiles(c,'E');
   return c;
 }
@@ -77,7 +79,7 @@ function slotPrize(){
   const c=cafe,r=c.res,x=(c.sx+1)*TS,y=c.sy*TS;
   c.done=true;c.bump=0;c.react=r;c.reactT=55;if(c.game==='slot')setSlotTiles(c,'E');G.slotUsed={level:G.level,res:r};if(c.game==='slot'){MOS.slot=r;mosSave();}   // comentariul vine puțin
   // Ardeiul iute / afina: în traistă, pentru mai târziu
-  if(r===SLOT_FIRE||r===SLOT_ICE)stashPut(r===SLOT_FIRE?'berry':'ice',player.x+player.w/2,player.y);   // în traistă
+  if(r===SLOT_FIRE||r===SLOT_ICE||r===SLOT_WIND)stashPut(r===SLOT_FIRE?'berry':r===SLOT_ICE?'ice':'wind',player.x+player.w/2,player.y);   // în traistă
   else if(r===SLOT_2UP){G.lives+=2;sfx.oneup();popup('+2 VIEȚI!',x,y-16,'#7fff7f');sparkle(x,y-6);}
   else{sfx.nope();popup('NIMIC...',x,y-16,'#c8c4d8');dust(x,y,6);}
 }
@@ -88,6 +90,8 @@ function updateCafe(){
   if(c.bump>=0&&++c.bump>=BUMPY.length)c.bump=-1;
   if(c.game==='cups')updateCups(c);
   if(c.game==='blocks')updateNotes(c);
+  if(c.game==='mouse')updateMouse(c);
+  if(c.game==='hotcold')updateHot(c);
   if(c.game==='slot'&&!c.done&&c.lock===0){const ni=Math.floor(G.t/SLOT_STEP)%4;if(ni!==c.i){c.lastI=c.i;c.i=ni;c.iT=G.t;}}
   if(c.lock>0){if(c.lock%8===0)sfx.tick();if(--c.lock===0)slotPrize();}
   if(!inCafe()){c.dust.length=0;return;}
@@ -96,7 +100,7 @@ function updateCafe(){
   // Prima dată când intri, bătrânelul te salută
   if(!G.talk&&G.doorT===0){
     if(!c.met){c.met=true;openTalk(mosLucky(c.done?['BINE AI REVENIT, FIULE!',CAFE_BYE]:cafeHello(c.game)));}   // remarcă la pană
-    else if(c.reactT>0&&--c.reactT===0)openTalk([CAFE_REACT[c.react],CAFE_BYE]);
+    else if(c.reactT>0&&--c.reactT===0)openTalk([c.react===SLOT_NONE&&CAFE_LOSE[c.game]||CAFE_REACT[c.react],CAFE_BYE]);   // pierdut: despre jocul lui
   }
   // Fumul din pipă
   if(G.t%34===0){const f=oldFace();parts.push({x:c.npcX+(f>0?24:4),y:CAFE_FLOOR*TS-OLD_H+7,vx:f*0.12,vy:-0.35,g:-0.003,life:70,max:70,col:'#dcdce4',s:2});}

@@ -127,7 +127,7 @@ function drawCageBadge(b,on){
 function drawCageInfo(){
   const x=36,w=W-72,y0=62,lh=14,won=cageOK();
   const paras=[
-    ['FIULE, FERMIERII ȚIN ÎNCHIS CÂTE UN CURCAN ÎN FIECARE NIVEL.','#ffd23f'],
+    ['FERMIERII ȚIN ÎNCHIS CÂTE UN CURCAN ÎN FIECARE NIVEL.','#ffd23f'],
     ['GĂSEȘTE CHEIA ȘI DESCHIDE COLIVIA UNDE SUNT ÎNCHIȘI.','#e8f4ff'],
     ...(won?[['I-AI SALVAT PE TOȚI. TE AȘTEAPTĂ LA MESOPOTAMIA!','#7fff7f']]:[])];
   const rows=paras.map(([t,c])=>[wrapWords(t,52),c]),n=rows.reduce((k,[l])=>k+l.length,0);
