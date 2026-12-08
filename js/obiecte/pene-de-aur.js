@@ -75,13 +75,15 @@ function updateGolds(){
 function goldCheckpoint(){G.goldHeld.push(...G.goldNow);G.goldNow=[];}
 // Ai terminat nivelul: penele luate se salvează
 function goldSaveLevel(){
-  const def=LEVELS[G.level];G.goldRun=[];G.goldNew=[];G.goldUnlockNow=false;
+  const def=LEVELS[G.level];G.goldRun=[];G.goldNew=[];G.goldUnlockNow=false;G.pageNow=false;
   if(!def||!golds.length)return;
   const before=goldOK();let mask=GOLD_SAVE[def.id]||0;
   for(const i of new Set([...G.goldHeld,...G.goldNow])){G.goldRun.push(i);if(!(mask&(1<<i)))G.goldNew.push(i);mask|=1<<i;}
   G.goldHeld=[];G.goldNow=[];
   if(!G.goldRun.length||def.custom)return;   // nivelurile proprii nu intră în progres
+  const full=()=>goldFoundIn(G.level)>=golds.length,had=full();
   GOLD_SAVE[def.id]=mask;goldStore();
+  if(def.legend&&!had&&full())G.pageNow=true;   // pagină nouă în legendă
   if(!before&&goldOK())G.goldUnlockNow=true;   // curcanul de aur se pornește doar din setări
 }
 // Penele din nivel: plutesc și strălucesc

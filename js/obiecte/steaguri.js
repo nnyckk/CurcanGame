@@ -40,7 +40,7 @@ function drawSign(cx){
 // Cât de sus ești între stâlpi; clopotul sună dacă îl atingi
 function gateTrack(){
   const p=player,gx=goal.x*TS,c=p.x+p.w/2;if(c<gx+GATE_PL||c>gx+GATE_PR+6)return;
-  goal.best=Math.max(goal.best||0,192-p.y);
+  goal.best=Math.max(goal.best||0,192-(p.y+p.h/2));   // mijlocul corpului
   if(!goal.bell&&overlap(p,gateBellBox())){goal.bell=true;goal.swing=0.6;goal.swingT=0;sfx.bell();}
 }
 // La trecere: punctele zonei

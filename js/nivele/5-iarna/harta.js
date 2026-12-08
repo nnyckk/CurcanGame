@@ -1,7 +1,7 @@
 'use strict';
 // ===== NIVELUL 5 — NOAPTE DE IARNĂ: harta =====
 // Nivelul 5 — NOAPTE DE IARNĂ: pădurea de brazi noaptea
-LEVELS.push({id:'iarna',theme:5,song:'winter',tip:'MESOPOTAMIA E APROAPE. DAR NU EȘTI SINGUR PE DRUM, FIULE...',build(){const m=newMap(319);m.g(0,265);
+LEVELS.push({id:'iarna',legend:'PRIN VISCOL A MERS SINGUR, ZILE ÎNTREGI, FĂRĂ SĂ ȘTIE DACĂ MAI E DRUM ÎNAINTE. ÎI ERA FRIG ȘI DOR DE CEILALȚI CURCANI. ATUNCI A JURAT CĂ NICIUN CURCAN NU VA MAI FUGI SINGUR.',theme:5,song:'winter',tip:'MESOPOTAMIA E APROAPE. DAR NU EȘTI SINGUR PE DRUM, FIULE...',build(){const m=newMap(319);m.g(0,265);
   m.r(11,8,'BMBHB');
   m.e('boy',21);
   // Lacul 1: o copcă

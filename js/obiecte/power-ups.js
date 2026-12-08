@@ -42,18 +42,20 @@ function powerUp(x,y){
   popup('GRĂUNTE!',player.x+player.w/2,player.y-14,'#ffd23f');   // ce ai luat
   if(!player.big){setBig(true);G.morph='size';G.growT=48;sfx.grow();}else stashSame('grain');   // ești deja mare: în traistă
 }
-function powerFire(x,y){
+// Ai deja o putere: noua merge în traistă (force: din traistă, o schimbă)
+const hasPower=()=>player.fire||player.ice||player.wind;
+function powerFire(x,y,force){
   addScore(1000,x,y);popup('ARDEI IUTE!',player.x+player.w/2,player.y-14,'#ff9a3a');
-  if(player.fire){stashSame('berry');return;}   // același: în traistă
+  if(player.fire||!force&&hasPower()){stashSame('berry');return;}   // în traistă
   // Chiar dacă e mic
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.fire=true;player.ice=false;player.wind=false;G.morph=wasSmall?'size':'fire';G.growT=48;sfx.fireUp();
 }
 // Afina înghețată
-function powerIce(x,y){
+function powerIce(x,y,force){
   addScore(1000,x,y);popup('AFINĂ!',player.x+player.w/2,player.y-14,'#9fe8ff');
-  if(player.ice){stashSame('ice');return;}
+  if(player.ice||!force&&hasPower()){stashSame('ice');return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.ice=true;player.fire=false;player.wind=false;G.morph=wasSmall?'size':'ice';G.growT=48;sfx.iceUp();
@@ -73,9 +75,9 @@ const DANDELION=mkSprite([
 "...kgk...",
 ],{k:'#7a8a9c',W:'#ffffff',w:'#d0dcea',y:'#c8a860',Y:'#8a6a30',g:'#4aa83a'},false);
 // Păpădia: curcanul aviator, planează
-function powerWind(x,y){
+function powerWind(x,y,force){
   addScore(1000,x,y);popup('PĂPĂDIE!',player.x+player.w/2,player.y-14,'#ffffff');
-  if(player.wind){stashSame('wind');return;}
+  if(player.wind||!force&&hasPower()){stashSame('wind');return;}
   const wasSmall=!player.big;
   if(wasSmall)setBig(true);
   player.wind=true;player.fire=false;player.ice=false;G.morph=wasSmall?'size':'wind';G.growT=48;sfx.windUp();

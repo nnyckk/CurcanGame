@@ -72,7 +72,7 @@ function drawAchToast(){
 }
 // ---- Pagina din meniu ----
 // Insigna din meniul principal, în dreapta celei cu penele
-function achBadgeRect(){return {x:106+(BADGE_W+4)*2,y:H-19,w:BADGE_W,h:15,s:achCount()+'/'+ACH.length};}
+function achBadgeRect(){return {x:106,y:H-19,w:BADGE_W,h:15,s:achCount()+'/'+ACH.length};}
 // Medalia: panglică sus, banul rotund jos
 const MEDAL_RIB=['#.....#','##...##','.##.##.'],MEDAL=['..###..','.#####.','###o###','.#####.','..###..'];
 function drawMedalIcon(x,y,on){

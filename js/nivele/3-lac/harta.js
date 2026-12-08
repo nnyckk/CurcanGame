@@ -1,7 +1,7 @@
 'use strict';
 // ===== NIVELUL 3 — LACUL: harta =====
 // Nivelul 3 — LACUL: ferma ziua
-LEVELS.push({id:'lac',theme:4,tip:'SCÂNDURILE CRĂPATE NU TE ȚIN MULT. NU STA PE ELE!',build(){const m=newMap(350);m.g(0,349);
+LEVELS.push({id:'lac',legend:'LA LAC, RAȚELE RÂDEAU DE EL. UN CURCAN CARE NU ȘTIE SĂ ÎNOATE! DAR L-AU LUAT CU ELE ȘI L-AU ÎNVĂȚAT SĂ NU-I FIE FRICĂ DE APA ADÂNCĂ. LA PLECARE, I-AU SPUS CĂ DRUMUL BUN NU E NICIODATĂ CEL MAI SCURT.',theme:4,tip:'SCÂNDURILE CRĂPATE NU TE ȚIN MULT. NU STA PE ELE!',build(){const m=newMap(350);m.g(0,349);
   // Primul ecran e tot pe pământ
   m.r(6,8,'BMBHB');m.c(7,5,3);   // mai departe de dealuri
   // Deal dublu spre mal: de sus sari pe prima scândură

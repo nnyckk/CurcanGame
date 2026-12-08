@@ -21,8 +21,8 @@ function updateGhost(it){
   if(it.y>ROWS*TS+16){it.remove=true;return;}
   if(!overlap(player,it))return;
   it.remove=true;const x=it.x+5,y=it.y;
-  if(it.type==='berry')powerFire(x,y);else if(it.type==='ice')powerIce(x,y);
-  else if(it.type==='wind'){seedBurst(x,y+4);powerWind(x,y);}else powerUp(x,y);
+  if(it.type==='berry')powerFire(x,y,true);else if(it.type==='ice')powerIce(x,y,true);
+  else if(it.type==='wind'){seedBurst(x,y+4);powerWind(x,y,true);}else powerUp(x,y);
 }
 // Căsuța din HUD
 function drawStashSlot(){

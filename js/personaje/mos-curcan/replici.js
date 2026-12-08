@@ -10,11 +10,29 @@ const CAFE_BYE='DRUM BUN SPRE MESOPOTAMIA!';
 const CAFE_GAME_HELLO={cups:'HAIDE SĂ-ȚI TESTĂM ATENȚIA, FIULE! GHICEȘTI UNDE E BOABA DE AUR?',
   blocks:'IA SĂ VEDEM CE URECHE MUZICALĂ AI, FIULE! REPETĂ MELODIA MEA ȘI PRIMEȘTI O RĂSPLATĂ.'};
 function cafeHello(game='slot'){
-  if(game!=='slot')return CAFE_HELLO.slice(0,3).concat(CAFE_GAME_HELLO[game]||[]);
-  if(MOS.cafe<=1)return CAFE_HELLO;
-  const l=['IAR TU, FIULE? BINE AI REVENIT LA MESOCAFÉ!'];
-  if(MOS.slot>=0)l.push(`DATA TRECUTĂ AI LUAT ${MOS_SLOT[MOS.slot]} DE LA BLOC.`);
-  return l.concat(CAFE_HELLO[CAFE_HELLO.length-1]);
+  let l;
+  if(game!=='slot')l=CAFE_HELLO.slice(0,3).concat(CAFE_GAME_HELLO[game]||[]);
+  else if(MOS.cafe<=1)l=CAFE_HELLO.slice();
+  else{l=['IAR TU, FIULE? BINE AI REVENIT LA MESOCAFÉ!'];
+    if(MOS.slot>=0)l.push(`DATA TRECUTĂ AI LUAT ${MOS_SLOT[MOS.slot]} DE LA BLOC.`);
+    l.push(CAFE_HELLO[CAFE_HELLO.length-1]);}
+  if(G.secretNow)l.splice(l.length-1,0,G.secretNow);   // povestea lui, înainte de joc
+  return l;
+}
+// Povestea lui Moș: câte o bucată la fiecare cafenea (nu la prima vizită din viața ta)
+const MOS_SECRET=['ȘTII, FIULE... ȘI EU AM LOCUIT CÂNDVA LA O FERMĂ.',
+  'FERMIERUL-ȘEF? ÎL ȚIN MINTE DE CÂND ERA UCENIC, CU O FURCĂ PREA MARE PENTRU EL.',
+  'AM FUGIT ÎNTR-O NOAPTE CU LUNĂ PLINĂ. CA TINE.',
+  'CAFENELELE ASTEA LE-AM DESCHIS CA SĂ AIBĂ UNDE SE ODIHNI CEI CARE FUG.',
+  'CARTEA AIA VECHE DE LA FERMĂ... ȘTII CINE A SCRIS-O? LASĂ, ÎȚI SPUN ALTĂ DATĂ.',
+  'PENELE DE AUR? CINE LE-O FI LĂSAT PE DRUM... SĂ ARATE CALEA, ZIC EU.',
+  'LA FERMĂ NU-MI SPUNEAU „MOȘ”, FIULE. ÎMI SPUNEAU... MESO.'];
+// La intrarea în cafenea: ce bucată spune acum
+function mosSecretVisit(){
+  if(G.secretLv===G.level)return;   // aceeași cafenea: o repetă
+  const first=(G.secretLv==null||G.secretLv===-1)&&MOS.cafe<=1;G.secretLv=G.level;G.secretNow=null;
+  if(first||LEVELS[G.level].custom||(MOS.secret||0)>=MOS_SECRET.length)return;
+  G.secretNow=MOS_SECRET[MOS.secret||0];MOS.secret=(MOS.secret||0)+1;mosSave();
 }
 // Dacă tot dai cu capul în blocul-slot gol
 const CAFE_BONK=['HEI, FIULE! BLOCUL E GOL, NU MAI DA CU CAPUL ÎN EL!','MAI ÎNCET, CĂ-MI STRICI CAFENEAUA! ABIA AM ZUGRĂVIT-O!',

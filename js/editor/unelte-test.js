@@ -9,9 +9,9 @@ function testForm(f){
   const p=player,x=p.x+p.w/2,y=p.y;
   if(f==='small'){p.fire=false;p.ice=false;p.wind=false;if(p.big){setBig(false);G.morph='size';G.growT=48;sfx.shrink();}}
   else if(f==='big'){if(!p.big)powerUp(x,y);else if(p.fire||p.ice||p.wind){G.morph=p.fire?'fire':p.ice?'ice':'wind';p.fire=false;p.ice=false;p.wind=false;G.growT=48;sfx.shrink();}}
-  else if(f==='fire'){if(!p.fire)powerFire(x,y);}   // forma din panou: fără traistă
-  else if(f==='ice'){if(!p.ice)powerIce(x,y);}
-  else if(f==='wind'){if(!p.wind)powerWind(x,y);}
+  else if(f==='fire'){if(!p.fire)powerFire(x,y,true);}   // forma din panou: fără traistă
+  else if(f==='ice'){if(!p.ice)powerIce(x,y,true);}
+  else if(f==='wind'){if(!p.wind)powerWind(x,y,true);}
 }
 // Contururile hitbox-urilor: verde = curcan
 function drawHitboxes(cx){

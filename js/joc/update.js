@@ -168,7 +168,7 @@ function update(){
   if(TEST&&pressed.KeyR&&G.state!=='edit')testReset();
   switch(G.state){
     case 'edit':edUpdate();break;   // editorul de niveluri
-    case 'title':cam.x+=0.6;if(AC&&!seq.song)playSong('title');break;
+    case 'title':cam.x+=0.6;bookTrStep();if(AC&&!seq.song)playSong('title');break;
     // Ecranul de dinaintea nivelului stă până apeși ENTER / SPACE
     case 'tale':updateTale();break;   // povestea de la început
     case 'intro':G.stateT++;

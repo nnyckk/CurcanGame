@@ -62,6 +62,7 @@ function cafeTeleport(){
   const p=player,c=cafe;
   // Înăuntru cântă piesa cafenelei
   if(G.doorTo==="in"&&!G.cafeSeen){G.cafeSeen=true;MOS.cafe++;mosSave();if(MOS.cafe>=10)achUnlock('nepot');}   // Moș Curcan ține minte că ai fost la el
+  if(G.doorTo==="in")mosSecretVisit();
   if(G.doorTo==="in"){G.inCafe=true;p.x=c.a*TS+CAFE_DOOR-p.w/2;cam.x=cafeCamX();playSong('cafe');}
   else{G.inCafe=false;if(G.duck){G.duck=false;applyAudio();}p.x=c.x*TS+48-p.w/2;cam.x=clamp(camX(),0,camMax());playSong(LEVELS[G.level].song||'main');}
   p.y=(G.inCafe?CAFE_FLOOR:c.y)*TS-p.h;p.vx=0;p.vy=0;p.face=1;feathers=[];if(!G.inCafe)snapCamY();

@@ -71,6 +71,9 @@ const sfx={
   kick(){if(!AC)return;const t=AC.currentTime;tone('square',260,t,0.06,0.12,sfxG,520);noise(t,0.04,0.12,sfxG,2500);},
   burn(){if(!AC)return;const t=AC.currentTime;noise(t,0.25,0.25,sfxG,1400,'lowpass');tone('square',420,t,0.18,0.09,sfxG,70);},
   blip(){if(!AC)return;tone('pulse',1700,AC.currentTime,0.03,0.05,sfxG);},
+  quill(){if(!AC)return;noise(AC.currentTime,0.035,0.02,sfxG,5200,'bandpass');},   // penița pe hârtie
+  page(){if(!AC)return;const t=AC.currentTime;noise(t,0.14,0.07,sfxG,1600,'bandpass');noise(t+0.06,0.1,0.04,sfxG,3000,'bandpass');},   // foaie întoarsă
+  leaf(){if(!AC)return;noise(AC.currentTime,0.06,0.045,sfxG,1800+Math.random()*1400,'bandpass');},   // foaie răsfoită repede
   // Meniul: click = două note scurte care urcă (do, sol); tick = un tic mic de lemn (mutat selecția, slider)
   click(){if(!AC)return;const t=AC.currentTime;tone('triangle',1046,t,0.06,0.13,sfxG);tone('triangle',1568,t+0.045,0.13,0.11,sfxG);noise(t,0.012,0.04,sfxG,3200,'bandpass');},
   tick(){if(!AC)return;const t=AC.currentTime;tone('triangle',1250,t,0.03,0.08,sfxG);noise(t,0.012,0.035,sfxG,3200,'bandpass');},

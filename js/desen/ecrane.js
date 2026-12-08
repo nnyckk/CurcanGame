@@ -1,6 +1,7 @@
 'use strict';
 // ===== DESEN: ecranele =====
 function drawTitle(){
+  if(G.menu==='pene'){drawRoom();drawBook();drawRoomShade();drawMenuButtons();return;}   // cartea legendei, pe masa veche, la lumânare
   tiles=getTiles(0);bg=getBG(0);
   drawBG();
   const fc=Math.floor(cam.x),off=-(fc%16);
@@ -16,7 +17,6 @@ function drawTitle(){
   if(G.menu==='settings'){txtCute('SETĂRI',W/2,40,3,'#e8323e','#000000');drawMenuButtons();return;}
   if(G.menu==='controls'){txtCute('CONTROALE',W/2,20,3,'#e8323e','#000000');drawControls();drawMenuButtons();return;}
   if(G.menu==='custi'){txtCute('CURCANI PRINȘI',W/2,30,3,'#e8323e','#000000');drawCageInfo();drawMenuButtons();return;}
-  if(G.menu==='pene'){txtCute('PENE DE AUR',W/2,30,3,'#e8323e','#000000');drawGoldInfo();drawMenuButtons();return;}
   if(G.menu==='news'){txtCute('CHANGELOG',W/2,14,3,'#e8323e','#000000');drawNewsInfo();drawMenuButtons();return;}
   if(G.menu==='mine'){txtCute('NIVELURILE MELE',W/2,10,3,'#e8323e','#000000');drawMineInfo();drawMenuButtons();return;}
   if(G.menu==='ach'){txtCute('ACHIEVEMENTS',W/2,5,3,'#e8323e','#000000');drawMenuButtons();drawAchInfo();return;}
@@ -25,8 +25,8 @@ function drawTitle(){
   txt('DRUMUL SPRE MESOPOTAMIA',W/2,78,'#ffffff',1,'c','#2a6aa0');
   drawMenuButtons();
   drawRecordBadge();   // insigna penelor e un buton al meniului
-  // Versiunea jocului, în colțul din dreapta jos
-  if(!INFO.out)txt('V'+GAME_VERSION,W-4,G.music?H-10:H-30,'#f0e0c8',1,'r','#000');
+  // Versiunea jocului
+  {const v='V'+GAME_VERSION,lo=VH>=H+7;tinyTxt(v,lo?W-4-tinyW(v):W-25-tinyW(v),lo?H+1:H-34,'#f0e0c8');}   // mică, sub CHANGELOG (ecran scund: lângă sunet)
 }
 // Meniul de pauză, peste joc
 function drawPauseMenu(){
@@ -49,6 +49,7 @@ function drawMenuButtons(){
       txt(st?'POVESTE · '+st.items.length:({ferma:'FERMĂ',iarna:'IARNĂ',desert:'DEȘERT'}[l.biome]||'FERMĂ')+(l.night?' NOAPTE':' ZI'),b.x+b.w-7,ty,on?'#ffd0d4':'#8a84a8',1,'r',null);
       if(on)txt('→',b.x-11+((G.t>>4)%2),ty,'#ffffff',1,'l','#000');return;}
     // Insignele de jos: luminate doar cât e mouse-ul pe ele
+    if(it.bk||it.tog||it.rib||it.close){if(it.close)drawBookClose(b,i===G.hover);else if(it.bk&&!it.hit&&b.w)drawAchArrow({x:b.x,y:b.y,w:b.w,h:b.h,it:{pg:it.bk}},i===G.hover);return;}
     if(it.badge==='news'){drawNewsBadge(b,i===G.hover);return;}
     if(it.badge){if(it.badge==='custi')drawCageBadge(b,i===G.hover);else (it.badge==='ach'?drawAchBadge:drawGoldBadge)(b,i===G.hover);return;}
     if(it.ach){drawAchCell(b,on);return;}   // cartonașele din pagina ACHIEVEMENTS
@@ -101,12 +102,14 @@ function drawRecordBadge(){
   uiBox(x,y,w,h);drawPix(CUP_PIX,x+5,ty);
   txt('RECORD',x+16,ty,'#ffd23f',1,'l',null);txt(pad(G.hi,6),x+w-6,ty,'#ffffff',1,'r',null);
 }
-// Lângă record: câte pene de aur ai găsit din câte sunt în joc
+// Lângă record: cartea legendei (pagina PENE DE AUR)
+const BOOK_PIX=["DCRRCCdPD","DCRRCCdpD","DCRCCCdPD","DCCCCCdpD","DCCGCCdPD","DCGGGCdpD","DCCGCCdPD","DDDDDDDDD"];   // coperta, semnul de carte, foile din dreapta
+const BOOK_PAL={D:"#5a2c14",C:"#b8662e",R:"#e04a3a",d:"#7a3a18",P:"#f0e2c0",p:"#c8b088",G:"#ffd23f"};
 function drawGoldBadge(b,on){
-  const {x,y,w,h,s}=b,ty=y+4;
+  const {x,y,w,h}=b,ty=y+4;
   if(on)uiBox(x,y,w,h,'#e8323e','#ffffff','#ff6a72','#a01822');else uiBox(x,y,w,h);
-  drawPix(FEATHER_PIX,x+6,y+3,on);
-  txt(s,x+w-6,ty,'#ffffff',1,'r',on?'#7a0a10':null);
+  drawPix(BOOK_PIX,x+6,y+3,on,BOOK_PAL);
+  txt('LEGENDA',x+w-6,ty,on?'#ffffff':'#ffd23f',1,'r',on?'#7a0a10':null);
 }
 // Câți curcani prinși ai salvat
 const CAGE_ICON=["...#...","..###..",".#.#.#.","#.#.#.#","#.#.#.#","#.#.#.#","#######"];
@@ -142,39 +145,11 @@ function drawCageInfo(){
     pm.forEach((r,j)=>{for(let k=0;k<r.length;k++)if(r[k]!=='.'){ctx.fillStyle=IRON_PAL[r[k]];ctx.fillRect(ox+k*2,cy+5+j*2,2,2);}});
     cx+=cw+gap;});
 }
-// Pagina PENE DE AUR: ce ai de făcut cu penele
-function drawGoldInfo(){
-  const x=36,w=W-72,y0=62,lh=14;
-  const won=goldOK();
-  const paras=[
-    ['FIULE, ÎN FIECARE NIVEL AM ASCUNS 3 PENE DE AUR.','#ffd23f'],
-    ['O PANĂ E A TA ABIA CÂND AJUNGI CU EA LA FINAL.','#e8f4ff'],
-    won?['LE AI PE TOATE. VEZI SURPRIZA ÎN SETĂRI.','#7fff7f']
-       :['GĂSEȘTE-LE PE TOATE ȘI AI O SURPRIZĂ.','#ffd23f']];
-  const rows=paras.map(([t,c])=>[wrapWords(t,52),c]),n=rows.reduce((k,[l])=>k+l.length,0);
-  const h=8+n*lh+rows.length*4+34;
-  uiBox(x,y0,w,h);
-  let y=y0+8;
-  for(const [lines,c] of rows){for(const l of lines){txt(l,x+10,y,c,1,'l',null);y+=lh;}y+=4;}
-  ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(x+8,y-2,w-16,1);
-  // Câte un cartonaș pe nivel: numărul și cele 3 pene
-  const lv=LEVELS.map((d,i)=>[d,i]).filter(([d,i])=>!d.arena&&(goldCounts()[i]||0)>0),many=lv.length>6,cw=many?48:56,ch=24,gap=many?4:8,cy=y+4;   // multe niveluri: cartonașe mai înguste
-  let cx=Math.round(W/2-(lv.length*cw+(lv.length-1)*gap)/2);
-  for(const [d,i] of lv){
-    const k=goldCounts()[i],all=goldFoundIn(i)>=k;
-    if(all)uiBox(cx,cy,cw,ch,'#3a2c0c','rgba(255,210,63,0.9)','#4a3a12','#1a1206');else uiBox(cx,cy,cw,ch,'#262040','rgba(255,255,255,0.3)','#302a4c','#18142a');
-    txt(String(levelNum(i)),cx+(many?5:7),cy+9,all?'#ffd23f':'#9fe8ff',1,'l',null);
-    for(let j=0;j<k;j++){const fx=cx+(many?14:18)+j*(many?11:12),fy=cy+5;
-      if(!goldSaved(d.id,j)){ctx.drawImage(GOLD_PANA_DIM,fx,fy);continue;}
-      ctx.drawImage(GOLD_PANA,fx,fy);
-      if((G.t+i*23+j*41)%90<8){ctx.fillStyle='#ffffff';ctx.fillRect(fx+4,fy+2,3,1);ctx.fillRect(fx+5,fy+1,1,3);}}   // sclipește
-    cx+=cw+gap;}
-}
 // Pana negăsită: doar umbra ei
 const GOLD_PANA_DIM=(()=>{const [c,g]=mkCanvas(GOLD_PANA.width,GOLD_PANA.height);g.drawImage(GOLD_PANA,0,0);
   g.globalCompositeOperation='source-in';g.fillStyle='#3a3456';g.fillRect(0,0,c.width,c.height);return c;})();
 function drawMusicOff(){
-  const w=17,h=15,x=W-4-w,y=H-4-h,ty=y+5,ix=x+5;
+  const w=17,h=15,x=W-4-w,y=G.state==='title'&&G.menu==='main'?H-38:H-4-h,ty=y+5,ix=x+5;   // în meniu: deasupra CHANGELOG
   uiBox(x,y,w,h);icon(NOTE_ICON,ix,ty,'#d8e4f0');
   // Linia roșie în diagonală
   for(let i=-1;i<=7;i++){ctx.fillStyle='#1c1730';ctx.fillRect(ix+i+1,ty+i,1,1);ctx.fillStyle='#ff4a5a';ctx.fillRect(ix+i,ty+i,1,1);}
@@ -212,7 +187,11 @@ function drawClearCard(){
   // Tocmai ai strâns toate penele din joc
   if(G.goldUnlockNow){const uw=232,ux=W/2-uw/2,uy=y+h+6;
     uiBox(ux,uy,uw,30,'#3a2a08','#ffd23f','#5a4010','#1a1004');
-    txt('AI TOATE PENELE DE AUR!',W/2,uy+5,'#ffd23f',1,'c',null);txt('PORNEȘTE CURCANUL DE AUR DIN SETĂRI!',W/2,uy+17,'#ffffff',1,'c',null);}
+    txt('AI TOATE PENELE DE AUR!',W/2,uy+5,'#ffd23f',1,'c',null);txt('PORNEȘTE CURCANUL DE AUR ÎN LEGENDĂ!',W/2,uy+17,'#ffffff',1,'c',null);}
+  // Toate penele nivelului: o pagină nouă în carte
+  else if(G.pageNow){const uw=200,ux=W/2-uw/2,uy=y+h+6;
+    uiBox(ux,uy,uw,30,'#3a2a08','#ffd23f','#5a4010','#1a1004');
+    txt('PAGINĂ NOUĂ DIN LEGENDĂ!',W/2,uy+5,'#ffd23f',1,'c',null);txt('CITEȘTE-O ÎN CARTEA LEGENDEI.',W/2,uy+17,'#ffffff',1,'c',null);}
   ctx.globalAlpha=1;
 }
 // Ecranul de dinaintea nivelului

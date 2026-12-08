@@ -39,6 +39,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
         else drawPauseMenu();}
   }
   if(!G.music)drawMusicOff();
+  if(G.state==='title')bookTrDraw();   // trecerea spre carte
   drawAchToast();   // „ACHIEVEMENT!” deblocat
   if(G.state!=='title'&&cv.style.cursor)cv.style.cursor='';
   // Versiunea din spațiul negru apare doar în meniul principal
