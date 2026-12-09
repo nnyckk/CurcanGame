@@ -23,7 +23,7 @@ function volClick(e,i,drag){const b=menuRects()[i],r=cv.getBoundingClientRect(),
 const VOL_SEG=6,VOL_W=VOL_STEPS*VOL_SEG;
 // Meniul e deschis: pe ecranul de titlu sau pe pauză, în timpul jocului
 const menuOn=()=>G.state==='title'||(G.state==='play'&&G.paused&&!TEST);
-function pauseOpen(){G.paused=true;sfx.pause();applyAudio();openMenu('pause');}
+function pauseOpen(){G.paused=true;sfx.pause();applyAudio();openMenu(G.race?'rpause':'pause');}   // în cursă: jocul merge mai departe
 function pauseClose(){G.paused=false;sfx.pause();applyAudio();}
 function toMainMenu(){if(G.custRun){custBack();return;}G.paused=false;applyAudio();G.state='title';stopSong();playSong('title');openMenu('main');}
 function openMenu(m,sel=0){if(typeof contInputsOff==='function')contInputsOff();if(m==='settings')MENU.settings=settingsItems();G.menu=m;G.sel=sel;G.hover=-1;}
@@ -41,7 +41,7 @@ const MENU={
   // JOACĂ: povestea, multiplayer (încă nu), nivelurile tale
   joaca:[
     {label:'POVESTE',act:()=>newGame()},
-    {label:'MULTIPLAYER',off:()=>true,act:()=>{}},
+    {label:'MULTIPLAYER',off:()=>!CLOUD.on,act:()=>mpOpen()},
     {label:'NIVELURILE MELE',act:()=>openMine()},
     {label:'ÎNAPOI',act:()=>menuBack()}],
   news:[
@@ -67,6 +67,7 @@ const MENU={
 const mainIx=l=>Math.max(0,MENU.main.findIndex(it=>it.label===l));
 // CHANGELOG: ce aduce fiecare versiune, cea mai nouă prima
 const NEWS=[
+  {t:'VERSIUNEA 1.5',cats:[{c:'MULTIPLAYER',items:['Cursă online: până la 4 jucători, pe același nivel','Faci o cameră și le dai prietenilor codul de 4 litere','Fiecare curcan are culoarea lui și numele deasupra capului','Gazda alege nivelul și pornește cursa: 3, 2, 1, START!','Cine ajunge primul la final câștigă; la sfârșit, clasamentul']},{c:'ÎNCURCĂTURI',items:['Sari pe capul altuia: e turtit și amețit','Pana de foc îl arde, cea de gheață îl îngheață','Rafala aviatorului îl aruncă înapoi','Cine e lovit pierde puterea și timp, dar nu moare']}]},
   {t:'VERSIUNEA 1.4.1',cats:[{c:'MENIU',items:['Meniul principal: doar JOACĂ, EDITOR și SETĂRI','JOACĂ deschide POVESTE, MULTIPLAYER și NIVELURILE MELE','MULTIPLAYER vine în curând']}]},
   {t:'VERSIUNEA 1.4',cats:[{c:'CONT',items:['Îți poți face cont, cu email și parolă','Progresul se salvează în cont și îl ai pe orice calculator','Nivelurile și poveștile tale din editor urcă și ele în cont','Contul e opțional: fără cont joci ca până acum','Un cont nou pornește de la început','Când ieși din cont, revine progresul jucat fără cont']},{c:'MENIU',items:['Butonul LOG IN, sus în dreapta (MY ACCOUNT când ești logat)']},{c:'POVESTE',items:['Povestea de la început apare doar la primul joc']}]},
   {t:'VERSIUNEA 1.3.4',cats:[{c:'POVESTE',items:['Un final secret, pentru cine găsește tot','Un achievement secret nou']},{c:'BOSS',items:['Penele de foc îl ard pe Fermierul-Șef','Bară de foc sub inimile boss-ului']},{c:'MECANICI',items:['Mobii aruncați în apă cu rafala dau puncte']},{c:'GRAFICĂ',items:['Nivelurile vechi au pământ și apă până jos','Aviatorul de aur își păstrează geaca','Pagina CONTROALE: tastele ca pe tastatură, pe grupe','Textele se desenează mai repede']},{c:'SUNET',items:['Muzica meniului intră încet']},{c:'REPARAȚII',items:['Ghilimelele se văd în texte','La final de nivel, curcanul strânge aripile','Minor bug fixes']}]},
@@ -98,6 +99,8 @@ function menuBack(){
   else if(G.menu==='pene')bookFade(()=>{playSong('title');openMenu('main',0);});   // ca la ușa cafenelei
   else if(G.menu==='custi'||G.menu==='ach'||G.menu==='news')openMenu('main',0);
   else if(G.menu==='cont')contBack();
+  else if(G.menu==='mp'||G.menu==='mpcode'||G.menu==='lobby'||G.menu==='mpres')mpBack();
+  else if(G.menu==='rpause')pauseClose();
 }
 // Unde stă fiecare buton, în pixeli de joc
 // Insignele de jos, în dreapta recordului: PENE, ACHIEVEMENTS
@@ -112,7 +115,8 @@ function menuRects(){
   if(m==='mine')return mineRects(items);
   if(m==='pene')return bookRects(items);
   if(m==='cont')return contRects(items);
-  const L=m==='main'||m==='joaca'?{w:112,gap:3,y0:94}:m==='settings'?{w:168,gap:4,y0:76}:m==='pause'?{w:120,gap:5,y0:78}:m==='pene'?{w:96,gap:0,y0:168}:m==='custi'?{w:96,gap:0,y0:186}:m==='news'?{w:96,gap:0,y0:204}:{w:96,gap:0,y0:156};
+  if(m==='mp'||m==='mpcode'||m==='lobby'||m==='mpres')return mpRects(items);
+  const L=m==='main'||m==='joaca'?{w:112,gap:3,y0:94}:m==='settings'?{w:168,gap:4,y0:76}:m==='pause'||m==='rpause'?{w:120,gap:5,y0:78}:m==='pene'?{w:96,gap:0,y0:168}:m==='custi'?{w:96,gap:0,y0:186}:m==='news'?{w:96,gap:0,y0:204}:{w:96,gap:0,y0:156};
   return items.map((it,i)=>it.badge?Object.assign({it},it.badge==='ach'?achBadgeRect():it.badge==='news'?newsBadgeRect():it.badge==='cont'?contBadgeRect():it.badge==='custi'?cageBadgeRect():goldBadgeRect())
     :{it,x:W/2-L.w/2,y:it.label==='ÎNAPOI'?BACK_Y:L.y0+i*(h+L.gap),w:L.w,h});
 }
@@ -136,6 +140,7 @@ function menuKey(code){
   else if(code==='Enter'||code==='Space')menuPick(G.sel);
   else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].slider){volStep(MENU[G.menu][G.sel],code==='ArrowLeft'?-1:1,false);sfx.tick();}
   else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].val)menuPick(G.sel);
+  else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].lr&&!(MENU[G.menu][G.sel].off&&MENU[G.menu][G.sel].off())){MENU[G.menu][G.sel].lr(code==='ArrowLeft'?-1:1);sfx.tick();}
   else if(code==='Escape'||code==='Backspace')menuBack();
 }
 

@@ -52,7 +52,8 @@ function drawWorld(){pm();
   drawTrash(cx);   // gunoaiele aruncate de ratoni
   drawBoss(cx);
   drawKeys(cx);
-  drawPlayer(cx);if(!night)drawLucky(cx);   // pana norocoasă
+  drawRemotes(cx);   // ceilalți jucători, sub curcanul tău
+  drawPlayer(cx);drawRaceSelf(cx);if(!night)drawLucky(cx);   // pana norocoasă
   if(!night)for(const it of items)if(it.ghost)drawItem(it);   // din traistă: în fața curcanului
   // Decorul de pe sol stă în fața personajelor
   if(theme.farm)drawGroundDecor(cx,theme,tx=>grid[12][tx]==='G'&&grid[11][tx]==='.'&&tileAt(tx-1,12)!=='.'&&tileAt(tx+1,12)!=='.');
@@ -75,7 +76,7 @@ function drawWorld(){pm();
     drawCoins();drawGolds(cx);drawLucky(cx);
   }
   pm('dNOA');
-  for(const f of feathers){
+  for(const f of feathers.concat(mpFeathers)){
     // Ușoară fluturare în zbor
     const img=(f.ice?FEATHER_ICE:FEATHER)[(f.t>>2)%2?'B':'A'][f.dir>0?'r':'l'];
     ctx.globalAlpha=clamp((FEATHER_RANGE-f.dist)/28,0.35,1);
@@ -95,6 +96,7 @@ function drawWorld(){pm();
   if(theme.snow&&!inRoom())drawSnowfall();
   // Textele plutitoare: litere mici, puțin transparente
   ctx.globalAlpha=0.75;for(const p of popups){const s=String(p.s).toUpperCase(),x=Math.round(p.x-cx-tinyW(s)/2),y=Math.round(p.y);tinyTxt(s,x+1,y+1,'#000');tinyTxt(s,x,y,p.c);}ctx.globalAlpha=1;
+  drawRemoteTags(cx);
   if(cafe)drawCafeHints(cx);
   drawCageHint(cx);drawRestHint(cx);
   if(TEST&&G.showHB)drawHitboxes(cx);

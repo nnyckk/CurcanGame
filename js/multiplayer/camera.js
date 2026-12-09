@@ -40,11 +40,11 @@ function mpLayout(){
   const m=G.menu,L={x:Math.round(W/2-MP_FW/2)};let y=0;
   if(m==='mp'){L.b=[0,19];y=34;}
   else if(m==='mpcode'){L.field=0;y=31;L.msg=y+2;L.go=y+14;y=L.go+15;}
-  else if(m==='lobby'){L.rows=0;y=4*12;L.lvl=y+4;L.msg=L.lvl+19;L.go=L.msg+12;y=L.go+15;}
+  else if(m==='lobby'){L.code=0;L.rows=24;y=L.rows+4*12;L.lvl=y+4;L.msg=L.lvl+19;L.go=L.msg+12;y=L.go+15;}
   else if(m==='mpres'){L.rows=0;y=4*12;L.msg=y+2;L.go=y+14;y=L.go+15;}
   if(m==='mp'){L.msg=y+2;y+=10;}
   const pad=8,dy=Math.round((44+BACK_Y-4)/2-(y-pad*2)/2-pad);L.top=-pad+dy;L.bot=y+pad+dy;
-  for(const k of ['field','msg','go','rows','lvl'])if(L[k]!=null)L[k]+=dy;if(L.b)L.b=L.b.map(v=>v+dy);
+  for(const k of ['field','msg','go','rows','lvl','code'])if(L[k]!=null)L[k]+=dy;if(L.b)L.b=L.b.map(v=>v+dy);
   return L;
 }
 function mpRects(items){
@@ -55,15 +55,17 @@ function mpRects(items){
     :it.go?{it,x:L.x,y:L.go,w:MP_FW,h:15}
     :{it,x:L.x,y:L.b[bi++],w:MP_FW,h:15});
 }
-const mpTitle=()=>({mp:'MULTIPLAYER',mpcode:'INTRĂ ÎN CAMERĂ',lobby:'CAMERA '+MP.code,mpres:'CLASAMENT'}[G.menu]);
+const mpTitle=()=>({mp:'MULTIPLAYER',mpcode:'INTRĂ ÎN CAMERĂ',lobby:'CAMERA',mpres:'CLASAMENT'}[G.menu]);
 function drawMpPage(){
   const L=mpLayout(),m=G.menu;
   txtCute(mpTitle(),W/2,14,3,'#e8323e','#000000');
   uiBox(L.x-12,L.top,MP_FW+24,L.bot-L.top);
-  if(m==='lobby'){   // cei din cameră
+  if(m==='lobby'){   // codul, apoi cei din cameră
+    txt('CODUL:',W/2-4,L.code+4,'#8a84a8',1,'r',null);txt(MP.code,W/2+2,L.code,'#ffd23f',2,'l','#000');
+    ctx.fillStyle='#2e2a48';ctx.fillRect(L.x,L.code+18,MP_FW,1);
     const ids=Object.keys(MP.players).sort((a,b)=>MP.players[a].col-MP.players[b].col);
     for(let i=0;i<MP_MAX;i++){const y=L.rows+i*12,uid=ids[i],pl=uid&&MP.players[uid];
-      if(!pl){txt('—',L.x+12,y+2,'#4a4466',1,'l',null);continue;}
+      if(!pl){txt('LOC LIBER',L.x+14,y+1,'#4a4466',1,'l',null);continue;}
       ctx.fillStyle=MP_COLS[pl.col]||'#ffffff';ctx.fillRect(L.x+2,y+1,7,7);
       txt(pl.name,L.x+14,y+1,uid===mpMe()?'#ffffff':'#d8e4f0',1,'l',null);
       if(uid===MP.host)txt('GAZDĂ',L.x+MP_FW-2,y+1,'#ffd23f',1,'r',null);}
@@ -71,9 +73,10 @@ function drawMpPage(){
   if(m==='mpres'){   // locul, numele, timpul
     MP.res.forEach((o,i)=>{const y=L.rows+i*12;txt(String(i+1),L.x+2,y+1,i?'#d8e4f0':'#ffd23f',1,'l',null);
       ctx.fillStyle=o.col;ctx.fillRect(L.x+12,y+1,5,7);txt(o.name,L.x+22,y+1,'#ffffff',1,'l',null);
-      txt(o.fin!=null?raceTime(o.fin):'—',L.x+MP_FW-2,y+1,o.fin!=null?'#7fff7f':'#8a84a8',1,'r',null);});
+      txt(o.fin!=null?raceTime(o.fin):'-',L.x+MP_FW-2,y+1,o.fin!=null?'#7fff7f':'#8a84a8',1,'r',null);});
   }
   if(MP.msg&&L.msg!=null)txt(MP.msg,W/2,L.msg,MP.msg==='...'?'#7fff7f':'#ff6a72',1,'c','#000');
+  else if(m==='lobby'&&mpCount()<2){const t='AȘTEAPTĂ ÎNCĂ UN JUCĂTOR';tinyTxt(t,Math.round(W/2-tinyW(t)/2),L.msg+2,'#9fe8ff');}   // singur: de ce nu pornește
   contPlace();
 }
 // Nivelul ales: gazda îl schimbă cu ← →

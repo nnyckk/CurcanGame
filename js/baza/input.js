@@ -12,17 +12,17 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=0;});
 // Controale: ← → merge, SPACE sare, X fuge
-const inLeft=()=>keys.ArrowLeft||touch.left;
-const inRight=()=>keys.ArrowRight||touch.right;
-const inJump=()=>keys.Space||touch.jump;
-const inRun=()=>keys.KeyX||touch.run;
-const jumpPressed=()=>pressed.Space||pressed.TouchJump;
+const inLeft=()=>!mpLock()&&(keys.ArrowLeft||touch.left);
+const inRight=()=>!mpLock()&&(keys.ArrowRight||touch.right);
+const inJump=()=>!mpLock()&&(keys.Space||touch.jump);
+const inRun=()=>!mpLock()&&(keys.KeyX||touch.run);
+const jumpPressed=()=>!mpLock()&&(pressed.Space||pressed.TouchJump);
 // ↑: intri / ieși din cafeneaua din nivelul bonus
-const upPressed=()=>pressed.ArrowUp||pressed.KeyW||pressed.TouchUp;
+const upPressed=()=>!mpLock()&&(pressed.ArrowUp||pressed.KeyW||pressed.TouchUp);
 // ↓ în aer: lovitura în pământ
-const downPressed=()=>pressed.ArrowDown||pressed.KeyS||pressed.TouchDown;
+const downPressed=()=>!mpLock()&&(pressed.ArrowDown||pressed.KeyS||pressed.TouchDown);
 // O apăsare scurtă pe X aruncă o pană de foc
-const firePressed=()=>pressed.KeyX||pressed.TouchRun;
+const firePressed=()=>!mpLock()&&(pressed.KeyX||pressed.TouchRun);
 const startPressed=()=>pressed.Enter||pressed.Space||pressed.TouchJump||pressed.Tap;
 // Butoanele de atingere: doar pe telefon / tabletă, nu pe desktop cu ecran tactil
 const TOUCH_DEV=matchMedia('(pointer: coarse)').matches&&matchMedia('(hover: none)').matches;

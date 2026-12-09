@@ -2,6 +2,7 @@
 // ===== DESEN: HUD =====
 const KEY_PIX=[".lgd.","lg.gd","lg.gd",".ggd.","..g..","..gdd","..g..","..gd."];   // cheia mică din HUD
 function drawHUD(){
+  if(G.race){drawRaceHUD();return;}   // cursa: timpul și clasamentul
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,0,W,15);
   ctx.drawImage(headImg(),6,3);txt('X'+G.lives,16,4,'#fff');
   ctx.drawImage(COIN,40,2);txt('X'+pad(G.coins,2),54,4,'#ffd23f');

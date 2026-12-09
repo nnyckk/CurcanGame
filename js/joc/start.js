@@ -17,7 +17,7 @@ function toIntro(first){
 }
 // quiet = doar pregătește nivelul, fără muzică
 function startLevel(quiet){
-  const def=LEVELS[G.level],m=def.build();if(m.grid.length===ROWS)deepRows(m);   // nivel vechi: fără rânduri copiate jos
+  const def=LEVELS[G.level],m=def.build();if(m.grid.length===ROWS)deepRows(m);if(G.race)raceStrip(m);   // nivel vechi: fără rânduri copiate jos
   grid=m.grid;cols=m.w;topRow=m.tall?-SKY_ROWS:0;botRow=m.grid.length;cam.y=0;   // sus: doar în nivelurile înalte (editorul îl pune și el)
   theme=THEMES[def.theme];tiles=getTiles(def.theme);bg=getBG(def.theme);goal=m.goalDef;if(goal){goal.hit=-1;goal.best=0;goal.bell=false;goal.swing=0;}
   enemies=m.ents.map(d=>makeEnemy(d.type,d.x,d.y));raccTrash=[];boxMap=new Map((m.boxes||[]).map(b=>[b[0]+','+b[1],b]));   // ce iese din blocuri   // raccTrash: gunoaiele ratonilor

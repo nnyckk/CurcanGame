@@ -13,6 +13,7 @@ function throwFeather(){
   // Mai rapidă decât curcanul
   const sp=6+Math.max(0,p.vx*d)*0.5;
   feathers.push({x:d>0?p.x+p.w-2:p.x-8,y:p.y+10,w:10,h:4,vx:d*sp,dir:d,dist:0,t:0,ice:!!p.ice});
+  if(G.race){const f=feathers[feathers.length-1];mpEmit({k:f.ice?'ice':'fire',x:Math.round(f.x),y:Math.round(f.y),vx:Math.round(f.vx*100)/100,dir:f.dir});}   // o văd și ceilalți
   if(p.ice){sfx.fwipIce();frostBreath(6);}else sfx.fwip();   // cu un puf de abur mai mare la aruncare
 }
 function puffFeather(f){

@@ -16,6 +16,7 @@ function drawTitle(){
   if(THEMES[0].farm)drawGroundDecor(fc,THEMES[0],()=>true);   // în fața personajelor
   if(G.menu==='settings'){txtCute('SETĂRI',W/2,40,3,'#e8323e','#000000');drawMenuButtons();return;}
   if(G.menu==='cont'){drawContPage();drawMenuButtons();return;}
+  if(G.menu==='mp'||G.menu==='mpcode'||G.menu==='lobby'||G.menu==='mpres'){drawMpPage();drawMenuButtons();return;}
   if(G.menu==='controls'){txtCute('CONTROALE',W/2,20,3,'#e8323e','#000000');drawControls();drawMenuButtons();return;}
   if(G.menu==='custi'){txtCute('CURCANI PRINȘI',W/2,30,3,'#e8323e','#000000');drawCageInfo();drawMenuButtons();return;}
   if(G.menu==='news'){txtCute('CHANGELOG',W/2,14,3,'#e8323e','#000000');drawNewsInfo();drawMenuButtons();return;}
@@ -44,6 +45,7 @@ function drawMenuButtons(){
     const on=i===G.sel,it=b.it,ty=b.y+4;
     if(b.hidden)return;
     if(it.field){drawContField(b,it);return;}   // pagina contului
+    if(it.mplvl){drawMpLevel(b,it,on);return;}   // camera: nivelul ales
     if(it.go||it.link){drawContBtn(b,it,on);return;}
     if(it.badge==='eye'){drawContEye(b,i===G.hover);return;}
     if(it.badge==='arrow'){drawMineArrow(b,it.scroll,i===G.hover);return;}

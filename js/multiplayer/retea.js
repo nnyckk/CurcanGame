@@ -1,6 +1,6 @@
 'use strict';
 // ===== MULTIPLAYER: rețeaua (Firebase Realtime Database) =====
-// rooms/{COD}: host, created, state (lobby|count|done), level, start; players, pos, fin, ev
+// rooms/{COD}: host, created, meta {state (lobby|count|done), level, start}; players, pos, fin, ev
 const MP_MAX=4,MP_SEND=6,MP_OLD=7200000,MP_ABC='ABCDEFGHJKLMNPRSTUVWXYZ';   // fără I, O, Q
 const MP_COLS=['#ff5a5a','#4aa8ff','#5adc5a','#ffd23f'];   // roșu, albastru, verde, galben
 const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},msg:'',busy:false,offs:[],res:[]};
@@ -27,7 +27,7 @@ async function mpCreate(){
   await mpLoad();const me=mpMe(),name=mpName();
   for(let n=0;n<10;n++){
     const code=mpCode(),ref=MP.db.ref('rooms/'+code),now=mpNow();
-    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,state:'lobby',level:'ferma',start:0,players:{[me]:{name,col:0}}};},undefined,false);
+    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,meta:{state:'lobby',level:'ferma',start:0},players:{[me]:{name,col:0}}};},undefined,false);
     if(r.committed){mpEnter(code);return;}
   }
   throw {code:'mp-busy'};
@@ -37,7 +37,7 @@ async function mpJoin(code){
   if(!r||!r.host||mpNow()-(r.created||0)>=MP_OLD)throw {code:'mp-none'};
   const pl=r.players||{};
   if(!pl[me]){
-    if(r.state!=='lobby')throw {code:'mp-started'};
+    if(!r.meta||r.meta.state!=='lobby')throw {code:'mp-started'};
     if(Object.keys(pl).length>=MP_MAX)throw {code:'mp-full'};
     const used=Object.values(pl).map(p=>p.col);
     await ref.child('players/'+me).set({name:mpName(),col:[0,1,2,3].find(c=>!used.includes(c))});
@@ -51,9 +51,8 @@ function mpEnter(code){
   const on=(path,ev,fn)=>{const r=ref.child(path);r.on(ev,fn);MP.offs.push(()=>r.off(ev,fn));};
   on('host','value',s=>{const h=s.val();if(!h){mpGone('CAMERA S-A ÎNCHIS');return;}MP.host=h;
     if(h===me&&!MP.hostDc){MP.hostDc=true;ref.onDisconnect().remove();}});   // gazda pleacă: camera dispare
-  on('level','value',s=>{MP.level=s.val()||'ferma';});
-  on('start','value',s=>{MP.start=s.val()||0;});
-  on('state','value',s=>{const st=s.val();if(!st||!MP.code)return;const old=MP.state;MP.state=st;mpState(st,old);});
+  on('meta','value',s=>{const v=s.val();if(!v||!MP.code)return;MP.level=v.level||'ferma';MP.start=v.start||0;   // toate odată: starea, nivelul, ora
+    const old=MP.state;MP.state=v.state;mpState(v.state,old);});
   on('players','value',s=>{MP.players=s.val()||{};if(MP.code&&!MP.players[me])mpGone('CAMERA S-A ÎNCHIS');});
   on('fin','value',s=>{MP.fin=s.val()||{};});
   on('pos','child_added',s=>remSnap(s.key,s.val()));
@@ -86,10 +85,10 @@ function mpState(st,old){
   else if(st==='lobby'&&old!=='lobby'){if(G.race){raceStop();G.state='title';stopSong();playSong('title');}openLobby();}
 }
 // Gazda
-const mpSetLevel=id=>{if(mpIsHost())MP.ref.update({level:id});};
-const mpGo=()=>{if(mpIsHost())MP.ref.update({state:'count',start:mpNow()+4000,fin:null,ev:null,pos:null});};
-const mpEndRace=()=>{if(mpIsHost())MP.ref.update({state:'done'});};
-const mpToLobby=()=>{if(mpIsHost())MP.ref.update({state:'lobby'});};
+const mpSetLevel=id=>{if(mpIsHost())MP.ref.child('meta/level').set(id);};
+const mpGo=()=>{if(mpIsHost())MP.ref.update({'meta/state':'count','meta/start':mpNow()+4000,fin:null,ev:null,pos:null});};
+const mpEndRace=()=>{if(mpIsHost())MP.ref.child('meta/state').set('done');};
+const mpToLobby=()=>{if(mpIsHost())MP.ref.child('meta/state').set('lobby');};
 // Jucătorul
 function mpSendPose(s){if(MP.ref)MP.ref.child('pos/'+mpMe()).set(s);}
 function mpFinish(ms){if(MP.ref)MP.ref.child('fin/'+mpMe()).set(ms);}

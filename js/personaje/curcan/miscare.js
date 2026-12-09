@@ -56,6 +56,7 @@ function updatePlayer(){
   if(p.glide){if(p.vy>0)p.vy=Math.min(p.vy,GLIDE_MAX);if(!upC)windWisp(p);}
   p.gT=p.glide?(wasG?p.gT+1:0):0;
   const wasAir=!p.onGround,vyB=p.vy;
+  if(G.race)raceForce(p);   // cursa: aruncat de rafala altuia
   {const cdx=p.pound?0:currentPush(p);p.vx+=cdx;moveX(p);if(!p.hitWall)p.vx-=cdx;}   // curentul lateral împinge doar la mutare
   moveY(p);
   if(p.onGround)p.glide=false;   // a aterizat: strânge aripile
@@ -92,7 +93,7 @@ function updatePlayer(){
 function poundLand(){
   const p=player;p.pound=0;p.vx=0;p.butt=10;   // rămâne o clipă în fund
   G.shake=Math.max(G.shake,6);sfx.pound();noiseAt(p.x+p.w/2,p.y+p.h,5*TS);
-  if(p.wind&&p.big)windGust(p.x+p.w/2,p.y+p.h);   // aviatorul: rafala de vânt
+  if(p.wind&&p.big){windGust(p.x+p.w/2,p.y+p.h);if(G.race)mpEmit({k:'gust',x:Math.round(p.x+p.w/2),y:Math.round(p.y+p.h),a:raceArea()});}   // aviatorul: rafala de vânt
   for(const s of [-1,1])for(let i=0;i<4;i++)parts.push({x:p.x+p.w/2+s*(3+i*2),y:p.y+p.h-1,vx:s*(0.8+Math.random()*1.4),vy:-0.5-Math.random()*0.9,g:0.05,life:20,max:20,col:'#efe6d6',s:2});
   // Pământul crăpat de deasupra peșterii se surpă: curcanul continuă în jos, prin gaură
   if(poundHole()){p.pound=-1;p.vy=POUND_VY;p.onGround=false;return;}
