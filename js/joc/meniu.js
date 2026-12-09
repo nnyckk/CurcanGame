@@ -122,7 +122,7 @@ function menuRects(){
 }
 function menuHit(e){
   const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*cv.width-OXV)/KV,y=((e.clientY-r.top)/r.height*cv.height-OYV)/KV;
-  return menuRects().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+  G.ptX=x;return menuRects().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
 function menuPick(i){if(BOOK.tr)return;const it=MENU[G.menu][i];if(it.off&&it.off())return;if(it.bk){bookStep(it.bk);return;}if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.tick();return;}it.act();if(!it.rib)sfx.click();}
 // Mouse-ul peste un buton

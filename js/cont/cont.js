@@ -128,7 +128,7 @@ function drawContPage(){
 }
 // Caseta unui câmp: eticheta, textul scris (parola cu stele) și cursorul
 function drawContField(b,it){
-  const inp=CONT_UI.inputs[it.field],foc=!!inp&&document.activeElement===inp,{x,y,h}=b,w=CONT_FW,eye=it.field==='cp';   // parola: ochiul ocupă capătul
+  const inp=CONT_UI.inputs[it.field],foc=!!inp&&document.activeElement===inp,{x,y,h}=b,eye=it.field==='cp',w=eye?CONT_FW:b.w;   // parola: ochiul ocupă capătul
   txt(it.label,x+1,y-10,foc?'#ffd23f':'#ffffff',1,'l','#000');
   uiBox(x,y,w,h,'#120e20',foc?'#ffd23f':'rgba(255,255,255,0.45)','#1c1730','#0a0814');
   const val=inp?inp.value:'',ch=[...(eye&&!CONT_UI.show?'*'.repeat([...val].length):val)];
