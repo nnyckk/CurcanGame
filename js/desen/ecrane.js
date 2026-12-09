@@ -75,17 +75,34 @@ function drawMenuButtons(){
     if(on)txt('→',b.x-11+((G.t>>4)%2),ty,'#ffffff',1,'l','#000');
   });
 }
-// Pagina CONTROALE: tasta într-o „clapă” în stânga
-const CONTROLS=[['← →','MERGI'],['SPACE','SARI'],['X','ALEARGĂ / TRAGE CU PENE'],['SHIFT','FOLOSEȘTE PUTEREA DIN TRAISTĂ'],['↓','ÎN AER: PICAJ ÎN JOS'],null,['ESC','PAUZĂ ȘI MENIU'],['M','MUZICĂ PORNITĂ/OPRITĂ']];
+// Pagina CONTROALE: tastele desenate ca pe tastatură, estompate
+// Fiecare tastă: [lățime, etichetă]; '' = bara de spațiu, 'shift' = săgeata goală; '+' = împreună
+// Pe grupe (null = linie): mersul, ce faci în joc, meniul; rândul cu două perechi: [[taste,text],[taste,text]]
+const K_SPACE=[44,''];
+const CONTROLS=[[[[13,'←'],[13,'→']],'MERGI'],[[K_SPACE],'SARI'],[[[13,'X']],'ALERGI (ȚII APĂSAT)'],[[[30,''],'+',[13,'↓']],'ÎN AER: PICAJ ÎN JOS'],null,
+  [[[13,'↑']],'INTRI, VORBEȘTI, DESCHIZI COLIVIA'],[[[13,'X']],'TRAGI CU PENE'],[[[30,'shift']],'SCOȚI PUTEREA DIN TRAISTĂ'],null,
+  {two:[[[[23,'ESC']],'PAUZĂ ȘI MENIU'],[[[13,'M']],'MUZICĂ']]}];
+const SHIFT_PIX=["...#...","..#.#..",".#...#.","##...##","..#.#..","..###.."];
+// O tastă (11 px): fața, muchia de jos, contur rotunjit
+function keyCap(x,y,w,label){const P=(px,py,pw,ph,c)=>{ctx.fillStyle=c;ctx.fillRect(px,py,pw,ph);},o='rgba(255,255,255,0.32)';
+  P(x+1,y,w-2,1,o);P(x,y+1,1,9,o);P(x+w-1,y+1,1,9,o);P(x+1,y+10,w-2,1,o);
+  P(x+1,y+1,w-2,7,'rgba(255,255,255,0.12)');P(x+1,y+8,w-2,2,'rgba(0,0,0,0.3)');P(x+1,y+1,w-2,1,'rgba(255,255,255,0.1)');
+  ctx.globalAlpha=0.75;
+  if(label==='shift')icon(SHIFT_PIX,x+Math.round(w/2)-3,y+1,'#ffffff');
+  else if(label)txt(label,x+Math.round((w-([...label].length*6-1))/2),y+1,'#ffffff',1,'l',null);
+  ctx.globalAlpha=1;}
+// Tastele unui rând, de la kx
+function drawKeys(keys,kx,y){for(const k of keys){if(k==='+'){ctx.globalAlpha=0.6;txt('+',kx+1,y+2,'#ffffff',1,'l',null);ctx.globalAlpha=1;kx+=9;continue;}keyCap(kx,y,k[0],k[1]);kx+=k[0]+3;}}
 function drawControls(){
-  const x=60,w=280,y0=46;uiBox(x,y0,w,104);
-  let y=y0+8,sys=false;
+  const RH=14,GAP=10,n=CONTROLS.filter(r=>r).length,seps=CONTROLS.length-n,h=7+n*RH-3+seps*GAP+4,w=300,x=Math.round(W/2-w/2);
+  const y0=Math.round((48+BACK_Y-4)/2-h/2);uiBox(x,y0,w,h);   // între titlu și ÎNAPOI
+  let y=y0+7;
   for(const row of CONTROLS){
-    if(!row){ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(x+8,y-3,w-16,1);y+=4;sys=true;continue;}
-    const [k,a]=row,kw=[...k].length*6-1;
-    ctx.fillStyle='#3a3450';ctx.fillRect(x+8,y-2,kw+4,11);txt(k,x+10,y,'#ffffff',1,'l',null);
-    txt(a,x+48,y,sys?'#b8c8d8':'#e8f4ff',1,'l',null);
-    y+=13;
+    if(!row){ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(x+12,y+Math.floor((GAP-RH+11)/2)-1,w-24,1);y+=GAP;continue;}   // linia, între grupe
+    const col=row.two?'#b8c8d8':'#e8f4ff';   // meniul: mai stins
+    if(row.two){row.two.forEach(([k,t],i)=>{const ox=x+14+i*168;drawKeys(k,ox,y);txt(t,ox+k.reduce((s,q)=>s+q[0]+3,0)+6,y+2,col,1,'l',null);});}
+    else{drawKeys(row[0],x+14,y);txt(row[1],x+78,y+2,col,1,'l',null);}
+    y+=RH;
   }
 }
 // Insignele din colțurile de jos, în stilul butoanelor
