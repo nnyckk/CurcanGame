@@ -69,9 +69,9 @@ function avSet(pal){const s={A:spr(AV_TOP.concat(LEG_A),pal),J:spr(AV_TOP.concat
   s.DEAD=mkSprite(AV_TOP.concat(LEG_A).reverse(),pal,false);tkWalk(s,AV_TOP,pal,'big');
   s.GLB=AV_GLIDE.map(r=>spr(r.back,pal));s.GLF=AV_GLIDE.map(r=>spr(r.front,pal));return s;}
 const TKW=avSet(AV_PAL);
-// Aviatorul de aur
-const TKGW=avSet(Object.assign({},AV_PAL,TKG_PAL,{a:'#c8902c',A:'#8a5a14',Y:'#5a3608',e:'#9a6410',E:'#6a4006',i:'#c8902c'}));
-const TKGW_SHEEN=sheenPx(AV_TOP,'.kl');
+// Aviatorul de aur: penele aurii, haina și fularul rămân ale lor
+const TKGW=avSet(Object.assign({},AV_PAL,TKG_PAL,{a:AV_PAL.a,A:AV_PAL.A,c:AV_PAL.c,Y:AV_PAL.Y,e:'#9a6410',E:'#6a4006',i:'#c8902c'}));
+const TKGW_SHEEN=sheenPx(AV_TOP,'.klaAcYSsfFzZQq');   // luciul: doar pe pene
 const tkWind=()=>goldSkinOn()?TKGW:TKW;
 // Rar, o înclinare lină a aripilor
 const AV_BEAT=36,AV_FLAP_T=200;

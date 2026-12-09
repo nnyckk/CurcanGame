@@ -83,7 +83,8 @@ function drawWater(cx){
 // Fundul opac al lacurilor înghețate
 function drawLakeBase(cx){
   const x0=Math.max(0,Math.floor(cx/TS)),x1=Math.min(cols-1,Math.floor((cx+W)/TS));
-  for(let tx=x0;tx<=x1;tx++){if(waterCol(tx))ctx.drawImage(pickVar(tiles.Lv,tx,13),tx*TS-cx,WATER_Y);}
+  ctx.fillStyle='#305f8e';   // sub ecran: tot adâncul
+  for(let tx=x0;tx<=x1;tx++){if(!waterCol(tx))continue;ctx.drawImage(pickVar(tiles.Lv,tx,13),tx*TS-cx,WATER_Y);if(botRow>ROWS)ctx.fillRect(tx*TS-cx,H,TS,(botRow-ROWS)*TS);}
 }
 // Iazul fermei
 function drawPond(cx,s,e){

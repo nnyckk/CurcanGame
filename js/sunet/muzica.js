@@ -107,7 +107,10 @@ const SONG_GAIN={tale:1.1,title:1.29,main:1.28,night:1.01,winter:1.21,cafe:0.75,
 for(const k in SONG_GAIN)SONGS[k].gain=SONG_GAIN[k];
 const seq={song:null,step:0,next:0,pending:null};
 const SFX_JINGLE=0.46;   // jingle-urile pe sunete: cât muzica (0.32 față de 0.7)
-function playSong(n){if(!AC){seq.pending=n;return;}seq.song=SONGS[n];seq.step=0;seq.next=AC.currentTime+0.06;}
+// Meniul principal: muzica intră încet
+const MUS_FADE=2.5;
+function musicFade(d){const g=fadeG.gain,t=AC.currentTime;g.cancelScheduledValues(t);if(d>0){g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+d);}else g.setValueAtTime(1,t);}
+function playSong(n){if(!AC){seq.pending=n;return;}musicFade(n==='title'?MUS_FADE:0);seq.song=SONGS[n];seq.step=0;seq.next=AC.currentTime+0.06;}
 function stopSong(){seq.song=null;seq.pending=null;}
 function sched(){
   if(!AC||!seq.song)return;

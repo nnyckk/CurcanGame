@@ -31,7 +31,7 @@ function updateFeathers(){
     // În cafenea, pana se stinge la pereți
     if(inCafe()&&(f.x<cafe.a*TS+CAFE_L||f.x+f.w>cafe.a*TS+CAFE_R)){puffFeather(f);continue;}
     // Boss-ul: pana de gheață îl brumează
-    if(bossFighting()&&overlap(f,boss)){if(f.ice)bossIceHit();puffFeather(f);continue;}
+    if(bossFighting()&&overlap(f,boss)){if(f.ice)bossIceHit();else bossFireHit(f.dir);puffFeather(f);continue;}
     for(const e of enemies){
       if(!e.active||e.dead||e.remove||e.sink||offstage(e)||moleSafe(e)||!overlap(f,e))continue;
       if(f.ice){if(!e.frozen)achFreeze();freeze(e);}   // pana de gheață îngheață

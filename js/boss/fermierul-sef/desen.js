@@ -142,7 +142,8 @@ function drawBossBar(){
   const b=boss;if(!b||b.st==='wait'||(b.st==='intro'&&b.t<40)||G.talk||b.st==='gone'||(b.st==='dead'&&b.t>70))return;
   const frost=b.st==='frozen'?BOSS_ICE_HITS:b.ice,lost=b.lostT||0,sh=lost>24?((lost>>1)%2?1:-1):0;
   const w=180,x=W/2-w/2+sh,y=24,P=(px,py,pw,ph,c)=>{ctx.fillStyle=c;ctx.fillRect(px,py,pw,ph);};
-  uiBox(x,y,w,frost?31:26);
+  const burn=b.st==='frozen'?0:b.fire||0;   // pârlit de penele de foc
+  uiBox(x,y,w,26+(frost?5:0)+(burn?5:0));
   txt('FERMIERUL-ȘEF',x+w/2,y+4,'#ffd23f',1,'c',null);
   const bx=x+5,by=y+14,sw=56,gap=1,bh=8;   // 3 segmente de 56 px, lipite
   P(bx-1,by-1,sw*3+gap*2+2,bh+2,'#0a0610');   // conturul barei
@@ -153,4 +154,6 @@ function drawBossBar(){
     else if(i===b.hp&&lost>24){if((lost>>2)%2)fill(sw,'#ffffff','#ffffff','#ffd0d0');else fill(sw,'#ff7a80','#e8323e','#a01822');}
     else if(i===b.hp&&lost>0)fill(Math.round(sw*lost/24),'#ffffff','#ffd0d0','#ff9aa0');}   // se golește spre stânga
   if(frost)for(let i=0;i<BOSS_ICE_HITS;i++)P(bx+i*17,y+25,15,2,i<frost?'#bfe8ff':'#3a3450');
+  // Bara de foc: câte o liniuță pe pană, până pierde o inimă
+  if(burn){const fy=y+25+(frost?5:0),fl=(G.t>>3)%2;for(let i=0;i<BOSS_FIRE_HITS;i++)P(bx+2+i*14,fy,12,2,i<burn?(i===burn-1&&fl?'#ffe040':'#ffb02a'):'#3a3450');}
 }

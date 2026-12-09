@@ -44,14 +44,14 @@ function updatePlay(){
   if(!TEST&&!inCafe()&&G.frame%60===0){G.time--;   // în cafenea timpul stă pe loc
     if(G.time===100){sfx.hurry();popup('GRĂBEȘTE-TE!',player.x+5,player.y-12,'#ff6060');}
     if(G.time<=0){G.time=0;die('time');return;}}
-  updatePlats();
-  updatePlayer();
+  pm();updatePlats();
+  updatePlayer();pm('uJUC');
   // Nivelul din editor (și 1, 2): perete nevăzut la capătul drumului
   {const dl=LEVELS[G.level];if(dl.L&&!inRoom()){const mx=dl.L.w*TS-player.w;if(player.x>mx){player.x=mx;player.vx=0;}}}
   // După restaurant: perete nevăzut, la marginea ecranului
   if(goal&&goal.type==='restaurant'&&!inRoom()){const mx=camMax()+W-2-player.w;if(player.x>mx){player.x=mx;player.vx=0;}}
   if(G.state!=='play'){updateFx();return;}
-  updateUnder();
+  updateUnder();pm();
   if(cafe){updateCafe();const d=cafeAction();
     if(d&&upPressed()){if(d==='cups')cupsStart(cafe);else if(d==='talk'){if(cafe.game==='cups')cupsTalk(cafe);else if(cafe.game==='blocks')notesTalk(cafe);else if(cafe.game==='mouse')mouseTalk(cafe);else if(cafe.game==='hotcold')hotTalk(cafe);else openTalk([cafeLine()]);}else{G.doorT=DOOR_T;G.doorTo=d;player.vx=0;sfx.bell();}}}
   for(const e of enemies){
@@ -85,7 +85,7 @@ function updatePlay(){
   enemies=enemies.filter(e=>!e.remove);
   updateTrash();   // gunoaiele aruncate de ratoni
   if(boss){updateBoss();bossArenaBounds();enemies=enemies.filter(e=>!e.remove);}
-  updateIce();
+  pm('uMOB');updateIce();
   updateFeathers();
   for(const c of coins){if(c.taken)continue;if(overlap(player,{x:c.x-5,y:c.y-6,w:10,h:12})){c.taken=true;addCoin(c.x,c.y);sparkle(c.x,c.y);}}
   updateGolds();
@@ -109,7 +109,7 @@ function updatePlay(){
     if(goal.type==='sign'){gateTrack();if(player.x+player.w>goal.x*TS+34){gateScore();luckyBreak();levelClear(false);}}   // poarta: cât de sus treci
     else if(goal.type==='restaurant'&&restAtDoor()&&upPressed())levelClear(true);   // intri doar cu sus
   }
-  updateFx();updateCam();
+  pm();updateFx();pm('uFX');updateCam();
 }
 function updateDying(){
   G.stateT++;
@@ -160,6 +160,7 @@ function updateWin(){
   if(G.stateT>120&&startPressed()){
     if(EDIT){edStop();return;}   // editorul: înapoi la desenat
     if(TEST){G.cp=null;startLevel();return;}   // în modul de test nu există meniu
+    if(!own&&secretEndOK()){taleStart(TALE_END);return;}   // finalul secret
     G.state='title';stopSong();playSong('title');}
 }
 function toggleMusic(){G.music=!G.music;if(G.music&&!G.musVol)G.musVol=VOL_DEF;saveSettings();applyAudio();}   // M: pornită cu volum 0 = treapta obișnuită

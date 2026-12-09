@@ -9,7 +9,7 @@ U:"HHHHHHE",V:"HHHHHA4",W:"HHHLLLA",X:"HHA4AHH",Y:"HHA4444",Z:"V12488V",
 a:"00E1FHF",b:"GGMPHHU",c:"00EGGHE",d:"11DJHHF",e:"00EHVGE",f:"698S888",g:"00FHHF1E",h:"GGMPHHH",i:"40C444E",j:"20622IC",
 k:"GGIKOKI",l:"C44444E",m:"00QLLHH",n:"00MPHHH",o:"00EHHHE",p:"00UHHUGG",q:"00FHHF11",r:"00MPGGG",s:"00FGE1U",t:"88S8896",
 u:"00HHHJD",v:"00HHHA4",w:"00HHLLA",x:"00HA4AH",y:"00HHHF1E",z:"00V248V","ı":"00C444E",
-">":"8421248","<":"248G842","'":"4480000","+":"044V440","(":"2488842",")":"8422248","→":"042V240","←":"048V840","↑":"4EL4444","↓":"4444LE4"
+">":"8421248","<":"248G842","'":"4480000","+":"044V440","(":"2488842",")":"8422248","→":"042V240","←":"048V840","↑":"4EL4444","↓":"4444LE4","„":"00000AK","”":"AAK0000"   // ghilimele
 };
 const DIA={'Ă':['A',1],'Â':['A',2],'Î':['I',2],'Ș':['S',3],'Ş':['S',3],'Ț':['T',3],'Ţ':['T',3],'É':['E',4],'ă':['a',5],'â':['a',6],'î':['ı',6],'ș':['s',3],'ş':['s',3],'ț':['t',3],'ţ':['t',3],'é':['e',7]};   // É, é: din MesoCafé
 function txtChar(g,chr,x,y,sc){
@@ -32,7 +32,7 @@ function glyphImg(chr,col,sc){const k=chr+'|'+col+'|'+sc;let c=GLYPHS.get(k);if(
 function txtRaw(g,s,x,y,col,sc){
   g.fillStyle=col;
   let fast=OPAQUE.test(col)&&sc>0&&sc%1===0&&x%1===0&&y%1===0&&g.globalCompositeOperation==='source-over';
-  if(fast){const t=g.getTransform();fast=t.a===1&&t.b===0&&t.c===0&&t.d===1&&t.e%1===0&&t.f%1===0;}
+  if(fast){const t=g.getTransform();fast=t.a===t.d&&t.a%1===0&&t.a>0&&t.b===0&&t.c===0&&t.e%1===0&&t.f%1===0&&(t.a===1||!g.imageSmoothingEnabled);}   // și la mărire întreagă
   for(const chr of s){
     if(fast){if(chr!==' ')g.drawImage(glyphImg(chr,col,sc),x,y-3*sc);}else txtChar(g,chr,x,y,sc);
     x+=6*sc;

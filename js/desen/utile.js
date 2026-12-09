@@ -8,6 +8,7 @@ function glowImg(r,rgb,a){const k=r+'|'+rgb+'|'+a;let c=GLOW_CACHE.get(k);if(c)r
   gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(0.45,`rgba(${rgb},${al*0.35})`);gr.addColorStop(1,`rgba(${rgb},0)`);
   g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);GLOW_CACHE.set(k,cv);return cv;}
 function glow(x,y,r,rgb,a){
+  if(PERF.on)PERF.g++;   // F3: câte lumini
   r=Math.max(1,Math.round(r));const img=glowImg(r,rgb,Math.round(a*20));
   ctx.globalCompositeOperation='lighter';ctx.drawImage(img,Math.round(x-r),Math.round(y-r));ctx.globalCompositeOperation='source-over';
 }

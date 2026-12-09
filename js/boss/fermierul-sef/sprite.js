@@ -1,7 +1,7 @@
 'use strict';
 // ===== FERMIERUL-ȘEF: desenele și constantele =====
 // Un fermier uriaș, clasic: pălărie de paie
-const BOSS_HP=3,BOSS_H=31,BOSS_Y=12*TS-BOSS_H,BOSS_TIRED=180,BOSS_VULN=300,BOSS_ICE_HITS=10;
+const BOSS_HP=3,BOSS_H=31,BOSS_Y=12*TS-BOSS_H,BOSS_TIRED=180,BOSS_VULN=300,BOSS_ICE_HITS=10,BOSS_FIRE_HITS=12;
 const BOSS_PAL={k:'#1a1020',Y:'#e2b84a',y:'#b88a2a',L:'#f4d878',b:'#6a3a1a',s:'#f0b088',S:'#cc8a62',c:'#e8907a',n:'#e8957a',
   H:'#7a4a24',h:'#5a3418',R:'#c8302a',w:'#ece6d8',D:'#3a5aa8',d:'#28407a',B:'#ffd23f',O:'#5a3418'};
 // 28 × 31, privind spre dreapta

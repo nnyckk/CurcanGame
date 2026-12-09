@@ -57,6 +57,15 @@ const ACH_DRAW={
     artShape(g,inCirc(14,8.5,1.8),c);
     artShape(g,inRect(3,19,25,22),{k:'#0c0a14',f:'#e8ecf4',d:'#9aa0b8'});
   },
+  adevar(g,R){   // cartea deschisă, cu pana de aur pe ea
+    artShape(g,inPoly([[3,9],[14,11],[25,9],[25,22],[14,24],[3,22]]),{k:'#1a0c04',f:'#7a3a1a',l:'#a05a2a',d:'#4a2008'});
+    const paper={f:'#f0e2c0',l:'#fff8e8',d:'#c8b088'};
+    artShape(g,inPoly([[4,8],[13.5,10],[13.5,21],[4,19]]),paper);artShape(g,inPoly([[14.5,10],[24,8],[24,19],[14.5,21]]),paper);
+    R(14,10,1,12,'#8a6a44');for(const y of [12,14,16,18])R(6,y,y===18?4:6,1,'#b09068');   // cotorul, rândurile
+    const s=Math.SQRT1_2,u=(x,y)=>((x-19)-(13-y))*-s,v=(x,y)=>((x-19)+(13-y))*s;
+    artShape(g,(x,y)=>{const a=-u(x,y);return a>=-4&&a<=6&&Math.abs(v(x,y))<=2.4*Math.sin(Math.PI*(a+4)/10);},{k:'#3a2004',f:'#ffd23f',l:'#fff3b0',d:'#d08a10'});
+    for(let y=1;y<27;y++)for(let x=1;x<27;x++){const a=-u(x+0.5,y+0.5);if(Math.abs(v(x+0.5,y+0.5))<=0.5&&a>=-7&&a<=5)R(x,y,1,1,a<-4?'#e0b050':'#fff8e0');}   // tija
+  },
   pene(g,R){   // pana de aur
     const s=Math.SQRT1_2,u=(x,y)=>((x-14)-(y-14))*s,v=(x,y)=>((x-14)+(y-14))*s;
     artShape(g,(x,y)=>{const a=u(x,y);return a>=-5&&a<=10&&Math.abs(v(x,y))<=4.3*Math.sin(Math.PI*(a+5)/15);},{k:'#3a2004',f:'#ffd23f',l:'#fff3b0',d:'#d08a10'});

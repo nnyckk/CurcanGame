@@ -2,9 +2,11 @@
 // ===== SETUP: ecranul, constantele de bază, utilitare =====
 // ?toate: pene, curcani și achievements, toate deblocate (fără să salveze)
 const ALL_OPEN=/[?&]toate\b/.test(location.search);
-const GAME_VERSION='1.3.3';
+const GAME_VERSION='1.3.4';
 // Editorul de niveluri: jocul din editor.html (merge ca modul de test)
 const EDIT=/[?&]edit\b/.test(location.search);
+// ?boss: JOACĂ duce direct la boss, mare și cu foc
+const BOSS_GO=/[?&]boss\b/.test(location.search);
 // Testul din editor: fără cronometru, vieți infinite, salvări separate
 const TEST=EDIT;
 // W: lățimea zonei de joc (variabilă); K: mărirea la care se desenează în buf; KV: mărirea de pe ecran (poate fi x,5); CROP: cât e în plus jos

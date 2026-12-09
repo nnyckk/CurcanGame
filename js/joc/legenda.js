@@ -27,7 +27,7 @@ function bookPaper(g){const {PW,PH}=BK,P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(
 const bookTiny=(g,s,x,y,col)=>{const o=ctx;ctx=g;try{tinyTxt(s,Math.round(x-tinyW(s)/2),y,col);}finally{ctx=o;}};
 // O față de pagină, desenată o dată (se șterge la fiecare deschidere)
 function bookPage(side){
-  const ink=legInk(side),key=side.k+(side.n||'')+(ink?'i':'')+(side.k==='back'?(goldOK()?1:0)+''+(G.goldSkin?1:0):'');let c=BOOK.cache.get(key);if(c)return c;   // ink: încă nescrisă
+  const ink=legInk(side),full=ink&&!LEG_SEEN[legKey(side)],key=side.k+(side.n||'')+(full?'i':ink?'s':'')+(side.end&&sigOn()?'g':'')+(side.k==='back'?(goldOK()?1:0)+''+(G.goldSkin?1:0):'');let c=BOOK.cache.get(key);if(c)return c;   // ink: încă nescrisă
   const {PW,PH}=BK,[cv2,g]=mkCanvas(PW,PH),mid=PW>>1,T=(s,y,col,sc=1)=>txt(s,mid,y,col,sc,'c',null,g);
   bookPaper(g);
   if(side.k==='page'){
@@ -37,8 +37,9 @@ function bookPage(side){
       if(got)g.drawImage(GOLD_PANA,x0+j*12,12);else{g.globalAlpha=0.3;g.drawImage(GOLD_PANA_DIM,x0+j*12,12);g.globalAlpha=1;}}
     g.fillStyle=side.open?'#c8a060':'#e0d0ac';g.fillRect(x0-28,19,22,1);g.fillRect(x0+n*12+1,19,22,1);
     T(lv?'NIVELUL '+levelNum(side.i):'ULTIMA PAGINĂ',32,side.open?BK_RED:'#9a7e5a');
-    if(side.open&&!ink){const rows=bookRows(side.text),y0=bookY0(rows.length),o=ctx;ctx=g;try{rows.forEach((l,j)=>tinyTxt(l,BK_PAD,y0+j*BK_LH,BK_INK));}finally{ctx=o;}   // mărunt, aliniat la stânga
-      if(side.end)T('SFÂRȘIT',PH-34,BK_RED);}
+    if(side.open&&!full){const rows=bookRows(side.text),y0=bookY0(rows.length),o=ctx;ctx=g;try{rows.forEach((l,j)=>tinyTxt(l,BK_PAD,y0+j*BK_LH,BK_INK));}finally{ctx=o;}   // mărunt, aliniat la stânga
+      if(side.end)T('SFÂRȘIT',PH-34,BK_RED);
+      if(side.end&&sigOn()&&!ink){const [sx,sy]=sigPos(side);ctx=g;try{tinyTxt(LEG_SIG,sx,sy,BK_INK);}finally{ctx=o;}}}   // semnătura
     else if(!side.open)bookBlur(g,side.n,side.end?5:7);   // scris șters, de necitit
     bookMargin(g,side);bookTiny(g,'- '+side.n+' -',mid,PH-17,'#9a7a54');
   }else if(side.k==='inside'){   // ex libris
@@ -141,8 +142,12 @@ function bookCoverImg(){
 const LEG_SEEN_KEY=TEST?'curcan_legenda_test':'curcan_legenda';
 let LEG_SEEN={};try{LEG_SEEN=JSON.parse(localStorage.getItem(LEG_SEEN_KEY)||'{}')||{};}catch(e){}
 const legKey=side=>side.end?'_end':LEVELS[side.i].id;
-const legInk=side=>side.k==='page'&&side.open&&!LEG_SEEN[legKey(side)];
-function legSee(side){LEG_SEEN[legKey(side)]=1;if(!GOLD_ALL)try{localStorage.setItem(LEG_SEEN_KEY,JSON.stringify(LEG_SEEN));}catch(e){}}
+// Semnătura lui Moș, după finalul secret
+const LEG_SIG='- MESO, CEL DINTÂI',sigOn=()=>ALL_OPEN||!!MOS.secretEnd;
+const sigNew=side=>side.end&&sigOn()&&!LEG_SEEN._sig;
+const sigPos=side=>[BK.PW-BK_PAD-tinyW(LEG_SIG),bookY0()+bookRows(side.text).length*BK_LH+4];
+const legInk=side=>side.k==='page'&&side.open&&(!LEG_SEEN[legKey(side)]||sigNew(side));
+function legSee(side,sig){LEG_SEEN[sig?'_sig':legKey(side)]=1;if(!GOLD_ALL)try{localStorage.setItem(LEG_SEEN_KEY,JSON.stringify(LEG_SEEN));}catch(e){}}
 // Deschizi pagina PENE DE AUR: cartea închisă, în mijloc
 function openBook(){bookFade(bookOpenNow);}   // întâi se întunecă
 function bookOpenNow(){BOOK.cache.clear();BOOK.s=-1;BOOK.flip=null;BOOK.ink=null;BOOK.after=null;BOOK.parts=[];BOOK.pt=G.t;BOOK.cr=BOOK.cl=0;roomReset();playSong('tale');openMenu('pene',0);}   // muzica poveștii
@@ -227,7 +232,16 @@ function bookTwinkle(side,px){
 // Scrisul nou: literele apar una câte una, cerneala proaspătă e mai deschisă, vârful penei sclipește
 // Textul paginii: scris mărunt, aliniat la stânga
 const BK_LH=10,BK_PAD=18,bookRows=t=>tinyWrap(t,BK.PW-BK_PAD*2),bookY0=()=>54;   // de sus, cu margini largi
+// Doar semnătura e nouă: se scrie singură, sub text
+function bookSigInk(px){
+  const k=BOOK.ink,s=[...LEG_SIG],n=Math.floor((G.t-k.t0)*BK.INK),m=Math.max(0,Math.min(n,s.length)),f=Math.min(m,3),[sx,sy]=sigPos(k.side);
+  const a=s.slice(0,m-f).join(''),b=s.slice(m-f,m).join(''),x=px+sx,y=BK.PY+sy,wa=a?tinyW(a)+1:0;tinyTxt(a,x,y,BK_INK);tinyTxt(b,x+wa,y,'#9a7650');
+  if(m>0){const tx=x+wa+(b?tinyW(b):0),ty=y+4;if((G.t>>1)%2)bookStar(tx,ty,1,'#ffd23f');if(G.t%5===0)bookDust(tx-1,tx+1,ty-1,ty,1,0.4,30);}
+  if(n>k.n){if(Math.floor(n/3)>Math.floor(k.n/3))sfx.quill();k.n=n;}
+  if(n>=s.length+20){legSee(k.side,true);BOOK.ink=null;}
+}
 function bookInk(px){
+  if(BOOK.ink.sig){bookSigInk(px);return;}
   const k=BOOK.ink,{PW,PH,PY}=BK,mid=px+(PW>>1),rows=bookRows(k.side.text).map(r=>[...r]),y0=PY+bookY0(rows.length);
   if(k.side.end)rows.push([...'SFÂRȘIT']);
   const total=rows.reduce((s,r)=>s+r.length,0),n=Math.floor((G.t-k.t0)*BK.INK);let left=n,tip=null;
@@ -275,7 +289,7 @@ function drawBook(){bookLayout();
     bookHover();
     if(BOOK.s<0){const cx=bookCoverFlip(0,S);bookShine(cx,PY-5);}
     else{const L=S[2*BOOK.s],R=S[2*BOOK.s+1];bookSpread(gx,L,R);bookCurl(gx+PW,PY+PH,BOOK.cr,1);bookCurl(gx-PW,PY+PH,BOOK.cl,-1);bookTwinkle(L,gx-PW);bookTwinkle(R,gx);if(R.k==='back')bookBackLive(gx);
-      if(!BOOK.ink){const nx=legInk(L)?[L,gx-PW]:legInk(R)?[R,gx]:null;if(nx)BOOK.ink={side:nx[0],px:nx[1],t0:G.t+12,n:0};}
+      if(!BOOK.ink){const nx=legInk(L)?[L,gx-PW]:legInk(R)?[R,gx]:null;if(nx)BOOK.ink={side:nx[0],px:nx[1],t0:G.t+12,n:0,sig:!!LEG_SEEN[legKey(nx[0])]};}
       if(BOOK.ink)bookInk(BOOK.ink.px);
       if(G.t%45===0)bookDust(gx-PW+10,gx+PW-10,PY+20,PY+PH-10,1,0.25,90);}   // praf în lumină
     bookParts();return;}

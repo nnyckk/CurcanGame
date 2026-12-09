@@ -19,12 +19,20 @@ const TINY={A:[".#.","#.#","###","#.#","#.#"],B:["##.","#.#","##.","#.#","##."],
   'Ă':["#.#",".#.","...",".#.","#.#","###","#.#","#.#"],'Â':[".#.","#.#","...",".#.","#.#","###","#.#","#.#"],
   'Î':[".#.","#.#","...",".#.",".#.",".#.",".#.",".#."],
   '!':["#","#","#",".","#"],'?':["##.","..#",".#.","...",".#."],'-':["..","..","##","..",".."],' ':["..",".."],"'":["#","#",".",".","."],J:["..#","..#","..#","#.#",".#."],'.':[".",".",".",".","#"],',':[".",".",".","#","#"],K:["#.#","##.","#..","##.","#.#"],Y:["#.#","#.#",".#.",".#.",".#."],X:["#.#","#.#",".#.","#.#","#.#"],W:["#...#","#...#","#.#.#","##.##","#...#"]};
-Object.assign(TINY,{0:["###","#.#","#.#","#.#","###"],1:[".#","##",".#",".#",".#"],2:["##.","..#",".#.","#..","###"],3:["##.","..#",".#.","..#","##."],4:["#.#","#.#","###","..#","..#"],5:["###","#..","##.","..#","##."],6:[".##","#..","###","#.#","###"],7:["###","..#",".#.",".#.",".#."],8:["###","#.#","###","#.#","###"],9:["###","#.#","###","..#","##."],'+':["...",".#.","###",".#.","..."]});   // cifre pentru texte mici
+Object.assign(TINY,{0:["###","#.#","#.#","#.#","###"],1:[".#","##",".#",".#",".#"],2:["##.","..#",".#.","#..","###"],3:["##.","..#",".#.","..#","##."],4:["#.#","#.#","###","..#","..#"],5:["###","#..","##.","..#","##."],6:[".##","#..","###","#.#","###"],7:["###","..#",".#.",".#.",".#."],8:["###","#.#","###","#.#","###"],9:["###","#.#","###","..#","##."],'+':["...",".#.","###",".#.","..."],':':[".","#",".","#","."],'/':["..#","..#",".#.","#..","#.."]});   // cifre pentru texte mici
 const TINY_UP={'Ă':3,'Â':3,'Î':3};   // accentul stă deasupra rândului
 const tinyW=s=>[...s].reduce((w,ch)=>w+(TINY[ch]||TINY[' '])[0].length+1,0)-1;
+// Literele mici gata desenate (ca la txt)
+const TINY_IMG=new Map();
+function tinyImg(ch,col){const k=ch+'|'+col;let c=TINY_IMG.get(k);if(c)return c;
+  if(TINY_IMG.size>1000)TINY_IMG.clear();const g=TINY[ch]||TINY[' '],[cv2,gg]=mkCanvas(g[0].length,g.length);gg.fillStyle=col;
+  g.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')gg.fillRect(i,j,1,1);});TINY_IMG.set(k,cv2);return cv2;}
 function tinyTxt(s,x,y,col){ctx.fillStyle=col;
+  let fast=OPAQUE.test(col)&&x%1===0&&y%1===0&&ctx.globalCompositeOperation==='source-over';
+  if(fast){const t=ctx.getTransform();fast=t.a===t.d&&t.a%1===0&&t.a>0&&t.b===0&&t.c===0&&t.e%1===0&&t.f%1===0&&(t.a===1||!ctx.imageSmoothingEnabled);}
   for(const ch of s){const g=TINY[ch]||TINY[' '],up=TINY_UP[ch]||0;
-    g.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')ctx.fillRect(x+i,y+j-up,1,1);});x+=g[0].length+1;}}
+    if(fast){if(ch!==' ')ctx.drawImage(tinyImg(ch,col),x,y-up);}
+    else g.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')ctx.fillRect(x+i,y+j-up,1,1);});x+=g[0].length+1;}}
 // Împarte pe rânduri de cel mult max pixeli
 function tinyWrap(s,max){const out=[];let line='';
   for(const w of s.split(' ')){const t=line?line+' '+w:w;if(line&&tinyW(t)>max){out.push(line);line=w;}else line=t;}

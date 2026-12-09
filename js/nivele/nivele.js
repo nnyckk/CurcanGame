@@ -55,6 +55,9 @@ function newMap(w){
   m.done=()=>{const u=m.underDef;for(let y=-SKY_ROWS;y<grid.length;y++)for(let x=0;x<w;x++)if(grid[y][x]==='D'&&!(u&&x>=u.a)&&(y===-SKY_ROWS||(grid[y-1][x]!=='D'&&grid[y-1][x]!=='G')))grid[y][x]='G';return m;};
   return m;
 }
+// Nivelurile vechi: rânduri sub ecran, ca în editor (peștera are fund)
+function deepRows(m){const u=m.underDef,r=edDeepRow(m.grid[ROWS-1]);
+  for(let y=ROWS;y<ROWS+ED_DEEP;y++)m.grid[y]=[...r].map((c,x)=>u&&y>ROWS&&x>=u.a&&x<u.a+u.w?'D':c);}
 // Numărul nivelului i, cum îl vede jucătorul
 const levelNum=i=>LEVELS.slice(0,i+1).filter(d=>!d.bonus&&!d.arena).length;
 const levelTag=i=>LEVELS[i].bonus?'BONUS':String(levelNum(i));

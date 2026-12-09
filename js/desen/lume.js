@@ -1,12 +1,13 @@
 'use strict';
 // ===== DESEN: lumea nivelului =====
-function drawWorld(){
+function drawWorld(){pm();
   const sa=G.shake>0?Math.min(3,1+G.shake/5):0,sh=Math.round((Math.random()-0.5)*2*sa),shy=Math.round((Math.random()-0.5)*2*sa);   // zguduirea: și sus-jos; explozia: până la 3px
   const cq=Math.round((inCafe()?cam.x+sh:clamp(cam.x+sh,0,cols*TS-W))*K)/K,cx=Math.floor(cq),fx=cq-cx;   // zguduirea nu arată marginea hărții
   // În cafenea, camera dinăuntru ține loc de cer și fundal
   const lift=inCafe()?0:Math.round(G.lift||0),vy=(inCafe()?CAFE_VY:-lift)+shy;ctx.save();ctx.translate(0,vy);
   const cyq=inCafe()?0:Math.round(cam.y*K)/K,cy=Math.floor(cyq),fy=cyq-cy;   // camera sus / jos (și în peșteră)
   if(inCafe())drawCafeRoom(cx);else if(inUnder())drawUnderBG(cx,cy);else drawBG(cyq);
+  pm('dBG');
   ctx.translate(-fx,-cy-fy);
   // Noaptea: lumea de joc se desenează pe un canvas separat
   const night=theme.night||inUnder(),main=ctx;   // în peșteră e mereu întuneric
@@ -30,6 +31,7 @@ function drawWorld(){
   // Noaptea, bănuții și power-up-urile luminează
   for(const it of items)if(!it.ghost&&(!night||it.rise>0))drawItem(it);   // din traistă: în față, mai jos
   drawTiles(cx,cafe?()=>drawCafeHouse(cx):null);   // cafeneaua: în fața dealurilor din spate
+  pm('dTER');
   drawScorches(cx);
   for(const e of enemies)drawMoleSink(e,cx);   // cârtița care intră/iese: tăiată la sol
   if(inUnder())drawCaveLife(cx);else drawHoleCracks(cx);   // stalactite, lilieci, pânze / crăpăturile de deasupra peșterii
@@ -57,6 +59,7 @@ function drawWorld(){
   else if(theme.snow&&!inRoom())drawSnowDecor(cx,tx=>grid[12]&&grid[12][tx]==='G'&&grid[11][tx]==='.'&&!'.I'.includes(tileAt(tx-1,12))&&!'.I'.includes(tileAt(tx+1,12)));
   if(!inRoom())drawWater(cx);   // în cafenea și în peșteră nu e apă
   if(lakeLife&&!inRoom())drawLakeLife(cx);   // în peșteră nu sunt pești
+  pm('dPER');
   if(night){
     // Umbra de noapte
     ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,cy,W,VH+32);
@@ -71,6 +74,7 @@ function drawWorld(){
     for(const it of items)if(!(it.rise>0))drawItem(it);
     drawCoins();drawGolds(cx);drawLucky(cx);
   }
+  pm('dNOA');
   for(const f of feathers){
     // Ușoară fluturare în zbor
     const img=(f.ice?FEATHER_ICE:FEATHER)[(f.t>>2)%2?'B':'A'][f.dir>0?'r':'l'];
@@ -95,7 +99,7 @@ function drawWorld(){
   drawCageHint(cx);drawRestHint(cx);
   if(TEST&&G.showHB)drawHitboxes(cx);
   if(inCafe())drawCafeMask(cx);   // nimic din nivel nu se vede în jurul cafenelei
-  ctx.restore();
+  ctx.restore();pm('dFX');
   // Lumea urcată
   // (și în editor, sub rândul 13: ce se vede la dialog)
   const bot=H-lift-cy+shy+(botRow-ROWS)*TS;for(let y=bot;y<VH;y+=TS){const h=Math.min(TS,VH-y);ctx.drawImage(ctx.canvas,0,(bot-TS)*K,W*K,h*K,0,y,W,h);}

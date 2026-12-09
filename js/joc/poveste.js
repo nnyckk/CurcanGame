@@ -9,13 +9,26 @@ const TALE=[
   {img:'img/poveste/05.png',text:'ÎN NOAPTEA ACEEA, MESO A VĂZUT DEPARTE, PE CER, O PANĂ DE AUR STRĂLUCIND. ȘI PENTRU PRIMA DATĂ A AVUT SPERANȚĂ: LEGENDA ERA ADEVĂRATĂ!'},
   {img:'img/poveste/06.png',text:'AȘA CĂ MESO ȘI-A LUAT INIMA ÎN DINȚI... ADICĂ ÎN CIOC, ȘI A FUGIT DE LA FERMĂ, ÎN CĂUTAREA MESOPOTAMIEI.'},
 ];
-for(const f of TALE){f.pic=new Image();f.pic.src=f.img;}
+// Finalul secret: toate penele și toți curcanii
+const TALE_END=[
+  {img:'img/poveste/07.png',text:'ÎN SEARA ACEEA, LA MASA LUNGĂ, MOȘ CURCAN A SCOS O PANĂ DE AUR. „PE ASTA N-AM MAI LĂSAT-O PE DRUM”, A ZIS. „AM PĂSTRAT-O PENTRU TINE.”'},
+  {img:'img/poveste/08.png',text:'CURCANUL DE AUR DIN LEGENDĂ ERA CHIAR EL: PRIMUL MESO, CARE FUGISE DEMULT DE LA ACEEAȘI FERMĂ. EL SCRISESE CARTEA.'},
+  {img:'img/poveste/09.png',text:'MOȘ I-A PRINS PANA ÎN COADĂ LUI MESO. „DE AZI, TU EȘTI CURCANUL DE AUR, FIULE. AI GRIJĂ DE EI.”'},
+];
+for(const f of TALE.concat(TALE_END)){f.pic=new Image();f.pic.src=f.img;}
 const TALE_SPEED=0.5,TALE_FADE=30,TALE_ZOOM=0.0025/60,TALE_BAND=1045/1440;   // zoom: foarte încet; BAND: unde se termină poza în imagine
-function taleStart(){G.state='tale';G.stateT=0;G.taleI=0;G.taleN=0;G.taleOut=0;playSong('tale');}
-function taleEnd(){toIntro(true);stopSong();}
+const taleSet=()=>G.taleSet||TALE;
+function taleStart(set=TALE){G.state='tale';G.stateT=0;G.taleI=0;G.taleN=0;G.taleOut=0;G.taleSet=set;playSong('tale');}
+function taleEnd(){if(taleSet()===TALE_END){secretEndDone();return;}toIntro(true);stopSong();}
+// Final secret: toate penele și toți curcanii
+const secretEndOK=()=>goldOK()&&cageOK();
+function secretEndDone(){G.taleSet=null;
+  if(!MOS.secretEnd){G.goldSkin=true;if(!ALL_OPEN)saveSettings();}   // prima dată: curcanul se face de aur (se scoate din carte)
+  if(!ALL_OPEN){MOS.secretEnd=1;mosSave();}   // ?toate: nu salvează
+  achUnlock('adevar');G.state='title';stopSong();playSong('title');}
 function updateTale(){
-  G.stateT++;const len=[...TALE[G.taleI].text].length,prev=Math.floor(G.taleN);
-  if(G.taleOut>0){if(--G.taleOut===0){if(++G.taleI>=TALE.length){taleEnd();return;}G.taleN=0;G.stateT=0;}return;}   // trecerea prin negru
+  const T=taleSet();G.stateT++;const len=[...T[G.taleI].text].length,prev=Math.floor(G.taleN);
+  if(G.taleOut>0){if(--G.taleOut===0){if(++G.taleI>=T.length){taleEnd();return;}G.taleN=0;G.stateT=0;}return;}   // trecerea prin negru
   if(G.stateT>TALE_FADE&&G.taleN<len){G.taleN=Math.min(len,G.taleN+TALE_SPEED);const n=Math.floor(G.taleN);if(n!==prev&&n%2===0)sfx.talk();}
   if(pressed.Escape){taleEnd();return;}   // sari peste tot
   if(G.stateT>TALE_FADE&&startPressed()){sfx.blip();
@@ -25,7 +38,7 @@ function updateTale(){
 // Rânduri egale, nu un cuvânt singur jos
 function taleWrap(t){let m=Math.min(62,Math.floor((W-40)/6));const n=wrapWords(t,m).length;while(m>20&&wrapWords(t,m-1).length===n)m--;return wrapWords(t,m);}
 function drawTale(){
-  const f=TALE[G.taleI];ctx.fillStyle='#000';ctx.fillRect(0,0,W,VH);
+  const f=taleSet()[G.taleI];ctx.fillStyle='#000';ctx.fillRect(0,0,W,VH);
   const ok=f.pic.complete&&f.pic.naturalWidth>0,iw=ok?f.pic.naturalWidth:2560,ih=ok?f.pic.naturalHeight:1440;
   // Pe tot ecranul (acoperă), cu zoom foarte lent spre mijloc
   const s=Math.max(W/iw,VH/ih),z=1+G.stateT*TALE_ZOOM,dw=iw*s*z,dh=ih*s*z;

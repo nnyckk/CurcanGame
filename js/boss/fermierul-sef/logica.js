@@ -5,7 +5,7 @@ function makeBoss(d){
   const planks=[];
   for(let ty=3;ty<12;ty++)for(let tx=d.a;tx<d.b;tx++)if(tileAt(tx,ty)==='='){let e=tx;while(tileAt(e+1,ty)==='=')e++;planks.push({x0:tx*TS,x1:(e+1)*TS,top:ty*TS});tx=e;}
   return {x:d.x*TS,y:BOSS_Y,w:16,h:BOSS_H,dir:-1,hp:BOSS_HP,st:'wait',t:0,vx:0,vy:0,a0:d.a*TS,a1:d.b*TS,lock:false,planks,bombSeen:0,fleeDir:1,
-    cd:40,volleyT:40,leapT:200,bombT:120,chargeT:0,inv:0,ice:0,logY:-60,gate:0,forks:[],vn:0,vk:0,vwt:20,pn:0,raise:false,
+    cd:40,volleyT:40,leapT:200,bombT:120,chargeT:0,inv:0,ice:0,fire:0,logY:-60,gate:0,forks:[],vn:0,vk:0,vwt:20,pn:0,raise:false,
     anim:0,kdir:1,crash:false,jx:0,jy:0,jT:36,after:'land',ext:0};
 }
 // Furcile aruncate
@@ -73,12 +73,19 @@ function bossStrikeBox(){const b=boss,r=20+b.ext;return b.dir>0?{x:b.x+b.w,y:b.y
 function bossHit(kdir){
   const b=boss;if(!bossFighting()||b.inv>0||b.st==='hurt')return;
   const wasIce=b.st==='frozen';
-  b.hp--;b.lostT=40;b.inv=70;b.kdir=kdir||1;b.vy=0;b.raise=false;b.ice=0;G.shake=12;sfx.bossHurt();
+  b.hp--;b.lostT=40;b.inv=70;b.kdir=kdir||1;b.vy=0;b.raise=false;b.ice=0;b.fire=0;G.shake=12;sfx.bossHurt();
   if(wasIce){iceShards(b.x+b.w/2,b.y+14,14);sfx.shatter();}
   if(b.hp<=0){b.st='dead';b.t=0;b.vy=-6;b.vx=b.kdir*1.4;b.forks=[];stopSong();sfx.bossDown();addScore(5000,b.x+b.w/2,b.y-10);
     if(!G.bossHurt)achUnlock('ziua');   // învins fără să te fi lovit în toată lupta
     popup('FERMIERUL-ȘEF ÎNVINS!',b.x+b.w/2,b.y-24,'#ffd23f');return;}
   addScore(1000,b.x+b.w/2,b.y-8);b.st='hurt';b.t=0;
+}
+// O pană de foc: îl pârlește; după destule, pierde o inimă (înghețat: se topește dintr-o dată)
+function bossFireHit(dir){
+  const b=boss;if(!bossFighting()||b.inv>0||b.st==='hurt')return;
+  for(let i=0;i<6;i++)parts.push({x:b.x+Math.random()*b.w,y:b.y+6+Math.random()*(b.h-10),vx:(Math.random()-0.5)*0.6,vy:-0.5-Math.random()*0.6,g:-0.01,life:16,max:16,col:i%2?'#ffb02a':'#ffe040',s:i%3?1:2});
+  if(b.st!=='frozen'&&++b.fire<BOSS_FIRE_HITS){sfx.fwip();return;}
+  sfx.burn();bossHit(dir);
 }
 // O pană de gheață l-a nimerit
 function bossIceHit(){

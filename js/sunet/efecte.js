@@ -1,12 +1,13 @@
 'use strict';
 // ===== SUNET: Web Audio și efectele sonore =====
-let AC=null,master,musicG,sfxG,noiseBuf,pulseW,pulse12,echoIn,WAVES={};
+let AC=null,master,musicG,fadeG,sfxG,noiseBuf,pulseW,pulse12,echoIn,WAVES={};
 function mkPulse(d){const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d);return AC.createPeriodicWave(re,im);}
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return;}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
   master=AC.createGain();master.gain.value=0.55;master.connect(AC.destination);
-  musicG=AC.createGain();musicG.connect(master);
+  fadeG=AC.createGain();fadeG.connect(master);   // intrarea lină a muzicii
+  musicG=AC.createGain();musicG.connect(fadeG);
   // Ecoul de peșteră: sunetul se repetă, tot mai încet și mai înfundat
   echoIn=AC.createGain();echoIn.connect(musicG);
   const dl=AC.createDelay(1),fb=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=0.42;fb.gain.value=0.5;lp.type='lowpass';lp.frequency.value=1600;

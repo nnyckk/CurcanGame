@@ -23,7 +23,7 @@ function gustStep(e){
   e.gust--;if(e.onGround)e.gvx*=0.9;e.vx=e.gvx;e.vy=Math.min((e.vy||0)+0.35,6);
   moveX(e);if(e.hitWall)e.gvx=0;moveY(e);
   if(e.lit>0&&--e.lit<=0){explode(e);e.remove=true;return;}   // bomba aprinsă arde mai departe
-  if(e.y+e.h>WATER_Y&&overPit(e)){e.gust=0;enterWater(e);return;}
+  if(e.y+e.h>WATER_Y&&overPit(e)){e.gust=0;addScore(e.type==='bomb'||e.boy?100:200,e.x+e.w/2,WATER_Y-14);enterWater(e);return;}   // aruncat de rafală: puncte
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }
 // Păpădia din bloc: o ia vântul în sus și într-o parte, apoi coboară legănat și aterizează

@@ -3,7 +3,7 @@
 // 20 de lucruri de făcut în joc, doar de colecționat
 const ACH=[
   {id:'pofta',name:'POFTĂ BUNĂ!',desc:'AJUNGI LA RESTAURANTUL MESOPOTAMIA.'},
-  {id:'pene',name:'PANĂ PESTE PANĂ',desc:'STRÂNGI TOATE CELE 15 PENE DE AUR.'},
+  {id:'pene',name:'PANĂ PESTE PANĂ',desc:'STRÂNGI TOATE PENELE DE AUR.'},
   {id:'bogatas',name:'BOGĂTAȘ',desc:'IEI TOȚI CEI 50 DE BĂNUȚI DIN NIVELUL BONUS.'},
   {id:'zgarietura',name:'FĂRĂ ZGÂRIETURĂ',desc:'TERMINI UN NIVEL FĂRĂ SĂ FII LOVIT.'},
   {id:'ziua',name:'ZIUA CURCANULUI',desc:'ÎL ÎNVINGI PE FERMIERUL-ȘEF FĂRĂ SĂ FII LOVIT.'},
@@ -22,6 +22,7 @@ const ACH=[
   {id:'speleolog',name:'SPELEOLOG',desc:'AI DESCOPERIT TOATE PEȘTERILE DIN JOC.',secret:true},
   {id:'subtire',name:'PE GHEAȚĂ SUBȚIRE',desc:'S-A CRĂPAT GHEAȚA SUB TINE DE 5 ORI.',secret:true},
   {id:'gustul',name:'GUSTUL CARE NU SE UITĂ',desc:'AI TERMINAT JOCUL DE 5 ORI.',secret:true},
+  {id:'adevar',name:'ADEVĂRATUL FINAL',desc:'AI AFLAT CINE E CURCANUL DE AUR.',secret:true},
 ];
 const ACH_KEY=TEST?'curcan_ach_test':'curcan_ach';
 let ACH_SAVE={},achToasts=[];   // achToasts = casetele de „deblocat”
@@ -37,7 +38,7 @@ function achUnlock(id,quiet){
 }
 // La pornire: ce ai făcut deja în jocurile trecute
 function achRetro(){if(goldOK())achUnlock('pene',true);if(cageOK())achUnlock('eliberator',true);if(MOS.wins>0)achUnlock('pofta',true);if(MOS.cafe>=10)achUnlock('nepot',true);if(allCaves())achUnlock('speleolog',true);
-  if((MOS.freezes||0)>=50)achUnlock('zapada',true);if((MOS.iceFalls||0)>=5)achUnlock('subtire',true);if(MOS.wins>=5)achUnlock('gustul',true);}
+  if((MOS.freezes||0)>=50)achUnlock('zapada',true);if((MOS.iceFalls||0)>=5)achUnlock('subtire',true);if(MOS.wins>=5)achUnlock('gustul',true);if(MOS.secretEnd)achUnlock('adevar',true);}
 // Peșterile: nivelurile care au una și cele în care ai intrat (ținute minte de la un joc la altul)
 let CAVE_LEVELS=null;
 const caveLevels=()=>CAVE_LEVELS||(CAVE_LEVELS=LEVELS.filter(d=>!d.arena&&d.build().underDef).map(d=>d.id));

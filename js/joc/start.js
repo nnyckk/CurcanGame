@@ -2,7 +2,10 @@
 // ===== JOC NOU, ECRANUL DINAINTEA NIVELULUI =====
 function newGame(){G.stash=null;G.secretLv=-1;G.secretNow=null;G.custRun=false;G.cafeLv=-1;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.level=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
   G.fullRun=true;G.runDeaths=0;   // NEMURITOR: un joc întreg
-  MOS.plays++;mosSave();taleStart();}   // întâi povestea (proba: la fiecare joc)
+  MOS.plays++;mosSave();if(bossGo())return;taleStart();}   // întâi povestea (proba: la fiecare joc)
+// ?boss: la checkpointul dinaintea boss-ului
+function bossGo(){if(!BOSS_GO)return false;const i=LEVELS.findIndex(d=>d.id==='iarna');if(i<0)return false;
+  G.level=i;G.cp={level:i,x:211};G.carryBig=true;G.carryFire=true;G.fullRun=false;toIntro(true);return true;}
 // Ecranul de dinaintea nivelului
 const introTipN=()=>Math.max(0,(G.stateT-18)*1.2);
 // Sfatul se alege înainte ca Moș Curcan să-și noteze nivelul nou
@@ -13,7 +16,7 @@ function toIntro(first){
 }
 // quiet = doar pregătește nivelul, fără muzică
 function startLevel(quiet){
-  const def=LEVELS[G.level],m=def.build();
+  const def=LEVELS[G.level],m=def.build();if(m.grid.length===ROWS)deepRows(m);   // nivel vechi: fără rânduri copiate jos
   grid=m.grid;cols=m.w;topRow=m.tall?-SKY_ROWS:0;botRow=m.grid.length;cam.y=0;   // sus: doar în nivelurile înalte (editorul îl pune și el)
   theme=THEMES[def.theme];tiles=getTiles(def.theme);bg=getBG(def.theme);goal=m.goalDef;if(goal){goal.hit=-1;goal.best=0;goal.bell=false;goal.swing=0;}
   enemies=m.ents.map(d=>makeEnemy(d.type,d.x,d.y));raccTrash=[];boxMap=new Map((m.boxes||[]).map(b=>[b[0]+','+b[1],b]));   // ce iese din blocuri   // raccTrash: gunoaiele ratonilor
@@ -53,4 +56,4 @@ function startLevel(quiet){
   playSong(G.inUnder?'cave':def.song||'main');
   applyAudio();
 }
-function levelClear(final){goldSaveLevel();cageSaveLevel();achLevelClear();G.carryBig=player.big;G.carryFire=player.fire;G.carryIce=player.ice;G.carryWind=player.wind;feathers=[];G.state='clear';G.final=final;G.stateT=0;G.tally=0;G.clearTime=G.time;stopSong();playSong('clear');player.vx=0;}
+function levelClear(final){player.glide=false;goldSaveLevel();cageSaveLevel();achLevelClear();G.carryBig=player.big;G.carryFire=player.fire;G.carryIce=player.ice;G.carryWind=player.wind;feathers=[];G.state='clear';G.final=final;G.stateT=0;G.tally=0;G.clearTime=G.time;stopSong();playSong('clear');player.vx=0;}
