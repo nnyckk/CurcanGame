@@ -33,7 +33,8 @@ const AV_WING_N=[13,[
 "....kmnnNnf",
 "....kNmnnnF",
 ".....kNnnf."]];
-const AV_TOP=avOver(AV_HEAD.concat(AV_BODY),AV_WING_N[0],AV_WING_N[1]);
+const AV_HB=AV_HEAD.concat(AV_BODY),avTopOf=hb=>avOver(hb,AV_WING_N[0],AV_WING_N[1]);   // hb: cap + corp (avatarul își pune al lui)
+const AV_TOP=avTopOf(AV_HB);
 // Aripa întinsă, din umăr: unghi 0 = drept în spate
 function avWingPx(rx,ry,ang,len,wid,far,curl){
   const r=ang*Math.PI/180,dx=-Math.cos(r),dy=-Math.sin(r),nx=dy,ny=-dx,px=new Map();
@@ -50,9 +51,9 @@ const AV_PAD=10,AV_PADY=6,AV_ANG=[10,22];   // în spate, deasupra; unghiurile a
 // Bătaia, abia: cadre din 2 în 2 grade
 const AV_OFF_MIN=-8,AV_OFF_MAX=8,AV_OFF_STEP=2,AV_OFFS=[];for(let o=AV_OFF_MIN;o<=AV_OFF_MAX;o+=AV_OFF_STEP)AV_OFFS.push(o);
 // Planarea în 2 straturi: back (corp, aripa din spate), front (aripa din față); fularul trece între ele
-function avGlideRows(off){
+function avGlideRows(off,hb=AV_HB){
   const W=20+AV_PAD,H=23+AV_PADY,g=Array.from({length:H},()=>Array(W).fill('.')),fr=Array.from({length:H},()=>Array(W).fill('.'));
-  const bare=Array(AV_PADY).fill('.'.repeat(W)).concat(AV_HEAD.concat(AV_BODY,LEG_J).map(r=>'.'.repeat(AV_PAD)+r));
+  const bare=Array(AV_PADY).fill('.'.repeat(W)).concat(hb.concat(LEG_J).map(r=>'.'.repeat(AV_PAD)+r));
   const far=avWingPx(AV_PAD+10.5,AV_PADY+12,AV_ANG[1]+off,9.5,3.9,true,0.9),near=avWingPx(AV_PAD+9.5,AV_PADY+13,AV_ANG[0]+off,11.5,4.8,false,0.9);
   const tail=(x,y)=>{const k=bare[y].indexOf('k');return k>0&&x<k;},onBody=(x,y)=>bare[y]&&bare[y][x]!=='.'&&!tail(x,y);
   bare.forEach((r,y)=>{for(let x=0;x<W;x++){const c=r[x],f=far.get(x+','+y);g[y][x]=f&&(c==='.'||tail(x,y))?f:c;}});
@@ -63,14 +64,15 @@ function avGlideRows(off){
   const nb=new Set([...near.keys()].filter(k=>{const [x,y]=k.split(',').map(Number);return onBody(x,y);}));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!nb.has(x+','+y)&&'aAc'.includes(bare[y][x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>nb.has((x+u)+','+(y+v))))g[y][x]=(x+y)%2?'F':'f';
   return {back:g.map(a=>a.join('')),front:fr.map(a=>a.join(''))};}
-const AV_GLIDE=AV_OFFS.map(avGlideRows);
+const AV_GLIDE=AV_OFFS.map(o=>avGlideRows(o));
 // Setul: stă, merge, sare (tkWalk, săritura elastică) și planarea
-function avSet(pal){const s={A:spr(AV_TOP.concat(LEG_A),pal),J:spr(AV_TOP.concat(LEG_J),pal),I:spr(AV_TOP.concat(LEG_A.slice(1)),pal)};
-  s.DEAD=mkSprite(AV_TOP.concat(LEG_A).reverse(),pal,false);tkWalk(s,AV_TOP,pal,'big');
-  s.GLB=AV_GLIDE.map(r=>spr(r.back,pal));s.GLF=AV_GLIDE.map(r=>spr(r.front,pal));return s;}
+function avSet(pal,hb){const T=hb?avTopOf(hb):AV_TOP,gl=hb?AV_OFFS.map(o=>avGlideRows(o,hb)):AV_GLIDE;
+  const s={A:spr(T.concat(LEG_A),pal),J:spr(T.concat(LEG_J),pal),I:spr(T.concat(LEG_A.slice(1)),pal)};
+  s.DEAD=mkSprite(T.concat(LEG_A).reverse(),pal,false);tkWalk(s,T,pal,'big');
+  s.GLB=gl.map(r=>spr(r.back,pal));s.GLF=gl.map(r=>spr(r.front,pal));return s;}
 const TKW=avSet(AV_PAL);
 // Aviatorul de aur: penele aurii, haina și fularul rămân ale lor
-const TKGW=avSet(Object.assign({},AV_PAL,TKG_PAL,{a:AV_PAL.a,A:AV_PAL.A,c:AV_PAL.c,Y:AV_PAL.Y,e:'#9a6410',E:'#6a4006',i:'#c8902c'}));
+const AV_GPAL=Object.assign({},AV_PAL,TKG_PAL,{a:AV_PAL.a,A:AV_PAL.A,c:AV_PAL.c,Y:AV_PAL.Y,e:'#9a6410',E:'#6a4006',i:'#c8902c'}),TKGW=avSet(AV_GPAL);
 const TKGW_SHEEN=sheenPx(AV_TOP,'.klaAcYSsfFzZQq');   // luciul: doar pe pene
 const tkWind=()=>goldSkinOn()?TKGW:TKW;
 // Rar, o înclinare lină a aripilor

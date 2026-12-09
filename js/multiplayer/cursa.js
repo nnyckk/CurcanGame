@@ -42,7 +42,7 @@ function raceTick(){
   const R=G.race;remTick();
   if(player&&G.t%MP_SEND===0&&(G.state==='play'||G.state==='dying'||G.state==='raceDone')){
     const p=player;if(G.state==='play'&&!p.dead&&!inRoom())R.prog=Math.max(R.prog,Math.round(p.x));
-    mpSendPose({x:Math.round(p.x+p.w/2),y:Math.round(p.y+p.h),f:p.face,fm:p.big?(p.wind?4:p.ice?3:p.fire?2:1):0,g:goldSkinOn()?1:0,
+    mpSendPose({x:Math.round(p.x+p.w/2),y:Math.round(p.y+p.h),f:p.face,fm:p.big?(p.wind?4:p.ice?3:p.fire?2:1):0,
       vx:Math.round(p.vx*10),vy:Math.round(p.vy*10),og:p.onGround?1:0,pd:p.pound>0?1:p.pound<0?-1:0,bt:p.butt>0&&p.onGround?1:0,gl:p.glide?1:0,
       d:p.dead?(p.drown?2:1):0,iv:p.inv>0?1:0,st:R.stun>0?RACE_ST[R.stunK]||0:0,a:raceArea(),pr:R.prog,t:mpNow()});}
   // Numărătoarea: un sunet la fiecare secundă

@@ -67,6 +67,7 @@ const MENU={
 const mainIx=l=>Math.max(0,MENU.main.findIndex(it=>it.label===l));
 // CHANGELOG: ce aduce fiecare versiune, cea mai nouă prima
 const NEWS=[
+  {t:'VERSIUNEA 1.6',cats:[{c:'AVATAR',items:['Îți faci curcanul tău pentru multiplayer: MULTIPLAYER → AVATAR','Pălării: șapcă, căciulă cu moț și coroană','Ochelari rotunzi sau de soare, culoarea cozii și a tricoului','Cu toate penele de aur poți fi curcan de aur și în multiplayer','Avatarul se salvează în cont; în poveste rămâi Meso']},{c:'MULTIPLAYER',items:['Ceilalți jucători se văd cu avatarul lor','Cursa se termină și când gazda e pe alt tab','Meniul de multiplayer, mai frumos']}]},
   {t:'VERSIUNEA 1.5',cats:[{c:'MULTIPLAYER',items:['Cursă online: până la 4 jucători, pe același nivel','Faci o cameră și le dai prietenilor codul de 4 litere','Fiecare curcan are culoarea lui și numele deasupra capului','Gazda alege nivelul și pornește cursa: 3, 2, 1, START!','Cine ajunge primul la final câștigă; la sfârșit, clasamentul']},{c:'ÎNCURCĂTURI',items:['Sari pe capul altuia: e turtit și amețit','Pana de foc îl arde, cea de gheață îl îngheață','Rafala aviatorului îl aruncă înapoi','Cine e lovit pierde puterea și timp, dar nu moare']}]},
   {t:'VERSIUNEA 1.4.1',cats:[{c:'MENIU',items:['Meniul principal: doar JOACĂ, EDITOR și SETĂRI','JOACĂ deschide POVESTE, MULTIPLAYER și NIVELURILE MELE','MULTIPLAYER vine în curând']}]},
   {t:'VERSIUNEA 1.4',cats:[{c:'CONT',items:['Îți poți face cont, cu email și parolă','Progresul se salvează în cont și îl ai pe orice calculator','Nivelurile și poveștile tale din editor urcă și ele în cont','Contul e opțional: fără cont joci ca până acum','Un cont nou pornește de la început','Când ieși din cont, revine progresul jucat fără cont']},{c:'MENIU',items:['Butonul LOG IN, sus în dreapta (MY ACCOUNT când ești logat)']},{c:'POVESTE',items:['Povestea de la început apare doar la primul joc']}]},
@@ -99,7 +100,7 @@ function menuBack(){
   else if(G.menu==='pene')bookFade(()=>{playSong('title');openMenu('main',0);});   // ca la ușa cafenelei
   else if(G.menu==='custi'||G.menu==='ach'||G.menu==='news')openMenu('main',0);
   else if(G.menu==='cont')contBack();
-  else if(G.menu==='mp'||G.menu==='mpcode'||G.menu==='lobby'||G.menu==='mpres')mpBack();
+  else if(G.menu in MP_CW)mpBack();   // paginile de multiplayer
   else if(G.menu==='rpause')pauseClose();
 }
 // Unde stă fiecare buton, în pixeli de joc
@@ -115,7 +116,7 @@ function menuRects(){
   if(m==='mine')return mineRects(items);
   if(m==='pene')return bookRects(items);
   if(m==='cont')return contRects(items);
-  if(m==='mp'||m==='mpcode'||m==='lobby'||m==='mpres')return mpRects(items);
+  if(m in MP_CW)return mpRects(items);
   const L=m==='main'||m==='joaca'?{w:112,gap:3,y0:94}:m==='settings'?{w:168,gap:4,y0:76}:m==='pause'||m==='rpause'?{w:120,gap:5,y0:78}:m==='pene'?{w:96,gap:0,y0:168}:m==='custi'?{w:96,gap:0,y0:186}:m==='news'?{w:96,gap:0,y0:204}:{w:96,gap:0,y0:156};
   return items.map((it,i)=>it.badge?Object.assign({it},it.badge==='ach'?achBadgeRect():it.badge==='news'?newsBadgeRect():it.badge==='cont'?contBadgeRect():it.badge==='custi'?cageBadgeRect():goldBadgeRect())
     :{it,x:W/2-L.w/2,y:it.label==='ÎNAPOI'?BACK_Y:L.y0+i*(h+L.gap),w:L.w,h});

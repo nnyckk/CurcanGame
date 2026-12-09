@@ -7,7 +7,7 @@ function remClear(){for(const k in REM)delete REM[k];}
 function remDrop(uid){delete REM[uid];}
 function remSnap(uid,s){
   if(!s||uid===mpMe())return;
-  const r=REM[uid]||(REM[uid]={buf:[],s:null,area:0,gold:false,cool:0,
+  const r=REM[uid]||(REM[uid]={buf:[],s:null,area:0,cool:0,
     p:{x:0,y:0,w:10,h:13,fx:0,fy:0,face:1,anim:0,idle:0,airT:99,landT:99,landK:-1,lvy:0,alpha:1,inv:0,onGround:true,vx:0,vy:0,lean:0,pound:0,butt:0,glide:false,gT:0,dead:false,big:false}});
   r.buf.push(s);if(r.buf.length>10)r.buf.shift();
 }
@@ -37,21 +37,19 @@ function remTick(){
     p.dead=!!s.d;p.drown=s.d===2;p.inv=s.iv?G.t:0;   // clipește ca al tău
     if(s.st===1&&p.onGround){p.landT=0;p.landK=1;}   // turtit
     if(s.st===2&&G.t%5===0)raceSmoke(p);   // ars
-    r.s=s;r.gold=!!s.g;r.area=s.a|0;if(r.cool>0)r.cool--;
+    r.s=s;r.area=s.a|0;if(r.cool>0)r.cool--;
   }
 }
 const remCol=uid=>{const pl=MP.players[uid];return pl?MP_COLS[pl.col]||'#ffffff':'#ffffff';};
 const remSeen=(r,cx)=>!!r.s&&r.area===raceArea()&&r.p.fx-cx>-40&&r.p.fx-cx<W+40;
-// Curcanul lui, colorat în culoarea jucătorului, puțin transparent
+// Curcanul lui, cu avatarul lui, puțin transparent
 function drawRemotes(cx){
   if(!G.race)return;
   for(const uid in REM){
     const r=REM[uid],p=r.p;if(!remSeen(r,cx)||!MP.players[uid])continue;
     const ox=p.x,oy=p.y,old=ctx;p.x=REM_FX-p.w/2;p.y=REM_FY-p.h;
     REM_G.setTransform(1,0,0,1,0,0);REM_G.clearRect(0,0,REM_W,REM_H);
-    ctx=REM_G;try{drawPlayer(0,p,{gold:r.gold});}finally{ctx=old;p.x=ox;p.y=oy;}
-    REM_G.globalCompositeOperation='source-atop';REM_G.globalAlpha=0.45;REM_G.fillStyle=remCol(uid);REM_G.fillRect(0,0,REM_W,REM_H);
-    REM_G.globalAlpha=1;REM_G.globalCompositeOperation='source-over';
+    ctx=REM_G;try{drawPlayer(0,p,{av:avSets(MP.players[uid].av)});}finally{ctx=old;p.x=ox;p.y=oy;}
     ctx.globalAlpha=0.85;ctx.drawImage(REM_CV,Math.round(p.fx-cx-REM_FX),Math.round(p.fy-REM_FY));ctx.globalAlpha=1;
     raceStunFx(p,r.s.st,cx);
   }

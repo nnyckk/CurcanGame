@@ -31,13 +31,13 @@ const SOFT_UP=5,SOFT_S2=3,SOFT_S1=4,SOFT_L1=5,SOFT_THR=0.75,SOFT_VY=2;
 // 2 turtit, 1 mai scund, 0 normal
 function softLvl(p){if(!p.onGround||!(p.landT>=0)||p.landK<0)return 0;const t=p.landT;
   return p.landK>=SOFT_THR?(t<SOFT_S2?2:t<SOFT_S2+SOFT_S1?1:0):(t<SOFT_L1?1:0);}
-// o: pentru curcanii celorlalți jucători (multiplayer): {gold}
+// o: pentru curcanii celorlalți jucători (multiplayer): {av}
 function drawPlayer(cx,p=player,o=null){
-  const growT=o?0:G.growT,clr=!o&&G.state==='clear',gold=o?!!o.gold:goldSkinOn();
+  const growT=o?0:G.growT,clr=!o&&G.state==='clear',A=o?o.av||null:G.race?avSets(avMe()):null,gold=A?A.gold:o?!!o.gold:goldSkinOn();   // A: avatarul (multiplayer)
   // În timpul transformării alternează între mic și mare
   let showBig=p.big,suit=p.fire?'fire':p.ice?'ice':p.wind?'wind':'';
   if(growT>0&&(growT>>2)%2){if(G.morph==='fire'||G.morph==='ice'||G.morph==='wind')suit=suit?'':G.morph;else showBig=!showBig;}
-  const S=showBig?(suit==='fire'?(gold?TKGF:TKF):suit==='ice'?(gold?TKGI:TKI):suit==='wind'?(gold?TKGW:TKW):(gold?TKG:TK)):(gold?TKGS:TKS),sw=showBig?20:16,sh=showBig?23:16;
+  const S=A?(showBig?A[suit||'big']:A.small):showBig?(suit==='fire'?(gold?TKGF:TKF):suit==='ice'?(gold?TKGI:TKI):suit==='wind'?(gold?TKGW:TKW):(gold?TKG:TK)):(gold?TKGS:TKS),sw=showBig?20:16,sh=showBig?23:16;
   const dx=Math.round(p.x+p.w/2-sw/2-cx),dy=Math.round(p.y+p.h-sh);
   if(p.dead){ctx.drawImage(p.drown?S.J[p.face>0?'r':'l']:S.DEAD,dx,dy);return;}
   if(p.inv>0&&growT<=0&&(p.inv>>2)%2)return;

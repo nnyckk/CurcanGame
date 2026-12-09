@@ -6,6 +6,7 @@ const mpErr=e=>MP_ERR[e&&e.code]||(e&&String(e.message||'').includes('ermission'
 MENU.mp=[
   {label:'FĂ O CAMERĂ',act:()=>mpDo(async()=>{await mpCreate();openLobby();})},
   {label:'INTRĂ CU UN COD',act:()=>openMpCode()},
+  {label:'AVATAR',act:()=>openMenu('avatar',0)},
   {label:'ÎNAPOI',act:()=>menuBack()}];
 MENU.mpcode=[
   {label:'CODUL CAMEREI',field:'mc',act:()=>contFocus('mc')},
@@ -32,19 +33,21 @@ function mpLvlStep(d){const i=RACE_LEVELS.indexOf(MP.level),n=RACE_LEVELS.length
 function mpBack(){
   if(G.menu==='mp')openMenu('joaca',MENU.joaca.findIndex(it=>it.label==='MULTIPLAYER'));
   else if(G.menu==='mpcode'){if(!MP.busy)openMenu('mp',1);}
+  else if(G.menu==='avatar')openMenu('mp',2);
   else{mpLeave();openMenu('mp',0);}   // camera / clasamentul: ieși din cameră
 }
 // Unde stă fiecare lucru: cardul la mijloc, între titlu și ÎNAPOI
-const MP_CW={mp:120,mpcode:120,lobby:264,mpres:180},MP_BW=112,MP_PW=128,MP_LW=120,MP_LH=48;   // lățimi: card, buton, jucători, nivel
+const MP_CW={mp:120,mpcode:120,lobby:264,mpres:180,avatar:264},MP_BW=112,MP_PW=128,MP_LW=120,MP_LH=48;   // lățimi: card, buton, jucători, nivel
 function mpLayout(){
   const m=G.menu,w=MP_CW[m]||120,L={x:Math.round(W/2-w/2),w};let y=0;
-  if(m==='mp'){L.av=0;L.b=[66,85];y=100;}
+  if(m==='mp'){L.av=0;L.b=[66,85,104];y=119;}
+  else if(m==='avatar'){L.av=0;L.rows=0;y=6*AV_ROW-2;}
   else if(m==='mpcode'){L.field=0;y=31;L.msg=y+3;L.go=y+14;y=L.go+15;}
   else if(m==='lobby'){L.code=0;L.head=27;L.rows=35;L.lvl=35;y=L.rows+MP_LH;L.msg=y+6;L.go=y+16;y=L.go+15;}
   else if(m==='mpres'){L.rows=0;y=4*12;L.msg=y+3;L.go=y+14;y=L.go+15;}
   const pad=8,dy=Math.round((44+BACK_Y-4)/2-(y-pad*2)/2-pad);L.top=-pad+dy;L.bot=y+pad+dy;
   for(const k of ['field','msg','go','rows','lvl','code','head','av'])if(L[k]!=null)L[k]+=dy;if(L.b)L.b=L.b.map(v=>v+dy);
-  if(m==='mp')L.msg=L.bot+5;   // mesajul: sub card
+  if(m==='mp')L.msg=L.top-17;   // mesajul: deasupra cardului
   return L;
 }
 function mpRects(items){
@@ -52,16 +55,18 @@ function mpRects(items){
   return items.map(it=>it.label==='ÎNAPOI'?{it,x:W/2-48,y:BACK_Y,w:96,h:15}
     :it.field?{it,x:L.x,y:L.field+10,w:L.w,h:15}
     :it.mplvl?{it,x:L.x+L.w-MP_LW,y:L.lvl,w:MP_LW,h:MP_LH}
+    :it.avrow?{it,x:L.x+L.w-AV_RW,y:L.rows+items.indexOf(it)*AV_ROW,w:AV_RW,h:15}
     :it.go?{it,x:narrow?Math.round(W/2-MP_BW/2):L.x,y:L.go,w:narrow?MP_BW:L.w,h:15}
     :{it,x:L.x,y:L.b[bi++],w:L.w,h:15});
 }
-const mpTitle=()=>({mp:'MULTIPLAYER',mpcode:'INTRĂ ÎN CAMERĂ',lobby:'CAMERA',mpres:'CLASAMENT'}[G.menu]);
+const mpTitle=()=>({mp:'MULTIPLAYER',mpcode:'INTRĂ ÎN CAMERĂ',lobby:'CAMERA',mpres:'CLASAMENT',avatar:'AVATAR'}[G.menu]);
 const mpTiny=(s,y,col)=>tinyTxt(s,Math.round(W/2-tinyW(s)/2),y,col);
 function drawMpPage(){
   const L=mpLayout(),m=G.menu;
   txtCute(mpTitle(),W/2,14,3,'#e8323e','#000000');
   uiBox(L.x-20,L.top,L.w+40,L.bot-L.top);   // loc și pentru săgeată
   if(m==='mp')drawMpMe(W/2,L.av+48);
+  if(m==='avatar')drawAvPage(L);
   if(m==='lobby'){   // codul, jucătorii, nivelul
     txt('CODUL:',W/2-4,L.code+4,'#8a84a8',1,'r',null);txt(MP.code,W/2+2,L.code,'#ffd23f',2,'l','#000');
     ctx.fillStyle='#2e2a48';ctx.fillRect(L.x,L.code+19,L.w,1);
@@ -79,22 +84,13 @@ function drawMpPage(){
       txt(o.fin!=null?raceTime(o.fin):'-',L.x+L.w-2,y+1,o.fin!=null?'#7fff7f':'#8a84a8',1,'r',null);});
   }
   const col=MP.msg==='...'?'#7fff7f':'#ff6a72';
-  if(MP.msg&&m==='mp'){const tw=tinyW(MP.msg);uiBox(Math.round(W/2-tw/2)-6,L.msg,tw+12,13);mpTiny(MP.msg,L.msg+5,col);}   // mic, sub card
+  if(MP.msg&&m==='mp'){const tw=tinyW(MP.msg);uiBox(Math.round(W/2-tw/2)-6,L.msg,tw+12,13);mpTiny(MP.msg,L.msg+5,col);}   // mic, deasupra cardului
   else if(MP.msg&&L.msg!=null)mpTiny(MP.msg,L.msg,col);
   else if(m==='lobby'&&mpCount()<2)mpTiny('AȘTEAPTĂ ÎNCĂ UN JUCĂTOR',L.msg,'#9fe8ff');   // singur: de ce nu pornește
   contPlace();
 }
-// Caracterul tău, mare, cu numele dedesubt (aici va veni avatarul)
-const MP_ME={x:0,y:0,w:12,h:20,big:true,face:1,anim:0,idle:0,airT:99,landT:99,landK:-1,lvy:0,alpha:1,inv:0,onGround:true,vx:0,vy:0,lean:0,pound:0,butt:0,glide:false,gT:0,dead:false};
-function drawMpMe(cx,fy){
-  const p=MP_ME,old=ctx;p.idle=IDLE_WAIT+1+G.t%BREATH_T;p.x=REM_FX-p.w/2;p.y=REM_FY-p.h;   // respiră
-  REM_G.setTransform(1,0,0,1,0,0);REM_G.clearRect(0,0,REM_W,REM_H);
-  ctx=REM_G;try{drawPlayer(0,p,{gold:goldSkinOn()});}finally{ctx=old;}
-  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(cx-13,fy-1,26,2);ctx.fillRect(cx-9,fy+1,18,1);   // umbra
-  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(REM_CV,cx-REM_FX*2,fy-REM_FY*2,REM_W*2,REM_H*2);ctx.imageSmoothingEnabled=sm;
-  txt(mpName(),cx,fy+5,'#ffffff',1,'c',null);
-}
+// Avatarul tău, mare, cu numele dedesubt
+function drawMpMe(cx,fy){drawAvBig(cx,fy,2,avSets(avMe()));txt(mpName(),cx,fy+5,'#ffffff',1,'c',null);}
 // Nivelul ales: o fereastră spre nivel; gazda îl schimbă cu ← → sau cu săgețile de pe ea
 function drawMpLevel(b,it,on){
   const {x,y,w,h}=b,host=mpIsHost(),hl=host&&on,def=LEVELS.find(d=>d.id===MP.level)||LEVELS[0];

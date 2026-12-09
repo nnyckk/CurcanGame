@@ -27,7 +27,7 @@ async function mpCreate(){
   await mpLoad();const me=mpMe(),name=mpName();
   for(let n=0;n<10;n++){
     const code=mpCode(),ref=MP.db.ref('rooms/'+code),now=mpNow();
-    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,meta:{state:'lobby',level:'ferma',start:0},players:{[me]:{name,col:0}}};},undefined,false);
+    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,meta:{state:'lobby',level:'ferma',start:0},players:{[me]:{name,col:0,av:avMe()}}};},undefined,false);
     if(r.committed){mpEnter(code);return;}
   }
   throw {code:'mp-busy'};
@@ -40,7 +40,7 @@ async function mpJoin(code){
     if(!r.meta||r.meta.state!=='lobby')throw {code:'mp-started'};
     if(Object.keys(pl).length>=MP_MAX)throw {code:'mp-full'};
     const used=Object.values(pl).map(p=>p.col);
-    await ref.child('players/'+me).set({name:mpName(),col:[0,1,2,3].find(c=>!used.includes(c))});
+    await ref.child('players/'+me).set({name:mpName(),col:[0,1,2,3].find(c=>!used.includes(c)),av:avMe()});
   }
   mpEnter(code);
 }
@@ -53,7 +53,8 @@ function mpEnter(code){
     if(h===me&&!MP.hostDc){MP.hostDc=true;ref.onDisconnect().remove();}});   // gazda pleacă: camera dispare
   on('meta','value',s=>{const v=s.val();if(!v||!MP.code)return;MP.level=v.level||'ferma';MP.start=v.start||0;   // toate odată: starea, nivelul, ora
     const old=MP.state;MP.state=v.state;mpState(v.state,old);});
-  on('players','value',s=>{MP.players=s.val()||{};if(MP.code&&!MP.players[me])mpGone('CAMERA S-A ÎNCHIS');});
+  on('players','value',s=>{MP.players=s.val()||{};for(const u in MP.players)avSets(MP.players[u].av);   // desenele, gata dinainte de cursă
+    if(MP.code&&!MP.players[me])mpGone('CAMERA S-A ÎNCHIS');});
   on('fin','value',s=>{MP.fin=s.val()||{};});
   on('pos','child_added',s=>remSnap(s.key,s.val()));
   on('pos','child_changed',s=>remSnap(s.key,s.val()));
