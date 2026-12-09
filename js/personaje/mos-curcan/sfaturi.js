@@ -25,7 +25,7 @@ const TIPS={
 // ---- Ce ține minte Moș Curcan ----
 // De la un joc la altul: de câte ori ai pornit jocul
 const MOS_KEY=TEST?'curcan_mos_test':'curcan_mos';
-let MOS={plays:0,deaths:0,best:0,last:0,wins:0,cafe:0,slot:-1,boss:false,secret:0,secretEnd:0};   // last = până unde ai ajuns în jocul trecut
+let MOS={plays:0,deaths:0,best:0,last:0,wins:0,cafe:0,slot:-1,boss:false,secret:0,secretEnd:0,tale:0};   // last = până unde ai ajuns în jocul trecut
 try{Object.assign(MOS,JSON.parse(localStorage.getItem(MOS_KEY)||'{}'));}catch(e){}
 function mosSave(){try{localStorage.setItem(MOS_KEY,JSON.stringify(MOS));}catch(e){}}
 const MOS_SLOT=['PANA DE FOC','AFINA ÎNGHEȚATĂ','DOUĂ VIEȚI','UN X'];

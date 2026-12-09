@@ -15,6 +15,7 @@ function drawTitle(){
   }
   if(THEMES[0].farm)drawGroundDecor(fc,THEMES[0],()=>true);   // în fața personajelor
   if(G.menu==='settings'){txtCute('SETĂRI',W/2,40,3,'#e8323e','#000000');drawMenuButtons();return;}
+  if(G.menu==='cont'){drawContPage();drawMenuButtons();return;}
   if(G.menu==='controls'){txtCute('CONTROALE',W/2,20,3,'#e8323e','#000000');drawControls();drawMenuButtons();return;}
   if(G.menu==='custi'){txtCute('CURCANI PRINȘI',W/2,30,3,'#e8323e','#000000');drawCageInfo();drawMenuButtons();return;}
   if(G.menu==='news'){txtCute('CHANGELOG',W/2,14,3,'#e8323e','#000000');drawNewsInfo();drawMenuButtons();return;}
@@ -41,6 +42,9 @@ function drawMenuButtons(){
   menuRects().forEach((b,i)=>{
     const on=i===G.sel,it=b.it,ty=b.y+4;
     if(b.hidden)return;
+    if(it.field){drawContField(b,it);return;}   // pagina contului
+    if(it.go||it.link){drawContBtn(b,it,on);return;}
+    if(it.badge==='eye'){drawContEye(b,i===G.hover);return;}
     if(it.badge==='arrow'){drawMineArrow(b,it.scroll,i===G.hover);return;}
     // Un nivel salvat: numele în stânga, biomul în dreapta
     if(it.lvl||it.story){const l=it.lvl?it.lvl.L||{}:{},st=it.story;
@@ -51,6 +55,7 @@ function drawMenuButtons(){
     // Insignele de jos: luminate doar cât e mouse-ul pe ele
     if(it.bk||it.tog||it.rib||it.close){if(it.close)drawBookClose(b,i===G.hover);else if(it.bk&&!it.hit&&b.w)drawAchArrow({x:b.x,y:b.y,w:b.w,h:b.h,it:{pg:it.bk}},i===G.hover);return;}
     if(it.badge==='news'){drawNewsBadge(b,i===G.hover);return;}
+    if(it.badge==='cont'){drawContBadge(b,i===G.hover);return;}
     if(it.badge){if(it.badge==='custi')drawCageBadge(b,i===G.hover);else (it.badge==='ach'?drawAchBadge:drawGoldBadge)(b,i===G.hover);return;}
     if(it.ach){drawAchCell(b,on);return;}   // cartonașele din pagina ACHIEVEMENTS
     if(it.pg){drawAchArrow(b,i===G.hover);return;}

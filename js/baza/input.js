@@ -3,6 +3,7 @@
 const keys={},pressed={},touch={left:0,right:0,jump:0,run:0};
 // Browserele nu pornesc sunetul până la prima apăsare
 addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;   // se scrie în pagina contului
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
   initAudio();
   if(!keys[e.code]){const m=menuOn();if(m)menuKey(e.code);if(!m||e.code==='KeyM')pressed[e.code]=true;}   // tastele meniului nu ajung și la joc
@@ -43,5 +44,5 @@ cv.addEventListener('pointerdown',e=>{if(!menuOn())return;const i=menuHit(e);vol
 cv.addEventListener('pointermove',e=>{if(volDrag<0||!menuOn()||!MENU[G.menu][volDrag]||!MENU[G.menu][volDrag].slider)return;const it=MENU[G.menu][volDrag],v=it.slider.get();volClick(e,volDrag,true);if(it.slider.get()!==v)sfx.tick();});
 addEventListener('pointerup',()=>{volDrag=-1;});
 cv.addEventListener('click',e=>{initAudio();if(!menuOn()||!downOnTitle)return;const i=menuHit(e);if(i>=0&&MENU[G.menu][i].slider){G.sel=i;volClick(e,i);sfx.tick();}else if(i>=0)menuPick(i);});
-cv.addEventListener('pointermove',e=>{const i=menuOn()?menuHit(e):-1;menuHover(i);cv.style.cursor=i>=0?'pointer':'';});
+cv.addEventListener('pointermove',e=>{const i=menuOn()?menuHit(e):-1;menuHover(i);const it=i>=0?MENU[G.menu][i]:null;cv.style.cursor=it&&!(it.off&&it.off())?'pointer':'';});
 cv.addEventListener('pointerleave',()=>{G.hover=-1;});

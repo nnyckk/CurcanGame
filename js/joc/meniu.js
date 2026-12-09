@@ -26,7 +26,7 @@ const menuOn=()=>G.state==='title'||(G.state==='play'&&G.paused&&!TEST);
 function pauseOpen(){G.paused=true;sfx.pause();applyAudio();openMenu('pause');}
 function pauseClose(){G.paused=false;sfx.pause();applyAudio();}
 function toMainMenu(){if(G.custRun){custBack();return;}G.paused=false;applyAudio();G.state='title';stopSong();playSong('title');openMenu('main');}
-function openMenu(m,sel=0){if(m==='settings')MENU.settings=settingsItems();G.menu=m;G.sel=sel;G.hover=-1;}
+function openMenu(m,sel=0){if(m!=='cont'&&typeof contInputsOff==='function')contInputsOff();if(m==='settings')MENU.settings=settingsItems();G.menu=m;G.sel=sel;G.hover=-1;}
 // Paginile meniului: principal → SETĂRI → CONTROALE
 const MENU={
   main:[
@@ -37,7 +37,8 @@ const MENU={
     {label:'PENE',badge:'pene',act:()=>openBook()},
     {label:'CURCANI',badge:'custi',act:()=>openMenu('custi')},
     {label:'ACHIEVEMENTS',badge:'ach',act:()=>{G.achPage=0;openMenu('ach');}},
-    {label:'CHANGELOG',badge:'news',act:()=>{G.newsY=G.newsTo=0;openMenu('news');}}],
+    {label:'CHANGELOG',badge:'news',act:()=>{G.newsY=G.newsTo=0;openMenu('news');}},
+    {label:'CONT',badge:'cont',act:()=>contOpen()}],
   news:[
     {label:'ÎNAPOI',act:()=>menuBack()}],
   settings:[],   // vezi settingsItems
@@ -61,6 +62,7 @@ const MENU={
 const mainIx=l=>Math.max(0,MENU.main.findIndex(it=>it.label===l));
 // CHANGELOG: ce aduce fiecare versiune, cea mai nouă prima
 const NEWS=[
+  {t:'VERSIUNEA 1.4',cats:[{c:'CONT',items:['Îți poți face cont, cu email și parolă','Progresul se salvează în cont și îl ai pe orice calculator','Nivelurile și poveștile tale din editor urcă și ele în cont','Contul e opțional: fără cont joci ca până acum','Un cont nou pornește de la început','Când ieși din cont, revine progresul jucat fără cont']},{c:'MENIU',items:['Butonul LOG IN, sus în dreapta (MY ACCOUNT când ești logat)']},{c:'POVESTE',items:['Povestea de la început apare doar la primul joc']}]},
   {t:'VERSIUNEA 1.3.4',cats:[{c:'POVESTE',items:['Un final secret, pentru cine găsește tot','Un achievement secret nou']},{c:'BOSS',items:['Penele de foc îl ard pe Fermierul-Șef','Bară de foc sub inimile boss-ului']},{c:'MECANICI',items:['Mobii aruncați în apă cu rafala dau puncte']},{c:'GRAFICĂ',items:['Nivelurile vechi au pământ și apă până jos','Aviatorul de aur își păstrează geaca','Pagina CONTROALE: tastele ca pe tastatură, pe grupe','Textele se desenează mai repede']},{c:'SUNET',items:['Muzica meniului intră încet']},{c:'REPARAȚII',items:['Ghilimelele se văd în texte','La final de nivel, curcanul strânge aripile','Minor bug fixes']}]},
   {t:'VERSIUNEA 1.3.3',cats:[{c:'MESOCAFÉ',items:['Mini-joc nou: Prinde șoricelul, în 10 secunde','Mini-joc nou: Cald sau rece, cu 3 încercări','Moș alege la întâmplare dintre toate cele 5 mini-jocuri','Prinzi șoricelul și scapă premiul pe jos','La Cald sau rece, premiul se vede pe bloc','Păpădia se poate câștiga și ea','Când pierzi, Moș îți spune ce n-a mers']},{c:'EDITOR',items:['Cele două mini-jocuri noi se pot alege la cafenea']},{c:'NIVEL TERMINAT',items:['Cartonașul așteaptă să apeși ENTER, ca să ai timp să citești']}]},
   {t:'VERSIUNEA 1.3.2',cats:[{c:'LEGENDA',items:['Pagina PENE DE AUR e acum o carte veche','Fiecare nivel are o pagină, cu penele lui','Strângi toate cele 3 pene și afli ce scrie pe pagină','Pagina nouă se scrie singură, literă cu literă','Curcanul de aur se pornește din ultima foaie a cărții','Pe dosul copertei, un desen vechi','Cartea stă pe o masă veche, în lumină de lumânare','Intri la carte ca pe ușa cafenelei','La carte cântă muzica poveștii','Panglica te duce la ultima foaie și înapoi la prima','Răsfoiești dând clic pe pagini: colțul se îndoaie sub mouse','Pe masă: paie și grăunțe aruncate','Ultima pagină, când le ai pe toate']},{c:'MOȘ CURCAN',items:['La cafenea îți spune, câte puțin, povestea lui']},{c:'TRAISTA',items:['Ai deja o putere? Cea nouă intră în traistă']},{c:'POARTA',items:['Contează unde ajunge mijlocul curcanului']},{c:'MENIU',items:['Butonul LEGENDA, cu o carte','CHANGELOG stă în dreapta, cu versiunea sub el']}]},
@@ -88,6 +90,7 @@ function menuBack(){
   else if(G.menu==='pause')pauseClose();
   else if(G.menu==='pene')bookFade(()=>{playSong('title');openMenu('main',0);});   // ca la ușa cafenelei
   else if(G.menu==='custi'||G.menu==='ach'||G.menu==='news')openMenu('main',0);
+  else if(G.menu==='cont')contBack();
 }
 // Unde stă fiecare buton, în pixeli de joc
 // Insignele de jos, în dreapta recordului: PENE, ACHIEVEMENTS
@@ -101,15 +104,16 @@ function menuRects(){
   if(m==='ach')return achRects(items);
   if(m==='mine')return mineRects(items);
   if(m==='pene')return bookRects(items);
+  if(m==='cont')return contRects(items);
   const L=m==='main'?{w:112,gap:3,y0:98}:m==='settings'?{w:168,gap:4,y0:76}:m==='pause'?{w:120,gap:5,y0:78}:m==='pene'?{w:96,gap:0,y0:168}:m==='custi'?{w:96,gap:0,y0:186}:m==='news'?{w:96,gap:0,y0:204}:{w:96,gap:0,y0:156};
-  return items.map((it,i)=>it.badge?Object.assign({it},it.badge==='ach'?achBadgeRect():it.badge==='news'?newsBadgeRect():it.badge==='custi'?cageBadgeRect():goldBadgeRect())
+  return items.map((it,i)=>it.badge?Object.assign({it},it.badge==='ach'?achBadgeRect():it.badge==='news'?newsBadgeRect():it.badge==='cont'?contBadgeRect():it.badge==='custi'?cageBadgeRect():goldBadgeRect())
     :{it,x:W/2-L.w/2,y:it.label==='ÎNAPOI'?BACK_Y:L.y0+i*(h+L.gap),w:L.w,h});
 }
 function menuHit(e){
   const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*cv.width-OXV)/KV,y=((e.clientY-r.top)/r.height*cv.height-OYV)/KV;
   return menuRects().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
-function menuPick(i){if(BOOK.tr)return;const it=MENU[G.menu][i];if(it.bk){bookStep(it.bk);return;}if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.tick();return;}it.act();if(!it.rib)sfx.click();}
+function menuPick(i){if(BOOK.tr)return;const it=MENU[G.menu][i];if(it.off&&it.off())return;if(it.bk){bookStep(it.bk);return;}if(it.pg){achFlip(it.pg,0,false);return;}if(!it.badge)G.sel=i;if(it.info){sfx.tick();return;}it.act();if(!it.rib)sfx.click();}
 // Mouse-ul peste un buton
 function menuHover(i){G.hover=i;const it=MENU[G.menu][i];if(it&&!it.badge&&!it.pg)G.sel=i;}
 function menuKey(code){
@@ -121,7 +125,7 @@ function menuKey(code){
   if(code==='KeyP'&&G.state==='play'){pauseClose();return;}   // P: înapoi în joc, din orice pagină
   // Săgețile trec doar prin butoanele obișnuite
   const idx=MENU[G.menu].map((it,i)=>it.badge?-1:i).filter(i=>i>=0),n=idx.length;
-  if(code==='ArrowUp'||code==='ArrowDown'){const k=Math.max(0,idx.indexOf(G.sel));G.sel=idx[(k+(code==='ArrowUp'?-1:1)+n)%n];sfx.tick();}
+  if(code==='ArrowUp'||code==='ArrowDown'){const k=Math.max(0,idx.indexOf(G.sel));G.sel=idx[(k+(code==='ArrowUp'?-1:1)+n)%n];sfx.tick();if(MENU[G.menu][G.sel].field)MENU[G.menu][G.sel].act();}   // pe un câmp: scrii direct
   else if(code==='Enter'||code==='Space')menuPick(G.sel);
   else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].slider){volStep(MENU[G.menu][G.sel],code==='ArrowLeft'?-1:1,false);sfx.tick();}
   else if((code==='ArrowLeft'||code==='ArrowRight')&&MENU[G.menu][G.sel].val)menuPick(G.sel);
