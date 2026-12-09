@@ -18,7 +18,7 @@ function raceBegin(id,start){
   G.story=null;G.custRun=false;G.stash=null;G.secretLv=-1;G.secretNow=null;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;
   G.lives=3;G.score=0;G.coins=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
   G.fullRun=false;G.runDeaths=0;G.god=false;G.paused=false;G.level=i;
-  mpFeathers=[];stopSong();startLevel();
+  mpFeathers=[];stopSong();startLevel();worldStart();
 }
 // În cursă: fără pene de aur, colivie și cafenea
 function raceStrip(m){m.golds=[];m.cageDef=null;m.cafeDef=null;}
@@ -42,9 +42,9 @@ function raceTick(){
   const R=G.race;remTick();
   if(player&&G.t%MP_SEND===0&&(G.state==='play'||G.state==='dying'||G.state==='raceDone')){
     const p=player;if(G.state==='play'&&!p.dead&&!inRoom())R.prog=Math.max(R.prog,Math.round(p.x));
-    mpSendPose({x:Math.round(p.x+p.w/2),y:Math.round(p.y+p.h),f:p.face,fm:p.big?(p.wind?4:p.ice?3:p.fire?2:1):0,
-      vx:Math.round(p.vx*10),vy:Math.round(p.vy*10),og:p.onGround?1:0,pd:p.pound>0?1:p.pound<0?-1:0,bt:p.butt>0&&p.onGround?1:0,gl:p.glide?1:0,
-      d:p.dead?(p.drown?2:1):0,iv:p.inv>0?1:0,st:R.stun>0?RACE_ST[R.stunK]||0:0,a:raceArea(),pr:R.prog,t:mpNow()});}
+    mpSendPose([Math.round(p.x+p.w/2),Math.round(p.y+p.h),p.face,p.big?(p.wind?4:p.ice?3:p.fire?2:1):0,   // compact: vezi POSE_K
+      Math.round(p.vx*10),Math.round(p.vy*10),p.onGround?1:0,p.pound>0?1:p.pound<0?-1:0,p.butt>0&&p.onGround?1:0,p.glide?1:0,
+      p.dead?(p.drown?2:1):0,p.inv>0?1:0,R.stun>0?RACE_ST[R.stunK]||0:0,raceArea(),R.prog,mpNow()]);}
   // Numărătoarea: un sunet la fiecare secundă
   const n=Math.ceil((R.start-mpNow())/1000);if(n!==R.lastN&&n<=3&&n>=0){R.lastN=n;if(n>0)sfx.blip();else sfx.bell();}
   // Sfârșitul: au sosit toți sau a trecut destul de la primul; fiecare vede singur, fără să aștepte gazda
@@ -69,7 +69,7 @@ function raceContact(){
   for(const uid in REM){const r=REM[uid],q=r.p;if(!r.s||r.area!==a||q.dead)continue;
     if(!overlap(p,q))continue;
     const stomp=p.vy>0&&(p.y+p.h-q.y)<=Math.max(8,p.vy+3);
-    if(stomp){if(r.cool||r.s.st||r.s.iv||R.stun>0)continue;
+    if(stomp){if(r.cool||r.s.st||r.s.iv||R.stun>0)continue;if(R.st)R.st.h++;
       p.y=q.y-p.h;p.vy=inJump()||p.jbuf>0?-6.6:-4.3;p.jbuf=0;p.airT=0;p.pound=0;p.onGround=false;
       sfx.stomp();r.cool=30;mpEmit({to:uid,k:'stomp'});continue;}
     if(p.onGround&&q.onGround){const s=Math.sign(p.x+p.w/2-q.fx)||1,v=p.vx;p.vx=s*0.6;moveX(p);p.vx=v;}   // vă împingeți puțin
@@ -85,26 +85,31 @@ function featherStep(f,fx){
 }
 function raceFeathers(){
   for(const f of mpFeathers){featherStep(f,true);if(f.remove)continue;
-    if(!player.dead&&overlap(f,player)){raceHit(f.ice?'ice':'fire',f.dir);puffFeather(f);}}
+    if(!player.dead&&overlap(f,player)){if(raceHit(f.ice?'ice':'fire',f.dir)&&f.from)mpEmit({to:f.from,k:'got'});puffFeather(f);}}
   mpFeathers=mpFeathers.filter(f=>!f.remove);
 }
 function raceEvent(e){
   if(e.k==='stomp'){raceHit('stomp',0);return;}
+  if(e.k==='hurt'){hurt(e.dir);return;}   // lumea comună: un mob de la gazdă te-a lovit
+  if(e.k==='mob'){if(WORLD.host)worldMobAsk(e);return;}   // cineva a lovit un mob
+  if(e.k==='got'){if(G.race.st)G.race.st.h++;return;}   // pana ta l-a nimerit pe altul
   if(e.k==='fire'||e.k==='ice'){
-    const f={x:e.x,y:e.y,w:10,h:4,vx:e.vx,dir:e.dir,dist:0,t:0,ice:e.k==='ice'},n=clamp(Math.round((mpNow()-e.t)/16.7),0,20);
+    const f={x:e.x,y:e.y,w:10,h:4,vx:e.vx,dir:e.dir,dist:0,t:0,ice:e.k==='ice',from:e.from},n=clamp(Math.round((mpNow()-e.t)/16.7),0,20);
     for(let i=0;i<n&&!f.remove;i++)featherStep(f,false);   // a zburat deja cât a mers prin rețea
     if(!f.remove)mpFeathers.push(f);return;}
+  if(e.k==='gust'&&WORLD.host)gustMobs(e.x,e.y);   // rafala altuia împinge mobii (la gazdă)
   if(e.k==='gust'&&(e.a|0)===raceArea()){windGustFx(e.x,e.y);
     const p=player,dx=p.x+p.w/2-e.x,dy=p.y+p.h-e.y;if(Math.abs(dx)<=GUST_R&&Math.abs(dy)<=2*TS)raceHit('gust',Math.sign(dx)||1);}
 }
 // Lovit de altul: pierzi puterea și timp, dar nu mori
 function raceHit(k,dir){
-  const p=player,R=G.race;if(!R||p.dead||p.inv>0||R.stun>0||G.state!=='play')return;
+  const p=player,R=G.race;if(!R||p.dead||p.inv>0||R.stun>0||G.state!=='play')return false;
   if(p.big){if(p.fire){p.fire=false;G.morph='fire';}else if(p.ice){p.ice=false;G.morph='ice';}else if(p.wind){p.wind=false;G.morph='wind';}else{setBig(false);G.morph='size';}
     G.growT=30;sfx.shrink();}
   R.stun=RACE_STUN[k];R.stunK=k;G.shake=Math.max(G.shake,4);
   if(k==='stomp')sfx.stomp();else if(k==='fire')sfx.burn();else if(k==='ice')sfx.freezeHit();
   else if(k==='gust'){R.push=dir*3.2;p.vy=-3;p.onGround=false;p.pound=0;}
+  return true;
 }
 function raceSmoke(p){parts.push({x:p.x+Math.random()*p.w,y:p.y+Math.random()*4,vx:(Math.random()-0.5)*0.4,vy:-0.5-Math.random()*0.4,g:-0.01,life:20,max:20,col:Math.random()<0.5?'#5a5468':'#8a8494',s:2});}
 function raceShards(p){for(let i=0;i<10;i++)parts.push({x:p.x+Math.random()*p.w,y:p.y+Math.random()*p.h,vx:(Math.random()-0.5)*2.4,vy:-1-Math.random()*1.6,g:0.15,life:24,max:24,col:i%2?'#ffffff':'#9fdcff',s:2});}
@@ -121,7 +126,7 @@ function raceStunFx(p,st,cx){
 function drawRaceSelf(cx){if(G.race&&G.race.stun>0&&player&&!player.dead)raceStunFx(player,RACE_ST[G.race.stunK]||0,cx);}
 // Ai trecut de final
 function raceFinish(){
-  const R=G.race;R.fin=Math.max(1,Math.round(mpNow()-R.start));mpFinish(R.fin);
+  const R=G.race;R.fin=Math.max(1,Math.round(mpNow()-R.start));mpFinish(R.fin);if(R.st&&MP.ref){R.st.s=G.score;MP.ref.child('w/s/'+mpMe()).set(R.st);}
   player.glide=false;feathers=[];G.state='raceDone';G.stateT=0;stopSong();playSong('clear');
 }
 function updateRaceDone(){
@@ -131,6 +136,7 @@ function updateRaceDone(){
 }
 // Gazda a încheiat cursa: clasamentul, pentru toți
 function raceResults(){
+  if(G.race&&G.race.st&&MP.ref){G.race.st.s=G.score;MP.ref.child('w/s/'+mpMe()).set(G.race.st);MP.stats[mpMe()]=Object.assign({},G.race.st);}   // ultimele cifre
   MP.res=raceRank();raceStop();
   G.state='title';stopSong();playSong('win');openMenu('mpres',0);
 }

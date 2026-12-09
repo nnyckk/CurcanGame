@@ -15,6 +15,7 @@ function drawWorld(){pm();
   const drawItem=it=>{
     if(it.ghost&&!it.onGround&&(G.t>>2)%2)return;   // din traistă: clipește cât cade
     const gx=Math.round(it.x-cx),gy=Math.round(it.y),ice=it.type==='ice',berry=it.type==='berry'||ice;
+    if(G.race&&worldItemGhost(it)){ctx.globalAlpha=0.45;ctx.drawImage(it.type==='wind'?DANDELION:ice?ICEBERRY:berry?BERRY:GRAIN,gx,gy);ctx.globalAlpha=1;return;}   // cursa: încă e a celui care a lovit blocul
     if(it.type==='wind'){if(night&&!(it.rise>0))glow(gx+4,gy+5,13,'235,245,255',0.5);ctx.drawImage(DANDELION,gx,gy);return;}   // păpădia: fără aură
     // Aură care pulsează: aurie pentru grăunte
     if(night&&!(it.rise>0))glow(gx+5,gy+5,15+Math.sin(G.t*0.15)*1.5,ice?'140,210,255':berry?'255,80,60':'255,210,90',0.6);

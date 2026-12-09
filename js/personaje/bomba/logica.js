@@ -24,13 +24,27 @@ function pushBomb(e,box){
 function kickBomb(e,d){
   e.slideDir=d;e.slideT=0;e.dir=d;e.kickT=12;mobSfx(e,'kick');dust(e.x+6,e.y+e.h,2);
 }
-function explode(e){
-  const cx=e.x+6,cy=e.y+6,R=38;booms.push({x:cx,y:cy,t:0,seed:Math.random()*TAU,smoke:[]});
-  noiseAt(cx,cy,8*TS);mobSfx(e,'boom');G.shake=Math.round(14*sfxNear(cx));   // departe: tremură mai puțin
+// Bubuitura: focul, fumul, sunetul, tremuratul (și la ceilalți jucători, în cursă)
+function boomFx(cx,cy,e){
+  booms.push({x:cx,y:cy,t:0,seed:Math.random()*TAU,smoke:[]});
+  noiseAt(cx,cy,8*TS);mobSfx(e||{x:cx-6,w:12},'boom');G.shake=Math.round(14*sfxNear(cx));   // departe: tremură mai puțin
   boomBits(cx,cy);
+}
+function explode(e){
+  const cx=e.x+6,cy=e.y+6,R=38;boomFx(cx,cy,e);
+  if(G.race){explodeRace(e,cx,cy,R);return;}
   // Te prinde explozia unei bombe pe care ai așezat-o / împins-o chiar tu
   if(!player.dead){const dx=player.x+player.w/2-cx,dy=player.y+player.h/2-cy;
     if(dx*dx+dy*dy<R*R){if(e.byPlayer&&player.inv<=0&&!G.god&&G.state==='play')achUnlock('autogol');hurt(Math.sign(dx)||1);}}
+  explodeWorld(e,cx,cy,R);
+}
+// Cursa: lovește toți jucătorii din jur; mobii omorâți nu dau puncte nimănui
+function explodeRace(e,cx,cy,R){
+  worldEmit({k:'boom',x:Math.round(cx),y:Math.round(cy)});
+  for(const p of worldPlayers()){if(p.dead)continue;const dx=p.x+p.w/2-cx,dy=p.y+p.h/2-cy;if(dx*dx+dy*dy<R*R)withPlayer(p,()=>hurt(Math.sign(dx)||1));}
+  const mu=WORLD.mute;WORLD.mute=true;try{explodeWorld(e,cx,cy,R);}finally{WORLD.mute=mu;}
+}
+function explodeWorld(e,cx,cy,R){
   for(const o of enemies){if(o===e||o.dead||o.remove||o.sink||moleSafe(o))continue;const dx=o.x+o.w/2-cx,dy=o.y+o.h/2-cy;
     if(dx*dx+dy*dy<R*R){if(o.frozen)shatter(o,300);else if(o.type==='man')killMan(o,2,300);else{if(!o.lit)o.litMax=12;o.lit=o.lit?Math.min(o.lit,12):12;}}}
   scareBoys(cx,cy);   // ucenicii fug

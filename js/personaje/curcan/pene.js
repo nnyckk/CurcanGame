@@ -35,6 +35,8 @@ function updateFeathers(){
     if(bossFighting()&&overlap(f,boss)){if(f.ice)bossIceHit();else bossFireHit(f.dir);puffFeather(f);continue;}
     for(const e of enemies){
       if(!e.active||e.dead||e.remove||e.sink||offstage(e)||moleSafe(e)||!overlap(f,e))continue;
+      if(G.race&&!WORLD.host){worldFeatherHit(e,f);puffFeather(f);break;}   // cursa: mobul e la gazdă
+      if(G.race&&!f.ice&&(e.frozen||e.type==='man'))G.race.st.k++;
       if(f.ice){if(!e.frozen)achFreeze();freeze(e);}   // pana de gheață îngheață
       else if(e.frozen){shatter(e,200);achBurn();}   // pana de foc topește gheața cu el
       else if(e.type==='man'){killMan(e,2,200);sfx.burn();achBurn();}

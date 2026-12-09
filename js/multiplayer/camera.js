@@ -44,9 +44,9 @@ function mpLayout(){
   else if(m==='avatar'){L.av=0;L.rows=0;y=6*AV_ROW-2;}
   else if(m==='mpcode'){L.field=0;y=31;L.msg=y+3;L.go=y+14;y=L.go+15;}
   else if(m==='lobby'){L.code=0;L.head=27;L.rows=35;L.lvl=35;y=L.rows+MP_LH;L.msg=y+6;L.go=y+16;y=L.go+15;}
-  else if(m==='mpres'){L.rows=0;y=4*12;L.msg=y+3;L.go=y+14;y=L.go+15;}
+  else if(m==='mpres'){L.rows=0;L.cat=4*12+4;y=L.cat+RES_CATS.length*9+12;L.msg=y+3;L.go=y+14;y=L.go+15;}
   const pad=8,dy=Math.round((44+BACK_Y-4)/2-(y-pad*2)/2-pad);L.top=-pad+dy;L.bot=y+pad+dy;
-  for(const k of ['field','msg','go','rows','lvl','code','head','av'])if(L[k]!=null)L[k]+=dy;if(L.b)L.b=L.b.map(v=>v+dy);
+  for(const k of ['field','msg','go','rows','lvl','code','head','av','cat'])if(L[k]!=null)L[k]+=dy;if(L.b)L.b=L.b.map(v=>v+dy);
   if(m==='mp')L.msg=L.top-17;   // mesajul: deasupra cardului
   return L;
 }
@@ -82,12 +82,29 @@ function drawMpPage(){
     MP.res.forEach((o,i)=>{const y=L.rows+i*12;txt(String(i+1),L.x+2,y+1,i?'#d8e4f0':'#ffd23f',1,'l',null);
       ctx.fillStyle=o.col;ctx.fillRect(L.x+12,y+1,5,7);txt(o.name,L.x+22,y+1,'#ffffff',1,'l',null);
       txt(o.fin!=null?raceTime(o.fin):'-',L.x+L.w-2,y+1,o.fin!=null?'#7fff7f':'#8a84a8',1,'r',null);});
+    drawResCats(L);
   }
   const col=MP.msg==='...'?'#7fff7f':'#ff6a72';
   if(MP.msg&&m==='mp'){const tw=tinyW(MP.msg);uiBox(Math.round(W/2-tw/2)-6,L.msg,tw+12,13);mpTiny(MP.msg,L.msg+5,col);}   // mic, deasupra cardului
   else if(MP.msg&&L.msg!=null)mpTiny(MP.msg,L.msg,col);
   else if(m==='lobby'&&mpCount()<2)mpTiny('AȘTEAPTĂ ÎNCĂ UN JUCĂTOR',L.msg,'#9fe8ff');   // singur: de ce nu pornește
   contPlace();
+}
+// Categoriile cursei: cine e primul la fiecare; campionul are cele mai multe
+const RES_CATS=[['CEL MAI RAPID',o=>o.fin!=null?-o.fin:null,o=>raceTime(o.fin)],['MOBI',o=>o.st.k,o=>o.st.k],['BĂNUȚI',o=>o.st.c,o=>o.st.c],
+  ['PUNCTE',o=>o.st.s,o=>o.st.s],['ÎNCURCĂTURI',o=>o.st.h,o=>o.st.h]];
+function resCats(){
+  const all=MP.res.map(o=>Object.assign({},o,{st:Object.assign({c:0,k:0,s:0,h:0},MP.stats[o.uid]||{})})),wins={};
+  const rows=RES_CATS.map(([name,f,show])=>{let best=null;for(const o of all){const v=f(o);if(v==null||v<=0&&name!=='CEL MAI RAPID')continue;if(!best||v>f(best))best=o;}
+    if(best)wins[best.uid]=(wins[best.uid]||0)+1;return {name,o:best,v:best?show(best):''};});
+  let champ=null;for(const o of all)if(wins[o.uid]&&(!champ||wins[o.uid]>wins[champ.uid]))champ=o;
+  return {rows,champ};
+}
+function drawResCats(L){
+  const {rows,champ}=resCats();
+  rows.forEach((r,i)=>{const y=L.cat+i*9;tinyTxt(r.name,L.x+2,y,'#9fe8ff');
+    if(r.o){const s=String(r.o.name).toUpperCase()+' '+r.v;tinyTxt(s,L.x+L.w-2-tinyW(s),y,r.o.col);}else tinyTxt('-',L.x+L.w-2-tinyW('-'),y,'#8a84a8');});
+  if(champ){const y=L.cat+rows.length*9+2,s='CAMPION: '+String(champ.name).toUpperCase();txt(s,W/2,y,'#ffd23f',1,'c','#000');}
 }
 // Avatarul tău, mare, cu numele dedesubt
 function drawMpMe(cx,fy){drawAvBig(cx,fy,2,avSets(avMe()));txt(mpName(),cx,fy+5,'#ffffff',1,'c',null);}

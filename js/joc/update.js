@@ -56,13 +56,8 @@ function updatePlay(){
   updateUnder();pm();
   if(cafe){updateCafe();const d=cafeAction();
     if(d&&upPressed()){if(d==='cups')cupsStart(cafe);else if(d==='talk'){if(cafe.game==='cups')cupsTalk(cafe);else if(cafe.game==='blocks')notesTalk(cafe);else if(cafe.game==='mouse')mouseTalk(cafe);else if(cafe.game==='hotcold')hotTalk(cafe);else openTalk([cafeLine()]);}else{G.doorT=DOOR_T;G.doorTo=d;player.vx=0;sfx.bell();}}}
-  for(const e of enemies){
-    if(e.remove)continue;
-    if(!e.active){if(e.x<cam.x+W+24&&e.x>cam.x-80)e.active=true;else continue;}
-    if(e.gust>0)gustStep(e);   // împins de rafală
-    else if(e.type==='man')updateMan(e);else updateBomb(e);
-    if(G.state!=='play')break;
-  }
+  const wm=!!G.race&&!WORLD.host;   // cursa: mobii trăiesc la gazdă, aici sunt păpuși
+  if(!wm)updateMobs();
   if(G.state==='play')for(const e of enemies){
     if(!e.active||e.dead||e.remove||e.sink||player.dead||offstage(e)||(e.mole&&moleUnder(e)))continue;   // cârtița mai mult de jumătate în pământ: nu se atinge
     const box=e.sit?{x:e.x-BOMB_PUSH_PAD,y:e.y,w:e.w+BOMB_PUSH_PAD*2,h:e.h}:mobBox(e);   // hitbox cu 2 px mai mic
@@ -71,6 +66,8 @@ function updatePlay(){
     if(stomp&&e.mole&&!moleOut(e)){player.y=e.y-player.h;player.vy=-4.3;sfx.bump();continue;}   // cât intră/iese: săritura doar te respinge
     if(stomp){
       player.y=e.y-player.h;player.vy=inJump()||player.jbuf>0?-6.6:-4.3;player.jbuf=0;player.airT=0;
+      if(wm){worldStomp(e);continue;}   // la gazdă se întâmplă; aici doar se vede
+      if(G.race&&(e.frozen||e.type==='man'))G.race.st.k++;
       // Înghețat: săritura în cap sparge gheața cu el
       if(e.frozen){shatter(e,[200,400,800,1600,3200][Math.min(player.combo,4)]);player.combo++;}
       else if(e.type==='man'){killMan(e,1,[200,400,800,1600,3200][Math.min(player.combo,4)]);player.combo++;sfx.stomp();}
@@ -81,15 +78,15 @@ function updatePlay(){
       }
       noiseAt(player.x+player.w/2,player.y+player.h,4*TS);
       if(player.combo>=4)achUnlock('combo');   // 4 dușmani la rând
-    }else if(e.frozen||(e.type==='bomb'&&e.sit)){pushBomb(e,box);e.byPlayer=true;}   // înghețații nu rănesc: se împing
+    }else if(e.frozen||(e.type==='bomb'&&e.sit)){if(wm)worldPushOut(e,box);else pushBomb(e,box);e.byPlayer=true;}   // înghețații nu rănesc: se împing
     else if(e.type==='man'&&!e.sleep&&!e.wake)hurt(Math.sign(player.x-e.x)||1);   // cel care doarme nu rănește
   }
   enemies=enemies.filter(e=>!e.remove);
-  updateTrash();   // gunoaiele aruncate de ratoni
+  if(!wm)updateTrash();   // gunoaiele aruncate de ratoni (cursa: la gazdă)
   if(boss){updateBoss();bossArenaBounds();enemies=enemies.filter(e=>!e.remove);}
   pm('uMOB');updateIce();
   updateFeathers();
-  for(const c of coins){if(c.taken)continue;if(overlap(player,{x:c.x-5,y:c.y-6,w:10,h:12})){c.taken=true;addCoin(c.x,c.y);sparkle(c.x,c.y);}}
+  for(let i=0;i<coins.length;i++){const c=coins[i];if(!c||c.taken)continue;if(overlap(player,{x:c.x-5,y:c.y-6,w:10,h:12})){if(G.race){worldCoin(i);continue;}c.taken=true;addCoin(c.x,c.y);sparkle(c.x,c.y);}}
   updateGolds();
   updateCage();updateLucky();if(G.talk){updateFx();return;}   // curcanul eliberat vorbește
   stashDrop();   // Shift: din traistă
@@ -99,10 +96,10 @@ function updatePlay(){
     if(it.type==='wind'){updateSeed(it);continue;}   // păpădia plutește
     // Ardeiul iute stă pe loc deasupra blocului
     if(it.type==='berry'||it.type==='ice'){if(it.down){it.vy=Math.min(it.vy+0.35,6);moveY(it);if(it.y+it.h>WATER_Y&&overPit(it)){it.remove=true;if(!inUnder())splash(it.x+it.w/2);continue;}}   // ieșită pe dedesubt: cade drept pe pământ
-      if(overlap(player,it)){it.remove=true;if(it.type==='ice')powerIce(it.x+5,it.y);else powerFire(it.x+5,it.y);}continue;}
+      if(overlap(player,it)&&(!G.race||worldItemFor(it))){it.remove=true;if(G.race)worldTakeItem(it);if(it.type==='ice')powerIce(it.x+5,it.y);else powerFire(it.x+5,it.y);}continue;}
     it.vx=it.dir*0.8;it.vy=Math.min(it.vy+0.35,6);moveX(it);if(it.hitWall)it.dir*=-1;moveY(it);
     if(it.y+it.h>WATER_Y&&overPit(it)){it.remove=true;if(!inUnder())splash(it.x+it.w/2);continue;}
-    if(overlap(player,it)){it.remove=true;powerUp(it.x+5,it.y);}
+    if(overlap(player,it)&&(!G.race||worldItemFor(it))){it.remove=true;if(G.race)worldTakeItem(it);powerUp(it.x+5,it.y);}
   }
   items=items.filter(i=>!i.remove);
   for(const cp of cps){if(cp.on){cp.raise=Math.min(1,cp.raise+0.05);continue;}
@@ -112,6 +109,19 @@ function updatePlay(){
     else if(goal.type==='restaurant'&&restAtDoor()&&upPressed())levelClear(true);   // intri doar cu sus
   }
   pm();updateFx();pm('uFX');updateCam();
+}
+// Mobii: fiecare cadru. Cursa: doar la gazdă, iar fiecare mob se uită după cel mai apropiat jucător
+function updateMobs(){
+  if(G.race){if(WORLD.simT===G.t)return;WORLD.simT=G.t;WORLD.me=player;}
+  try{for(const e of enemies){
+    if(e.remove)continue;
+    if(!e.active){if(G.race?worldNear(e):(e.x<cam.x+W+24&&e.x>cam.x-80))e.active=true;else continue;}
+    if(G.race)player=worldTarget(e);
+    if(e.gust>0)gustStep(e);   // împins de rafală
+    else if(e.type==='man')updateMan(e);else updateBomb(e);
+    if(G.race)player=WORLD.me;
+    if(G.state!=='play'&&!G.race)break;
+  }}finally{if(G.race){player=WORLD.me;WORLD.me=null;}}
 }
 function updateDying(){
   G.stateT++;
@@ -123,7 +133,7 @@ function updateDying(){
     if(G.stateT===30)player.vy=-6.5;
     if(G.stateT>30){player.vy+=0.35;player.y+=player.vy;}
   }
-  if(G.race&&G.stateT>=RACE_RESPAWN){G.race.stun=0;G.race.push=0;startLevel();return;}   // cursa: reapari la checkpoint
+  if(G.race&&G.stateT>=RACE_RESPAWN){raceRespawn();return;}   // cursa: reapari la steag, lumea rămâne cum e
   if(G.stateT>=160){if(TEST){startLevel();return;}G.lives--;
     if(G.lives<=0){G.state='gameover';G.stateT=0;playSong('gameover');saveHi();}
     else toIntro(false);}
@@ -191,7 +201,7 @@ function update(){
     case 'storyEnd':G.stateT++;updateFx();if(G.stateT>60&&startPressed())custBack();break;
     case 'gameover':G.stateT++;if(G.stateT>90&&startPressed()){if(G.story)storyRestart();else if(G.custRun)custBack();else{G.state='title';stopSong();playSong('title');}}break;
   }
-  if(G.race)raceTick();
+  if(G.race){raceTick();worldTick();}
   updateAch();
   for(const k in pressed)delete pressed[k];
   if(TOUCH_UI)TOUCH_UI.classList.toggle('door',G.state==='play'&&(!!cafeAction()||cageNear()||captNear()||restAtDoor()));

@@ -31,6 +31,11 @@ function blockSpawn(t,tx,ty,dn,iy){
 }
 // top = lovit de sus (lovitura în pământ): ce iese din bloc iese pe dedesubt, dacă e loc
 function hitBlock(tx,ty,top){
+  // Cursa: blocul plin îl ia primul care îl lovește; toți îl văd golit
+  if(G.race&&!WORLD.replay&&'MHARQV'.includes(tileAt(tx,ty))){worldBlock(tx,ty,top,()=>hitBlockRaw(tx,ty,top));return;}
+  hitBlockRaw(tx,ty,top);
+}
+function hitBlockRaw(tx,ty,top){
   const c=tileAt(tx,ty),dn=!!top&&!solid(tileAt(tx,ty+1)),iy=dn?ty*TS+5:ty*TS;
   noiseAt(tx*TS+8,ty*TS+8,4*TS);   // bufnitura trezește
   if(c==='M'||c==='H'||c==='A'||c==='R'||c==='Q'){
@@ -52,6 +57,11 @@ function hitBlock(tx,ty,top){
   else if(c==='N'){if(cafe&&cafe.game==='hotcold')hotHit(tx,ty);else noteHit(tx,ty);}   // blocurile lui Moș / cald sau rece
   else sfx.bump();
   if(!'MHARQBPVS'.includes(c))return;   // doar blocurile pline lovesc ce e deasupra; pământul și blocul gol nu
+  if(G.race&&!WORLD.host){worldEmit({k:'bump',x:tx,y:ty});return;}   // mobii sunt la gazdă
+  bumpMobs(tx,ty);
+}
+// Mobii de pe blocul lovit
+function bumpMobs(tx,ty){
   for(const e of enemies){if(e.dead||e.remove||!e.active)continue;
     if(!moleSafe(e)&&overlap(e,{x:tx*TS,y:ty*TS-4,w:TS,h:5})){if(e.frozen)shatter(e,200);else if(e.type==='man')killMan(e,2,200);else lightBomb(e);}}
 }
@@ -64,6 +74,7 @@ function brickBack(tx,ty){
 function breakBrick(tx,ty){
   const gold=grid[ty][tx]==='P';
   const nb=brickBack(tx,ty);grid[ty][tx]=nb;if(nb==='Z'||nb==='W')shadeDirty(tx,tx);   // umbra se schimbă doar dacă apare deal în spate
+  if(G.race&&!WORLD.replay)worldEmit({k:'brick',x:tx,y:ty});
   sfx.brk();addScore(50);if(gold)goldFromTile(tx,ty);
   [[-1,-4],[1,-4],[-1,-2.5],[1,-2.5]].forEach(([vx,vy],i)=>parts.push({x:tx*TS+4+(i%2)*8,y:ty*TS+4+(i>>1)*8,vx:vx*1.3,vy,g:0.3,life:50,max:50,col:'#c98a4b',s:4,edge:'#6a3a1a'}));
 }

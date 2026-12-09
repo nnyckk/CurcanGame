@@ -16,6 +16,9 @@ function windGustFx(x,y){
 }
 function windGust(x,y){
   windGustFx(x,y);
+  if(!G.race||WORLD.host)gustMobs(x,y);
+}
+function gustMobs(x,y){
   for(const e of enemies){if(e.dead||e.remove||e.sink||e.enter||e.thrown||!e.active||(e.mole&&moleUnder(e)))continue;
     const dx=e.x+e.w/2-x,dy=e.y+e.h-y;if(Math.abs(dx)>GUST_R||Math.abs(dy)>2*TS)continue;
     const s=Math.sign(dx)||1,k=1-Math.abs(dx)/GUST_R;e.gust=GUST_T;e.gvx=s*(1+GUST_V*k);e.vy=-1.2-1.4*k;e.onGround=false;e.plat=null;
@@ -39,7 +42,7 @@ function updateSeed(it){
     it.vy=it.fv;moveY(it);if(it.headHit)it.fv=Math.max(it.fv,0);}
   if(it.y+it.h>WATER_Y&&overPit(it)){it.remove=true;if(!inUnder())splash(it.x+it.w/2);return;}
   if(it.y>H+16){it.remove=true;return;}
-  if(overlap(player,it)){it.remove=true;seedBurst(it.x+4,it.y+4);powerWind(it.x+4,it.y);}
+  if(overlap(player,it)&&(!G.race||worldItemFor(it))){it.remove=true;if(G.race)worldTakeItem(it);seedBurst(it.x+4,it.y+4);powerWind(it.x+4,it.y);}
 }
 // Puful se împrăștie în semințe
 function seedBurst(x,y){for(let i=0;i<12;i++){const a=Math.random()*TAU,v=0.3+Math.random()*0.6;

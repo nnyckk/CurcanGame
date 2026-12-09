@@ -17,6 +17,7 @@ function stepOnIce(under){
 }
 // quiet: fără sunet
 function breakIce(tx,quiet){
+  if(G.race&&!WORLD.replay)worldEmit({k:'ice',x:tx});
   grid[12][tx]='.';iceCrack[tx]=0;iceHole[tx]=ICE_REFREEZE_T;
   for(let i=0;i<7;i++)parts.push({x:tx*TS+2+Math.random()*12,y:12*TS+1,vx:(Math.random()-0.5)*2.4,vy:-1.5-Math.random()*2,g:0.25,life:30,max:30,col:i%2?'#ffffff':'#bfe6f8',s:2,edge:'#7ab0d0'});
   if(!quiet)sfx.iceBreak();

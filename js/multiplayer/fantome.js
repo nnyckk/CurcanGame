@@ -1,25 +1,30 @@
 'use strict';
 // ===== MULTIPLAYER: curcanii celorlalți jucători =====
-// Se văd cu puțin în urmă (REM_DELAY), între ultimele două poze primite
-const REM={},REM_DELAY=150,REM_W=56,REM_H=48,REM_FX=28,REM_FY=40;
+// Se văd cu puțin în urmă, între ultimele două poze primite; întârzierea se potrivește după cum vin pozele fiecăruia
+const REM={},REM_W=56,REM_H=48,REM_FX=28,REM_FY=40;
+// Poza trimisă: listă de numere, în ordinea asta
+const POSE_K=['x','y','f','fm','vx','vy','og','pd','bt','gl','d','iv','st','a','pr','t'];
+const poseObj=a=>{if(!Array.isArray(a))return a;const o={};POSE_K.forEach((k,i)=>{o[k]=a[i];});return o;};
 const [REM_CV,REM_G]=mkCanvas(REM_W,REM_H);
 function remClear(){for(const k in REM)delete REM[k];}
 function remDrop(uid){delete REM[uid];}
 function remSnap(uid,s){
-  if(!s||uid===mpMe())return;
-  const r=REM[uid]||(REM[uid]={buf:[],s:null,area:0,cool:0,
+  s=poseObj(s);if(!s||uid===mpMe())return;
+  const r=REM[uid]||(REM[uid]={buf:[],lag:lagNew(),s:null,area:0,cool:0,
     p:{x:0,y:0,w:10,h:13,fx:0,fy:0,face:1,anim:0,idle:0,airT:99,landT:99,landK:-1,lvy:0,alpha:1,inv:0,onGround:true,vx:0,vy:0,lean:0,pound:0,butt:0,glide:false,gT:0,dead:false,big:false}});
-  r.buf.push(s);if(r.buf.length>10)r.buf.shift();
+  r.p.uid=uid;lagAdd(r.lag,s.t);r.buf.push(s);if(r.buf.length>12)r.buf.shift();
 }
 // Poza de acum: interpolată (sare direct la reapariție / schimbarea zonei)
 function remAt(r){
-  const b=r.buf,t=mpNow()-REM_DELAY;if(!b.length)return null;
+  const b=r.buf;if(!b.length)return null;const t=mpNow()-lagDelay(r.lag,1000/60*MP_SEND);
   if(t<=b[0].t)return {s:b[0],x:b[0].x,y:b[0].y};
-  for(let i=b.length-1;i>0;i--){const A=b[i-1],B=b[i];if(A.t>t)continue;
+  for(let i=b.length-1;i>0;i--){const A=b[i-1],B=b[i];if(A.t>t)continue;if(t>B.t)break;
     const k=B.t>A.t?clamp((t-A.t)/(B.t-A.t),0,1):1,jump=Math.abs(B.x-A.x)>64||Math.abs(B.y-A.y)>64||A.a!==B.a;
     if(jump)return k<0.5?{s:A,x:A.x,y:A.y}:{s:B,x:B.x,y:B.y};
     return {s:k<0.5?A:B,x:A.x+(B.x-A.x)*k,y:A.y+(B.y-A.y)*k};}
-  const L=b[b.length-1];return {s:L,x:L.x,y:L.y};
+  // după ultima poză: continuă puțin cu viteza ei, ca să nu înghețe
+  const L=b[b.length-1];if(L.d)return {s:L,x:L.x,y:L.y};const dt=Math.min(150,t-L.t)/16.7;
+  return {s:L,x:L.x+(L.vx||0)/10*dt,y:L.y+(L.og?0:clamp((L.vy||0)/10,-2,2)*dt)};
 }
 // O dată pe cadru: poza și cronometrele animației, refăcute local
 function remTick(){

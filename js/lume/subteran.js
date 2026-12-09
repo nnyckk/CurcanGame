@@ -18,7 +18,7 @@ function holeBurst(x,up){for(let i=0;i<16;i++)parts.push({x:x*TS+Math.random()*S
 // Pe pământul crăpat: doar lovitura în pământ (săritură + ↓) îl surpă. Întoarce true dacă s-a deschis.
 function poundHole(){
   const p=player;if(!under||G.inUnder||holesOpen()||holeUnder(p)!=='in'||Math.floor((p.y+p.h+1)/TS)!==12)return false;   // doar stând pe ea
-  openHoles();G.underOpen=G.level;holeBurst(under.x,false);p.x=under.x*TS+(SUB_SHAFT*TS-p.w)/2;return true;
+  openHoles();G.underOpen=G.level;if(G.race)worldEmit({k:'holes'});holeBurst(under.x,false);p.x=under.x*TS+(SUB_SHAFT*TS-p.w)/2;return true;
 }
 // Camera în peșteră: nu iese din pereți
 const underCam=()=>clamp(camX(),under.a*TS,(under.a+under.w)*TS-W);
@@ -37,7 +37,7 @@ function subTeleport(){
     cam.x=underCam();
   }else{
     // Pornit din peșteră: găurile se deschid acum, ca după intrare
-    G.inUnder=false;const hx=G.subAt==='in'?u.x:u.x2;if(!holesOpen()){openHoles();G.underOpen=G.level;holeBurst(hx,true);}   // praf doar prima dată
+    G.inUnder=false;const hx=G.subAt==='in'?u.x:u.x2;if(!holesOpen()){openHoles();G.underOpen=G.level;if(G.race)worldEmit({k:'holes'});holeBurst(hx,true);}   // praf doar prima dată
     p.x=hx*TS+(SUB_SHAFT*TS-p.w)/2;p.y=12*TS-p.h;const sd=G.subAt==='in'?-1:1;p.vy=-6.5;p.vx=EXIT_VX*sd;p.face=sd;p.pop=20;p.noDrag=true;p.walkOff=false;p.airMax=EXIT_VX;playSong(LEVELS[G.level].song||'main');   // pe intrare: spre stânga
     cam.x=clamp(camX(),0,camMax());
   }
