@@ -31,16 +31,17 @@ const SOFT_UP=5,SOFT_S2=3,SOFT_S1=4,SOFT_L1=5,SOFT_THR=0.75,SOFT_VY=2;
 // 2 turtit, 1 mai scund, 0 normal
 function softLvl(p){if(!p.onGround||!(p.landT>=0)||p.landK<0)return 0;const t=p.landT;
   return p.landK>=SOFT_THR?(t<SOFT_S2?2:t<SOFT_S2+SOFT_S1?1:0):(t<SOFT_L1?1:0);}
-function drawPlayer(cx){
-  const p=player;
+// o: pentru curcanii celorlalți jucători (multiplayer): {gold}
+function drawPlayer(cx,p=player,o=null){
+  const growT=o?0:G.growT,clr=!o&&G.state==='clear',gold=o?!!o.gold:goldSkinOn();
   // În timpul transformării alternează între mic și mare
   let showBig=p.big,suit=p.fire?'fire':p.ice?'ice':p.wind?'wind':'';
-  if(G.growT>0&&(G.growT>>2)%2){if(G.morph==='fire'||G.morph==='ice'||G.morph==='wind')suit=suit?'':G.morph;else showBig=!showBig;}
-  const S=showBig?(suit==='fire'?tkFire():suit==='ice'?tkIce():suit==='wind'?tkWind():tkBig()):tkSmall(),sw=showBig?20:16,sh=showBig?23:16;
+  if(growT>0&&(growT>>2)%2){if(G.morph==='fire'||G.morph==='ice'||G.morph==='wind')suit=suit?'':G.morph;else showBig=!showBig;}
+  const S=showBig?(suit==='fire'?(gold?TKGF:TKF):suit==='ice'?(gold?TKGI:TKI):suit==='wind'?(gold?TKGW:TKW):(gold?TKG:TK)):(gold?TKGS:TKS),sw=showBig?20:16,sh=showBig?23:16;
   const dx=Math.round(p.x+p.w/2-sw/2-cx),dy=Math.round(p.y+p.h-sh);
   if(p.dead){ctx.drawImage(p.drown?S.J[p.face>0?'r':'l']:S.DEAD,dx,dy);return;}
-  if(p.inv>0&&G.growT<=0&&(p.inv>>2)%2)return;
-  let f='A',walk=null;if(!p.onGround&&G.state!=='clear')f='J';else if(Math.abs(p.vx)>0.1||(G.state==='clear'))walk=tkStep(S,p.anim,Math.abs(p.vx)>(WALK+RUN)/2);   // mers sau alergat
+  if(p.inv>0&&growT<=0&&(p.inv>>2)%2)return;
+  let f='A',walk=null;if(!p.onGround&&!clr)f='J';else if(Math.abs(p.vx)>0.1||clr)walk=tkStep(S,p.anim,Math.abs(p.vx)>(WALK+RUN)/2);   // mers sau alergat
   else if(p.idle>IDLE_WAIT&&(p.idle-IDLE_WAIT)%BREATH_T<BREATH_OUT)f='I';
   // Lovitura în pământ: ghemuit în aer, apoi o rotire completă înainte (în direcția în care se uită)
   let rot=0;
@@ -50,7 +51,7 @@ function drawPlayer(cx){
   const butt=p.pound<0||(p.butt>0&&p.onGround&&Math.abs(p.vx)<0.3);if(butt){f='A';walk=null;}
   // Săritura elastică
   let soft=null,sqx=0,sqy=0;
-  if(!butt&&!p.pound&&G.state!=='clear'){
+  if(!butt&&!p.pound&&!clr){
     if(f==='J'&&p.airT<SOFT_UP){soft=S.ST;sqy=1;}
     else{const lv=softLvl(p);if(lv){const run=Math.abs(p.vx)>(WALK+RUN)/2,i=tkStepI(p.anim,run);
       soft=walk?(lv===2?(run?S.RN2:S.WK2):(run?S.RN1:S.WK1))[i]:lv===2?S.SQ2:S.SQ1;if(lv===2)sqx=-1;}}
@@ -80,7 +81,7 @@ function drawPlayer(cx){
   // Costumul de gheață
   if(showBig&&suit==='ice'){drawIceSheen(dx,iy,p.face);drawScarf(dx+(p.face>0?6:13),iy+11,p);}
   // Curcanul de aur: o sclipire care trece peste el
-  if(goldSkinOn()&&!wingF){const px=!showBig?TKGS_SHEEN:suit==='fire'?TKGF_SHEEN:suit==='ice'?TKGI_SHEEN:suit==='wind'?TKGW_SHEEN:TKG_SHEEN;
+  if(gold&&!wingF){const px=!showBig?TKGS_SHEEN:suit==='fire'?TKGF_SHEEN:suit==='ice'?TKGI_SHEEN:suit==='wind'?TKGW_SHEEN:TKG_SHEEN;
     drawGoldSheen(dx,iy,p.face,px,showBig);}
   if(rot)ctx.restore();
   ctx.globalAlpha=1;

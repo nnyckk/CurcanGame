@@ -25,7 +25,7 @@ async function contReset(email){if(!CLOUD.ready)throw {code:'not-ready'};await C
 // ---- Pagina contului: ca restul meniului, cu literele jocului ----
 // Câmpurile sunt <input> invizibile peste casete: tastatura scrie în ele, canvasul le desenează
 const CONT_UI={view:'in',busy:false,msg:'',ok:false,show:false,inputs:{}};
-const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64]};
+const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64],mc:['CODUL CAMEREI','text','off',4]};
 const CONT_VIEWS={
   in:{t:'LOG IN',f:['ce','cp'],go:['INTRĂ','in'],links:[['CONT NOU','new'],['AM UITAT PAROLA','reset']]},
   new:{t:'CONT NOU',f:['cu','ce','cp'],go:['FĂ CONTUL','mk'],links:[['AM DEJA CONT','in']]},
@@ -42,18 +42,20 @@ function contItems(){const V=CONT_VIEWS[CONT_UI.view];
 function contOpen(){if(!CLOUD.on)return;contShow(false);for(const k of ['cu','cp'])if(CONT_UI.inputs[k])CONT_UI.inputs[k].value='';contView(CLOUD.user?'me':'in');}
 function contView(v){
   CONT_UI.view=v;CONT_UI.msg='';MENU.cont=contItems();openMenu('cont');
-  const F=CONT_VIEWS[v].f;for(const id in CONT_FIELDS){const i=contInput(id);i.style.display=F.includes(id)?'block':'none';}
+  const F=CONT_VIEWS[v].f;contFieldsShow(F);
   CONT_UI.inputs.cp.autocomplete=v==='new'?'new-password':'current-password';if(v==='me')CONT_UI.inputs.cp.value='';
   if(F[0]&&!TOUCH_DEV)contFocus(F[0]);else contBlur();
 }
 function contBack(){if(CONT_UI.busy)return;if(CONT_UI.view==='new'||CONT_UI.view==='reset')contView('in');else openMenu('main',0);}
+// Doar câmpurile paginii de acum
+function contFieldsShow(F){for(const id in CONT_FIELDS)contInput(id).style.display=F.includes(id)?'block':'none';}
 // Ieși din pagină: câmpurile dispar
 function contInputsOff(){contBlur();for(const id in CONT_UI.inputs)CONT_UI.inputs[id].style.display='none';}
 function contInput(id){
   let i=CONT_UI.inputs[id];if(i)return i;const [,type,ac,max]=CONT_FIELDS[id];
   i=document.createElement('input');i.type=type;i.autocomplete=ac;i.maxLength=max;i.className='cin';i.spellcheck=false;i.setAttribute('autocapitalize','off');
-  i.addEventListener('focus',()=>{const k=(MENU.cont||[]).findIndex(it=>it.field===id);if(k>=0)G.sel=k;});
-  i.addEventListener('input',()=>{CONT_UI.msg='';});
+  i.addEventListener('focus',()=>{const k=(MENU[G.menu]||[]).findIndex(it=>it.field===id);if(k>=0)G.sel=k;});
+  i.addEventListener('input',()=>{CONT_UI.msg='';if(id==='mc'){i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'');MP.msg='';}});   // codul: doar litere mari
   i.addEventListener('keydown',e=>{e.stopPropagation();contFieldKey(e,id);});   // tastele nu ajung la joc
   document.body.appendChild(i);return CONT_UI.inputs[id]=i;
 }
@@ -63,11 +65,11 @@ function contFocus(id){contInput(id).focus({preventScroll:true});}
 function contBlur(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('cin'))a.blur();}
 // În câmp: Enter trimite, ↑↓ / Tab trec de la un câmp la altul, Esc înapoi
 function contFieldKey(e,id){
-  const V=CONT_VIEWS[CONT_UI.view],k=V.f.indexOf(id);
-  if(e.key==='Enter'){e.preventDefault();if(contReady()){sfx.click();contAct(V.go[1]);}else sfx.tick();}
-  else if(e.key==='Escape'){e.preventDefault();contBack();}
-  else if(e.key==='ArrowDown'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(k<V.f.length-1)contFocus(V.f[k+1]);else{contBlur();G.sel=V.f.length;}sfx.tick();}
-  else if(e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey){e.preventDefault();if(k>0){contFocus(V.f[k-1]);sfx.tick();}}
+  const items=MENU[G.menu]||[],F=items.filter(it=>it.field).map(it=>it.field),k=F.indexOf(id),gi=items.findIndex(it=>it.go),go=items[gi];
+  if(e.key==='Enter'){e.preventDefault();if(go&&!(go.off&&go.off())){sfx.click();go.act();}else sfx.tick();}
+  else if(e.key==='Escape'){e.preventDefault();menuBack();}
+  else if(e.key==='ArrowDown'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(k<F.length-1)contFocus(F[k+1]);else{contBlur();if(gi>=0)G.sel=gi;}sfx.tick();}
+  else if(e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey){e.preventDefault();if(k>0){contFocus(F[k-1]);sfx.tick();}}
 }
 // Butonul principal merge doar cu toate câmpurile scrise
 const contReady=()=>CONT_VIEWS[CONT_UI.view].f.every(id=>CONT_UI.inputs[id]&&CONT_UI.inputs[id].value.trim());
@@ -132,7 +134,7 @@ function drawContField(b,it){
   const val=inp?inp.value:'',ch=[...(eye&&!CONT_UI.show?'*'.repeat([...val].length):val)];
   const max=Math.floor((w-12-(eye?16:0))/6),pos=foc&&inp.selectionStart!=null?[...val.slice(0,inp.selectionStart)].length:ch.length,st=Math.max(0,pos-max+1);
   const vis=ch.slice(st,st+max).join('');
-  if(it.field==='cu')txt(vis,x+6,y+4,'#ffffff',1,'l',null);else txtMix(vis,x+6,y+4,'#ffffff',1,null);
+  if(it.field==='cu'||it.field==='mc')txt(vis,x+6,y+4,'#ffffff',1,'l',null);else txtMix(vis,x+6,y+4,'#ffffff',1,null);
   if(foc&&(G.t>>4)%2===0){ctx.fillStyle='#ffd23f';ctx.fillRect(x+5+(pos-st)*6,y+3,1,9);}
 }
 // ---- Insigna din colțul de sus-dreapta al meniului principal ----
@@ -155,7 +157,7 @@ function drawContBtn(b,it,on){
   const {x,y,w,h}=b,c=x+w/2;
   if(it.link){const col=on?'#ffffff':'#8a84a8',tw=[...it.label].length*6-1;
     txt(it.label,c,y+4,col,1,'c',on?'#000':null);ctx.fillStyle=col;ctx.fillRect(Math.round(c-tw/2),y+12,tw,1);return;}
-  if(!contReady()||CONT_UI.busy){uiBox(x,y,w,h,'#2a2640','rgba(255,255,255,0.15)','#322e4a','#1e1a30');txt(it.label,c,y+4,'#5a5478',1,'c',null);return;}
+  if(it.off&&it.off()){uiBox(x,y,w,h,'#2a2640','rgba(255,255,255,0.15)','#322e4a','#1e1a30');txt(it.label,c,y+4,'#5a5478',1,'c',null);return;}
   if(on)uiBox(x,y,w,h,'#ff4450','#ffffff','#ff8a90','#a01822');else uiBox(x,y,w,h,'#e8323e','#ffb0b4','#ff6a72','#a01822');
   txt(it.label,c,y+4,'#ffffff',1,'c','#7a0a10');
 }

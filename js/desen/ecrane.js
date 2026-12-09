@@ -8,7 +8,7 @@ function drawTitle(){
   for(let x=off;x<W;x+=16){const tx=(fc+x)/16;
     ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);if(VH>H)ctx.drawImage(tiles.D,x,224);}
   // Curcanul mic fuge, doar în meniul principal
-  if(G.menu==='main'){
+  if(G.menu==='main'||G.menu==='joaca'){
   ctx.drawImage(tkSmall().RN[Math.floor(G.t/4)%6].r,239,176);   // alergatul nou, fără săltat
   const mf=Math.floor(G.t/6)%8;
   ctx.drawImage(MAN.WK[mf].r,175,172);ctx.drawImage(BOY.WK[(mf+4)%8].r,145,172);
@@ -25,6 +25,7 @@ function drawTitle(){
   txtCute('ÎN FUGĂ',W/2,46,3,'#e8323e','#000000',0.85);
   txt('DRUMUL SPRE MESOPOTAMIA',W/2,78,'#ffffff',1,'c','#2a6aa0');
   drawMenuButtons();
+  if(G.menu==='joaca')return;   // pagina JOACĂ: doar butoanele
   drawRecordBadge();   // insigna penelor e un buton al meniului
   // Versiunea jocului
   {const v='V'+GAME_VERSION,lo=VH>=H+7;tinyTxt(v,lo?W-4-tinyW(v):W-25-tinyW(v),lo?H+1:H-34,'#f0e0c8');}   // mică, sub CHANGELOG (ecran scund: lângă sunet)
@@ -59,6 +60,7 @@ function drawMenuButtons(){
     if(it.badge){if(it.badge==='custi')drawCageBadge(b,i===G.hover);else (it.badge==='ach'?drawAchBadge:drawGoldBadge)(b,i===G.hover);return;}
     if(it.ach){drawAchCell(b,on);return;}   // cartonașele din pagina ACHIEVEMENTS
     if(it.pg){drawAchArrow(b,i===G.hover);return;}
+    if(it.off&&it.off()){uiBox(b.x,b.y,b.w,b.h,'#2a2640','rgba(255,255,255,0.15)','#322e4a','#1e1a30');txt(it.label,b.x+b.w/2,ty,'#5a5478',1,'c',null);return;}   // încă nu merge
     const au=!!it.gold;   // curcanul de aur: mereu galben (apare doar cu toate penele)
     if(on&&au)uiBox(b.x,b.y,b.w,b.h,'#ffc020','#fff6c0','#ffe070','#a06a00');
     else if(on)uiBox(b.x,b.y,b.w,b.h,'#e8323e','#ffffff','#ff6a72','#a01822');else uiBox(b.x,b.y,b.w,b.h);
