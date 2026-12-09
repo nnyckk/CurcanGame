@@ -92,7 +92,7 @@ function keyCap(x,y,w,label){const P=(px,py,pw,ph,c)=>{ctx.fillStyle=c;ctx.fillR
   else if(label)txt(label,x+Math.round((w-([...label].length*6-1))/2),y+1,'#ffffff',1,'l',null);
   ctx.globalAlpha=1;}
 // Tastele unui rând, de la kx
-function drawKeys(keys,kx,y){for(const k of keys){if(k==='+'){ctx.globalAlpha=0.6;txt('+',kx+1,y+2,'#ffffff',1,'l',null);ctx.globalAlpha=1;kx+=9;continue;}keyCap(kx,y,k[0],k[1]);kx+=k[0]+3;}}
+function drawKeyRow(keys,kx,y){for(const k of keys){if(k==='+'){ctx.globalAlpha=0.6;txt('+',kx+1,y+2,'#ffffff',1,'l',null);ctx.globalAlpha=1;kx+=9;continue;}keyCap(kx,y,k[0],k[1]);kx+=k[0]+3;}}
 function drawControls(){
   const RH=14,GAP=10,n=CONTROLS.filter(r=>r).length,seps=CONTROLS.length-n,h=7+n*RH-3+seps*GAP+4,w=300,x=Math.round(W/2-w/2);
   const y0=Math.round((48+BACK_Y-4)/2-h/2);uiBox(x,y0,w,h);   // între titlu și ÎNAPOI
@@ -100,8 +100,8 @@ function drawControls(){
   for(const row of CONTROLS){
     if(!row){ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(x+12,y+Math.floor((GAP-RH+11)/2)-1,w-24,1);y+=GAP;continue;}   // linia, între grupe
     const col=row.two?'#b8c8d8':'#e8f4ff';   // meniul: mai stins
-    if(row.two){row.two.forEach(([k,t],i)=>{const ox=x+14+i*168;drawKeys(k,ox,y);txt(t,ox+k.reduce((s,q)=>s+q[0]+3,0)+6,y+2,col,1,'l',null);});}
-    else{drawKeys(row[0],x+14,y);txt(row[1],x+78,y+2,col,1,'l',null);}
+    if(row.two){row.two.forEach(([k,t],i)=>{const ox=x+14+i*168;drawKeyRow(k,ox,y);txt(t,ox+k.reduce((s,q)=>s+q[0]+3,0)+6,y+2,col,1,'l',null);});}
+    else{drawKeyRow(row[0],x+14,y);txt(row[1],x+78,y+2,col,1,'l',null);}
     y+=RH;
   }
 }
