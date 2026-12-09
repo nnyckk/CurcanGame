@@ -81,7 +81,7 @@ function mpGone(msg){
 }
 function mpState(st,old){
   if(st==='count'&&old!=='count')raceBegin(MP.level,MP.start);
-  else if(st==='done'&&old!=='done')raceResults();
+  else if(st==='done'&&old!=='done'){if(G.race)raceResults();}   // dacă nu l-a văzut deja singur
   else if(st==='lobby'&&old!=='lobby'){if(G.race){raceStop();G.state='title';stopSong();playSong('title');}openLobby();}
 }
 // Gazda

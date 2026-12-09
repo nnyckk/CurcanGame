@@ -34,6 +34,7 @@ function resize(){
   [shadeCv,shadeCtx]=mkCanvas(buf.width,buf.height+32*VG.k);
   if(typeof bgCache!=='undefined')for(const k in bgCache)delete bgCache[k];
   INFO.out=false;applyView();
+  if(typeof bg!=='undefined'&&typeof theme!=='undefined'){const i=THEMES.indexOf(theme);if(i>=0)bg=getBG(i);}   // cerul nivelului, refăcut cât ecranul nou
 }
 function applyView(){const v=VG;K=v.k;KV=v.kv;W=v.w;VH=v.vh;CROP=VH-H;
   OXV=v.css?0:Math.floor((cv.width-W*KV)/2);OYV=v.css?0:Math.floor((cv.height-VH*KV)/2);}

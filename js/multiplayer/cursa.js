@@ -47,9 +47,9 @@ function raceTick(){
       d:p.dead?(p.drown?2:1):0,iv:p.inv>0?1:0,st:R.stun>0?RACE_ST[R.stunK]||0:0,a:raceArea(),pr:R.prog,t:mpNow()});}
   // Numărătoarea: un sunet la fiecare secundă
   const n=Math.ceil((R.start-mpNow())/1000);if(n!==R.lastN&&n<=3&&n>=0){R.lastN=n;if(n>0)sfx.blip();else sfx.bell();}
-  // Gazda încheie cursa: au sosit toți sau a trecut destul de la primul
-  if(mpIsHost()&&!R.ended){const ids=Object.keys(MP.players),f=ids.filter(id=>MP.fin[id]!=null);
-    if(ids.length&&(f.length===ids.length||(f.length&&mpNow()-(MP.start+Math.min(...f.map(id=>MP.fin[id])))>RACE_END_WAIT))){R.ended=true;mpEndRace();}}
+  // Sfârșitul: au sosit toți sau a trecut destul de la primul; fiecare vede singur, fără să aștepte gazda
+  if(!R.ended){const ids=Object.keys(MP.players),f=ids.filter(id=>MP.fin[id]!=null);
+    if(ids.length&&(f.length===ids.length||(f.length&&mpNow()-(MP.start+Math.min(...f.map(id=>MP.fin[id])))>RACE_END_WAIT))){R.ended=true;if(mpIsHost())mpEndRace();raceResults();}}
 }
 // În updatePlay, înaintea curcanului: amețeala și penele celorlalți
 function raceStep(){
