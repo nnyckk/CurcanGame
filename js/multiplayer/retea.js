@@ -4,11 +4,12 @@
 const MP_MAX=4,MP_SEND=3,MP_OLD=7200000,MP_ABC='ABCDEFGHJKLMNPRSTUVWXYZ';   // fără I, O, Q
 const MP_COLS=['#ff5a5a','#4aa8ff','#5adc5a','#ffd23f','#b77dff','#ff9a3c'];   // roșu, albastru, verde, galben, mov, portocaliu
 const MP_COL_ORD=[0,5,3,2,1,4];   // în paletă: ca în curcubeu
-const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[],ping:0,pings:[],pinging:false,pick:false};
+const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[],ping:0,pings:[],pinging:false,pick:false,seen:false,copied:-999,sayT:0,sayN:0,slow:-999,inv:''};
 const mpNow=()=>Date.now()+MP.off;   // ora serverului
 const mpMe=()=>CLOUD.user?CLOUD.user.uid:'';
 const mpIsHost=()=>!!MP.code&&MP.host===mpMe();
 const mpCount=()=>Object.keys(MP.players).length;
+const mpAllReady=()=>mpCount()>=2&&Object.keys(MP.players).every(u=>u===MP.host||MP.players[u].rdy);   // gazda: pornirea e semnul ei
 // SDK-ul bazei de date: doar când intri în multiplayer
 function mpLoad(){
   if(MP.ready)return Promise.resolve();
@@ -48,7 +49,7 @@ async function mpJoin(code){
 // În cameră: ascultă tot ce se schimbă
 function mpEnter(code){
   mpOff();const me=mpMe(),ref=MP.db.ref('rooms/'+code);
-  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[],pick:false});
+  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[],pick:false,seen:false,sayT:0,sayN:0});
   const on=(path,ev,fn)=>{const r=ref.child(path);r.on(ev,fn);MP.offs.push(()=>r.off(ev,fn));};
   on('host','value',s=>{const h=s.val();
     if(!h){if(MP.code&&MP.players[me])ref.child('host').transaction(c=>c?undefined:me);return;}   // gazda a plecat: primul care prinde devine gazdă
@@ -57,7 +58,7 @@ function mpEnter(code){
     if(h===me&&G.race)worldBecomeHost();});   // preiei mobii din ultima stare
   on('meta','value',s=>{const v=s.val();if(!v||!MP.code)return;MP.level=v.level||'ferma';MP.start=v.start||0;   // toate odată: starea, nivelul, ora
     const old=MP.state;MP.state=v.state;mpState(v.state,old);});
-  on('players','value',s=>{MP.players=s.val()||{};for(const u in MP.players)avSets(MP.players[u].av);   // desenele, gata dinainte de cursă
+  on('players','value',s=>{const prev=MP.players;MP.players=s.val()||{};mpLobbySfx(prev,MP.players);for(const u in MP.players)avSets(MP.players[u].av);   // desenele, gata dinainte de cursă
     const mine=MP.players[me];   // doi au intrat deodată cu aceeași culoare: cel cu codul mai mare își ia alta
     if(mine&&Object.keys(MP.players).some(u=>u<me&&MP.players[u].col===mine.col)){const used=Object.values(MP.players).map(p=>p.col),c=MP_COLS.findIndex((_,c)=>!used.includes(c));if(c>=0)ref.child('players/'+me+'/col').set(c);}
     if(MP.code&&!MP.players[me])mpGone('CAMERA S-A ÎNCHIS');});
@@ -103,16 +104,30 @@ function mpGone(msg){
   openMenu('mp',0);MP.msg=msg;
 }
 function mpState(st,old){
-  if(st==='count'&&old!=='count')raceBegin(MP.level,MP.start);
+  if(st==='count'&&old!=='count'){mpMine(c=>{delete c.rdy;});raceBegin(MP.level,MP.start);}   // după cursă: toți negata
   else if(st==='done'&&old!=='done'){if(G.race)raceResults();}   // dacă nu l-a văzut deja singur
   else if(st==='lobby'&&old!=='lobby'){if(G.race){raceStop();G.state='title';stopSong();playSong('title');}openLobby();}
 }
 // Gazda
 const mpSetLevel=id=>{if(mpIsHost())MP.ref.child('meta/level').set(id);};
-const mpGo=()=>{if(mpIsHost())MP.ref.update({'meta/state':'count','meta/start':mpNow()+4000,fin:null,ev:null,pos:null,w:null});};
+const mpGo=()=>{if(mpIsHost()&&mpAllReady())MP.ref.update({'meta/state':'count','meta/start':mpNow()+4000,fin:null,ev:null,pos:null,w:null});};
 const mpEndRace=()=>{if(mpIsHost())MP.ref.child('meta/state').set('done');};
 const mpToLobby=()=>{if(mpIsHost())MP.ref.child('meta/state').set('lobby');};
 // Jucătorul
+// Doar în nodul tău, cât încă ești în cameră
+function mpMine(fn){if(MP.ref)MP.ref.child('players/'+mpMe()).transaction(c=>{if(!c)return;fn(c);return c;},undefined,false).catch(()=>{});}
+const mpReady=()=>mpMine(c=>{if(c.rdy)delete c.rdy;else c.rdy=true;});
+const mpMsgs=p=>(p&&p.m?Object.values(p.m):[]).filter(o=>o&&typeof o.s==='string'&&typeof o.t==='number');
+const mpLastT=p=>mpMsgs(p).reduce((a,o)=>Math.max(a,o.t),0);
+// În cameră: cine intră, cine iese, cine e gata, mesaje
+function mpLobbySfx(prev,nw){
+  const me=mpMe(),first=!MP.seen;MP.seen=true;if(first||MP.state!=='lobby'||G.race)return;
+  const ids=Object.keys(nw);
+  if(ids.some(u=>!prev[u]))sfx.bell();
+  else if(Object.keys(prev).some(u=>!nw[u]))sfx.bump();
+  else if(ids.some(u=>u!==me&&mpLastT(nw[u])>mpLastT(prev[u])))sfx.plip();
+  else if(ids.some(u=>u!==me&&nw[u].rdy&&!prev[u].rdy))sfx.blip();
+}
 function mpSendPose(s){if(MP.ref)MP.ref.child('pos/'+mpMe()).set(s);}
 function mpFinish(ms){if(MP.ref)MP.ref.child('fin/'+mpMe()).set(ms);}
 function mpEmit(o){if(MP.ref)MP.ref.child('ev').push(Object.assign({from:mpMe(),t:mpNow()},o));}

@@ -1,8 +1,8 @@
 'use strict';
 // ===== MULTIPLAYER: cursa =====
 // Toți joacă același nivel, fiecare în lumea lui; cine ajunge primul la final câștigă
-const RACE_LEVELS=['ferma','noapte','dealuri','pestera','lac','bonus','padure'];   // fără iarnă (boss)
-const RACE_NAMES={ferma:'FERMA',noapte:'NOAPTEA',dealuri:'DEALURILE',pestera:'PEȘTERA',lac:'LACUL',bonus:'BONUS',padure:'PĂDUREA'};
+const RACE_LEVELS=['ferma','noapte','dealuri','pestera','lac','padure'];   // fără iarnă (boss) și bonus
+const RACE_NAMES={ferma:'FERMA 1',noapte:'FERMA 2',dealuri:'DEALURILE',pestera:'PEȘTERA',lac:'LACUL',padure:'PĂDUREA'};
 const RACE_END_WAIT=45000,RACE_RESPAWN=60;
 const RACE_STUN={stomp:60,fire:50,ice:90,gust:40},RACE_ST={stomp:1,fire:2,ice:3,gust:4};
 let mpFeathers=[];   // penele aruncate de ceilalți
@@ -136,7 +136,8 @@ function updateRaceDone(){
 // Gazda a încheiat cursa: clasamentul, pentru toți
 function raceResults(){
   if(G.race&&G.race.st&&MP.ref){G.race.st.s=G.score;MP.ref.child('w/s/'+mpMe()).set(G.race.st);MP.stats[mpMe()]=Object.assign({},G.race.st);}   // ultimele cifre
-  MP.res=raceRank();raceStop();
+  MP.res=raceRank();const w=MP.res[0];if(w&&w.uid===mpMe()&&w.fin!=null)mpMine(c=>{c.win=(c.win|0)+1;});   // locul 1: o cupă
+  raceStop();
   G.state='title';stopSong();playSong('win');openMenu('mpres',0);
 }
 // Sus: timpul, locul tău și clasamentul live

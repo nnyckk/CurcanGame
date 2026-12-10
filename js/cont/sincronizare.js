@@ -43,7 +43,7 @@ function fbInit(){
 }
 // Logat (la pornire sau acum): progresul contului ia locul celui din browser
 async function cloudUser(u){
-  CLOUD.user=u;CLOUD.email=u?u.email||'':'';
+  CLOUD.user=u;CLOUD.authed=true;CLOUD.email=u?u.email||'':'';
   if(!u){CLOUD.name='';CLOUD.state='off';cloudNotify();return;}
   CLOUD.state='busy';CLOUD.loading=true;cloudNotify();
   try{

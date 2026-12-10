@@ -25,7 +25,7 @@ async function contReset(email){if(!CLOUD.ready)throw {code:'not-ready'};await C
 // ---- Pagina contului: ca restul meniului, cu literele jocului ----
 // Câmpurile sunt <input> invizibile peste casete: tastatura scrie în ele, canvasul le desenează
 const CONT_UI={view:'in',busy:false,msg:'',ok:false,show:false,inputs:{}};
-const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64],mc:['CODUL CAMEREI','text','off',4]};
+const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64],mc:['CODUL CAMEREI','text','off',4],ch:['MESAJ','text','off',40]};
 const CONT_VIEWS={
   in:{t:'LOG IN',f:['ce','cp'],go:['INTRĂ','in'],links:[['CONT NOU','new'],['AM UITAT PAROLA','reset']]},
   new:{t:'CONT NOU',f:['cu','ce','cp'],go:['FĂ CONTUL','mk'],links:[['AM DEJA CONT','in']]},
@@ -55,7 +55,8 @@ function contInput(id){
   let i=CONT_UI.inputs[id];if(i)return i;const [,type,ac,max]=CONT_FIELDS[id];
   i=document.createElement('input');i.type=type;i.autocomplete=ac;i.maxLength=max;i.className='cin';i.spellcheck=false;i.setAttribute('autocapitalize','off');
   i.addEventListener('focus',()=>{const k=(MENU[G.menu]||[]).findIndex(it=>it.field===id);if(k>=0)G.sel=k;});
-  i.addEventListener('input',()=>{CONT_UI.msg='';if(id==='mc'){i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'');MP.msg='';}});   // codul: doar litere mari
+  i.addEventListener('input',()=>{CONT_UI.msg='';if(id==='mc'){i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'');MP.msg='';}
+    if(id==='ch'){const v=mpChatClean(i.value);if(v!==i.value)i.value=v;}});   // codul: doar litere mari
   i.addEventListener('keydown',e=>{e.stopPropagation();contFieldKey(e,id);});   // tastele nu ajung la joc
   document.body.appendChild(i);return CONT_UI.inputs[id]=i;
 }
@@ -66,6 +67,8 @@ function contBlur(){const a=document.activeElement;if(a&&a.classList&&a.classLis
 // În câmp: Enter trimite, ↑↓ / Tab trec de la un câmp la altul, Esc înapoi
 function contFieldKey(e,id){
   const items=MENU[G.menu]||[],F=items.filter(it=>it.field).map(it=>it.field),k=F.indexOf(id),gi=items.findIndex(it=>it.go),go=items[gi];
+  const fi=items.find(it=>it.field===id);   // chatul: Enter trimite, Esc doar iese din câmp
+  if(fi&&fi.enter&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Enter')fi.enter();else contBlur();return;}
   if(e.key==='Enter'){e.preventDefault();if(go&&!(go.off&&go.off())){sfx.click();go.act();}else sfx.tick();}
   else if(e.key==='Escape'){e.preventDefault();menuBack();}
   else if(e.key==='ArrowDown'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(k<F.length-1)contFocus(F[k+1]);else{contBlur();if(gi>=0)G.sel=gi;}sfx.tick();}
@@ -129,12 +132,13 @@ function drawContPage(){
 // Caseta unui câmp: eticheta, textul scris (parola cu stele) și cursorul
 function drawContField(b,it){
   const inp=CONT_UI.inputs[it.field],foc=!!inp&&document.activeElement===inp,{x,y,h}=b,eye=it.field==='cp',w=eye?CONT_FW:b.w;   // parola: ochiul ocupă capătul
-  txt(it.label,x+1,y-10,foc?'#ffd23f':'#ffffff',1,'l','#000');
+  if(it.label)txt(it.label,x+1,y-10,foc?'#ffd23f':'#ffffff',1,'l','#000');
   uiBox(x,y,w,h,'#120e20',foc?'#ffd23f':'rgba(255,255,255,0.45)','#1c1730','#0a0814');
   const val=inp?inp.value:'',ch=[...(eye&&!CONT_UI.show?'*'.repeat([...val].length):val)];
   const max=Math.floor((w-12-(eye?16:0))/6),pos=foc&&inp.selectionStart!=null?[...val.slice(0,inp.selectionStart)].length:ch.length,st=Math.max(0,pos-max+1);
   const vis=ch.slice(st,st+max).join('');
-  if(it.field==='cu'||it.field==='mc')txt(vis,x+6,y+4,'#ffffff',1,'l',null);else txtMix(vis,x+6,y+4,'#ffffff',1,null);
+  if(!val&&!foc&&it.ph)txt(it.ph,x+6,y+4,'#5a5478',1,'l',null);   // gol: ce poți scrie
+  if(it.field==='cu'||it.field==='mc'||it.field==='ch')txt(vis,x+6,y+4,'#ffffff',1,'l',null);else txtMix(vis,x+6,y+4,'#ffffff',1,null);
   if(foc&&(G.t>>4)%2===0){ctx.fillStyle='#ffd23f';ctx.fillRect(x+5+(pos-st)*6,y+3,1,9);}
 }
 // ---- Insigna din colțul de sus-dreapta al meniului principal ----
