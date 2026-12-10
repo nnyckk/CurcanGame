@@ -82,6 +82,7 @@ function edNorm(L){
   L=L||{};
   const w=edInt(L.w,ED_MIN_W,ED_MAX_W,60),inX=x=>Number.isInteger(x)&&x>=0&&x<w;
   const o={v:1,name:String(L.name||'NIVEL NOU').slice(0,24),biome:ED_BIOMES[L.biome]?L.biome:'ferma',night:!!L.night,w};
+  if(L.look==='cave'||L.look==='lake')o.look=L.look;   // fereastra din multiplayer: peșteră sau lac
   const deepIn=Array.isArray(L.grid)&&L.grid.length>ED_ROWS;
   o.grid=edRows(L.grid,w,y=>y>=12?'D':'.',ED_ROWS+ED_DEEP);
   if(!deepIn)for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)o.grid[y]=edDeepRow(o.grid[ED_ROWS-1]);   // nivel vechi: pământul continuă în jos

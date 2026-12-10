@@ -12,7 +12,8 @@ const raceWaiting=()=>!!G.race&&mpNow()<G.race.start;
 const mpLock=()=>!!G.race&&(G.paused||G.race.stun>0||mpNow()<G.race.start);
 // Pornirea: nivelul direct, fără ecranul dinainte
 function raceBegin(id,start){
-  const i=LEVELS.findIndex(d=>d.id===id);if(i<0)return;
+  const cust=String(id).startsWith('c:'),i=cust?CUSTOM_IX:LEVELS.findIndex(d=>d.id===id);if(i<0)return;
+  if(cust){if(!MP.cl||'c:'+MP.cl.id!==id)return;edUse(MP.cl.L);CUSTOM.bonus=false;}   // nivelul din editor, primit în cameră
   contInputsOff();
   G.race={start,fin:0,stun:0,stunK:'',push:0,prog:0,ended:false,lastN:9,mos:JSON.stringify(MOS)};
   G.story=null;G.custRun=false;G.stash=null;G.secretLv=-1;G.secretNow=null;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;
@@ -140,17 +141,22 @@ function raceResults(){
   G.state='title';stopSong();playSong('win');openMenu('mpres',0);
 }
 // Sus: timpul, locul tău și clasamentul live
+// Anunțurile din cursă: cine a ieșit, gazda nouă, conexiunea; 4 secunde
+function drawRaceNotes(){
+  const now=mpNow(),ns=MP.notes.filter(o=>now-o.t<4000).slice(-2);
+  ns.forEach((o,i)=>{const y=20+i*15,tw=[...o.s].length*6;uiBox(Math.round(W/2-tw/2)-6,y-3,tw+12,13);txt(o.s,W/2,y,o.col,1,'c',null);});
+}
 function drawRaceHUD(){
   const R=G.race,me=mpMe();
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,0,W,15);
   const ms=R.fin||Math.max(0,mpNow()-R.start);txt(raceTime(ms),W/2,4,'#ffffff',1,'c');
   const rk=raceRank(),i=rk.findIndex(o=>o.uid===me);
-  txt(RACE_NAMES[LEVELS[G.level].id]||'',6,4,'#9fe8ff');
+  txt(G.level===CUSTOM_IX?(MP.cl?MP.cl.n:''):RACE_NAMES[LEVELS[G.level].id]||'',6,4,'#9fe8ff');
   txt('LOCUL '+(i+1)+'/'+rk.length,W-5,4,'#ffd23f',1,'r');
   rk.forEach((o,j)=>{const y=20+j*10;ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(4,y-2,12+[...o.name].length*6,10);
     txt(String(j+1),6,y,o.uid===me?'#ffffff':'#d8e4f0',1,'l',null);ctx.fillStyle=o.col;ctx.fillRect(13,y,3,7);
     txt(o.name,19,y,o.fin!=null?'#7fff7f':o.uid===me?'#ffffff':'#d8e4f0',1,'l',null);});
-  drawRemoteArrows();
+  drawRemoteArrows();drawRaceNotes();
   // 3 · 2 · 1 · START!
   const left=R.start-mpNow();
   if(left>-800){const n=Math.ceil(left/1000);txtCute(n>0?String(n):'START!',W/2,70,4,'#e8323e','#000000');}

@@ -46,7 +46,8 @@ function drawMenuButtons(){
     if(b.hidden)return;
     if(it.field){drawContField(b,it);return;}   // pagina contului
     if(it.mplvl){drawMpLevel(b,it,on);return;}   // camera: nivelul ales
-    if(it.mpcopy){drawMpCopy(b,on);return;}   // camera: codul, copiază linkul
+    if(it.mpcopy){drawMpCopy(b,on);return;}
+    if(it.mptab!=null){drawMpTab(b,it,i===G.hover||on);return;}   // camera: NIVELURI / NIVELURILE MELE   // camera: codul, copiază linkul
     if(it.mpcol||it.mpsw!=null){drawMpSw(b,it,on,i===G.hover);return;}   // camera: culoarea ta
     if(it.avrow){drawAvRow(b,it,on);return;}   // avatarul: un lucru
     if(it.avtab){drawAvTabs(b,on,i===G.hover);return;}   // avatarul: taburile

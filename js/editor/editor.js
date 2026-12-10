@@ -483,6 +483,8 @@ $('#biome').addEventListener('click',e=>{const b=e.target.closest('[data-biome]'
   if(L.biome!=='iarna')for(let x=0;x<L.w;x++)if(L.grid[12][x]==='I')setT(L,x,12,'.');   // gheața există doar iarna
   if(!isSnow()&&tool.el==='I')setTool(null,'D');
   commit();});
+$('#look').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b||b.disabled||playing)return;const v=b.dataset.look;if((L.look||'')===v)return;
+  begin();L.look=v||undefined;commit();});   // fereastra din multiplayer
 $('#time').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(!b||b.disabled||playing)return;const n=b.dataset.night==='1';if(L.night===n)return;begin();L.night=n;commit();});
 // Lungimea drumului: ce rămâne în afară se scoate sau se trage înapoi
 function resize(w){
@@ -877,6 +879,7 @@ function syncUI(){
   if(document.activeElement!==nameIn)nameIn.value=L.name;
   $$('[data-biome]').forEach(b=>press(b,b.dataset.biome===L.biome));
   $$('[data-night]').forEach(b=>press(b,(b.dataset.night==='1')===L.night));
+  $$('[data-look]').forEach(b=>press(b,b.dataset.look===(L.look||'')));
   $('#len').textContent=L.w;
   // Salvat sau nu: eticheta de lângă nume
   {const j=JSON.stringify(edNorm(L)),fresh=curId===null&&j===BLANK,d=!fresh&&(savedJSON===null||j!==savedJSON),ch=$('#saveState');
@@ -904,7 +907,7 @@ function syncUI(){
   t.dataset.tip=playing?'Oprește||Înapoi la desenat.':'Testează||Joci nivelul de la start.';
   $('#here').disabled=playing;$('#here').dataset.tip='Testează de aici||Alegi pe hartă unde pornește curcanul.';
   mainEl.classList.toggle('playing',playing);
-  $$('[data-biome],[data-night],[data-len],[data-clen],#new').forEach(b=>{b.disabled=playing;});
+  $$('[data-biome],[data-night],[data-look],[data-len],[data-clen],#new').forEach(b=>{b.disabled=playing;});
   $('#gridBtn').classList.toggle('on',gridOn);
   $('#pal').style.opacity=playing?0.45:1;$('#pal').style.pointerEvents=playing?'none':'';
   drawProps();

@@ -20,7 +20,8 @@ MENU.lobby=[
   {label:'',mpcol:1,off:()=>!MP.players[mpMe()],lr:d=>mpColStep(d),act:()=>mpPickOpen()},   // pătratul tău: clic, alegi culoarea
   ...MP_COL_ORD.map(k=>({label:'',mpsw:k,off:()=>!MP.pick||mpColUsed(k),lr:d=>mpSwStep(d),act:()=>mpSetCol(k)})),
   {label:'',mpcopy:1,act:()=>mpCopy()},   // codul: clic, copiezi linkul
-  {label:'',field:'ch',ph:'SCRIE UN MESAJ...',act:()=>contFocus('ch'),enter:()=>mpSay()}];
+  {label:'',field:'ch',ph:'SCRIE UN MESAJ...',act:()=>contFocus('ch'),enter:()=>mpSay()},
+  ...[0,1].map(k=>({label:'',mptab:k,off:()=>!mpIsHost(),act:()=>mpLvlTab(k)}))];   // NIVELURI / NIVELURILE MELE
 MENU.mpres=[
   {get label(){return mpIsHost()?'ÎNCĂ O CURSĂ':'AȘTEAPTĂ GAZDA...';},go:1,off:()=>!mpIsHost(),act:()=>mpToLobby()},
   {label:'ÎNAPOI',act:()=>menuBack()}];
@@ -32,7 +33,7 @@ function mpOpen(){
 }
 async function mpDo(fn){if(MP.busy)return;MP.busy=true;MP.msg='...';try{await fn();MP.msg='';}catch(e){MP.msg=mpErr(e);}MP.busy=false;}
 function openMpCode(){MP.msg='';openMenu('mpcode',0);contInput('mc').value='';contFieldsShow(['mc']);if(!TOUCH_DEV)contFocus('mc');}
-function openLobby(){MP.pick=false;openMenu('lobby',1);contFieldsShow(['ch']);}
+function openLobby(){MP.pick=false;MP.tabEmpty=false;openMenu('lobby',1);contFieldsShow(['ch']);}
 // Linkul camerei: pe telefon îl trimiți, pe calculator se copiază
 function mpCopy(){
   const url=location.origin+location.pathname+'?cam='+MP.code,done=()=>{MP.copied=G.t;};
@@ -65,6 +66,7 @@ function mpSay(){
 // Ultimele mesaje din cameră, de la toți
 function mpChat(n){const out=[];
   for(const u of mpIds()){const p=MP.players[u];for(const o of mpMsgs(p))out.push({name:String(p.name||''),col:MP_COLS[p.col]||'#ffffff',s:mpBad(mpChatClean(o.s).slice(0,40)),t:o.t});}
+  for(const o of MP.notes)out.push({name:'',col:o.col,s:o.s,t:o.t});   // anunțurile: fără nume
   return out.sort((a,b)=>a.t-b.t).slice(-n);}
 const MP_CHAT_N=3,MP_CHAT_LH=9;
 function drawMpChat(L){
@@ -73,7 +75,8 @@ function drawMpChat(L){
   const msgs=mpChat(MP_CHAT_N);
   if(!msgs.length)tinyTxt('SPUNE CEVA!',x+5,y+5,'#4a4466');
   ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,L.w-2,h-2);ctx.clip();
-  msgs.forEach((o,j)=>{const ly=y+5+j*MP_CHAT_LH,nm=o.name.toUpperCase()+':';tinyTxt(nm,x+5,ly,o.col);tinyTxt(o.s,x+5+tinyW(nm+' '),ly,'#d8e4f0');});
+  msgs.forEach((o,j)=>{const ly=y+5+j*MP_CHAT_LH;if(!o.name){tinyTxt(o.s,x+5,ly,o.col);return;}
+    const nm=o.name.toUpperCase()+':';tinyTxt(nm,x+5,ly,o.col);tinyTxt(o.s,x+5+tinyW(nm+' '),ly,'#d8e4f0');});
   ctx.restore();
   if(G.t-MP.slow<60){const s='AȘTEAPTĂ PUȚIN';tinyTxt(s,x+L.w-5-tinyW(s),y+5,'#ff6a72');}   // prea repede
 }
@@ -116,7 +119,43 @@ function drawMpSw(b,it,on,hov){
   if(used){ctx.fillStyle='#120e20';for(let d=0;d<7;d++){ctx.fillRect(b.x+2+d,b.y+2+d,1,1);ctx.fillRect(b.x+8-d,b.y+2+d,1,1);}}   // luată
   if(on||mine){ctx.fillStyle=on?'#ffffff':'rgba(255,255,255,0.45)';mpFrame(b.x+1,b.y+1,9,9);}
 }
-function mpLvlStep(d){const i=RACE_LEVELS.indexOf(MP.level),n=RACE_LEVELS.length;mpSetLevel(RACE_LEVELS[((i<0?0:i)+d+n)%n]);}
+// Nivelul: din joc sau din NIVELURILE MELE (editor); ← → trec prin lista aleasă
+const mpLvlMine=()=>!!MP.tabEmpty||String(MP.level).startsWith('c:');
+function mpLvlStep(d){
+  if(mpLvlMine()){const a=custSaves();if(!a.length)return;const cur=String(MP.level).slice(2);let i=a.findIndex(s=>String(s.id)===cur);
+    mpSetCustom(a[i<0?0:(i+d+a.length)%a.length]);return;}
+  const i=RACE_LEVELS.indexOf(MP.level),n=RACE_LEVELS.length;mpSetLevel(RACE_LEVELS[((i<0?0:i)+d+n)%n]);}
+function mpLvlTab(k){
+  if(k===1){if(mpLvlMine())return;const a=custSaves();if(!a.length){MP.tabEmpty=true;return;}mpSetCustom(a.find(s=>String(s.id)===MP.myLast)||a[0]);return;}
+  MP.tabEmpty=false;if(String(MP.level).startsWith('c:'))mpSetLevel(RACE_LEVELS.includes(MP.lastOff)?MP.lastOff:RACE_LEVELS[0]);
+}
+// Nivelul tău din editor: îl trimiți în cameră, la toți (împachetat, câțiva KB)
+function mpSetCustom(s){
+  if(!mpIsHost()||!s)return;let d='';try{d=JSON.stringify(edPack(s.L));}catch(e){return;}
+  MP.tabEmpty=false;MP.myLast=String(s.id);
+  MP.ref.update({cl:{id:String(s.id),n:String(s.name||'FĂRĂ NUME').toUpperCase().slice(0,24),d},'meta/level':'c:'+s.id});
+}
+// Ce arată fereastra: nivelul din joc, al tău, se încarcă sau n-ai niciunul
+function mpLvlDef(){
+  if(MP.tabEmpty)return {empty:true};
+  const id=String(MP.level);
+  if(id.startsWith('c:'))return MP.cl&&'c:'+MP.cl.id===id?{def:{id:{cave:'pestera',lake:'lac'}[MP.cl.L.look]||'custom',theme:edTheme(MP.cl.L)},name:MP.cl.n}:{loading:true};   // fereastra aleasă în editor
+  const def=LEVELS.find(d=>d.id===id)||LEVELS[0];return {def,name:RACE_NAMES[def.id]||def.id};
+}
+// Taburile de deasupra ferestrei
+const MP_TAB0=44;   // lățimea tabului NIVELURI; restul: NIVELURILE MELE
+// Tabul ales iese din fereastră: aceeași ramă, fără linie între ele; celălalt stă în spate, mai jos
+const mpTabAct=it=>(it.mptab===1)===mpLvlMine();
+const mpLvlHl=()=>mpIsHost()&&G.menu==='lobby'&&G.sel===0&&(G.kbd!==false||G.hover===0);   // fereastra luminată: rama albă
+function mpTabRect(L,it){const x0=L.x+L.w-MP_LW-1,x=it.mptab?x0+MP_TAB0+2:x0,w=it.mptab?MP_LW+2-MP_TAB0-2:MP_TAB0;
+  return mpTabAct(it)?{it,x,y:L.lvl-12,w,h:12}:{it,x,y:L.lvl-10,w,h:9};}
+function drawMpTab(b,it,hov){
+  const act=mpTabAct(it),s=it.mptab?'NIVELURILE MELE':'NIVELURI',h=hov&&mpIsHost()&&!act,{x,y,w}=b,hh=b.h;
+  ctx.fillStyle=act?'#3c3462':'#221c38';ctx.fillRect(x+1,y+1,w-2,hh-1);   // ales: coboară peste rama ferestrei
+  ctx.fillStyle=act?(mpLvlHl()?'#ffffff':'rgba(255,255,255,0.45)'):h?'rgba(255,255,255,0.6)':'rgba(255,255,255,0.25)';
+  ctx.fillRect(x,y,w,1);ctx.fillRect(x,y+1,1,hh-1);ctx.fillRect(x+w-1,y+1,1,hh-1);
+  tinyTxt(s,Math.round(x+w/2-tinyW(s)/2),y+(act?4:2),act?'#ffd23f':h?'#ffffff':'#8a84a8');
+}
 // Înapoi, din fiecare pagină
 function mpBack(){
   if(G.menu==='mp')openMenu('joaca',MENU.joaca.findIndex(it=>it.label==='MULTIPLAYER'));
@@ -147,6 +186,7 @@ function mpRects(items){
     :it.mpcopy?{it,x:W/2-41,y:L.code+1,w:84,h:12}
     :it.mpcol||it.mpsw!=null?mpSwRect(L,it)
     :it.mplvl?{it,x:L.x+L.w-MP_LW,y:L.lvl,w:MP_LW,h:MP_LH}
+    :it.mptab!=null?mpTabRect(L,it)
     :it.avrow||it.avtab||it.avbtn?avRect(L,it)
     :it.go?{it,x:lob?L.x+L.w-MP_BW:narrow?Math.round(W/2-MP_BW/2):L.x,y:L.go,w:lob||narrow?MP_BW:L.w,h:15}
     :{it,x:L.x,y:L.b[bi++],w:L.w,h:15});
@@ -161,7 +201,7 @@ function drawMpPage(){
   if(m==='avatar')drawAvPage(L);
   if(m==='lobby'){   // jucătorii, nivelul, chatul (codul: drawMpCopy)
     ctx.fillStyle='#2e2a48';ctx.fillRect(L.x,L.code+21,L.w,1);
-    tinyTxt('JUCĂTORI',L.x+2,L.head,'#8a84a8');tinyTxt('NIVEL',L.x+L.w-MP_LW,L.head,'#8a84a8');tinyTxt('PING',L.x+MP_PW-tinyW('PING'),L.head,'#8a84a8');
+    tinyTxt('JUCĂTORI',L.x+2,L.head,'#8a84a8');tinyTxt('PING',L.x+MP_PW-tinyW('PING'),L.head,'#8a84a8');
     const ids=mpIds(),cur=MENU.lobby[G.sel];
     if(MP.pick&&!(cur&&(cur.mpcol||cur.mpsw!=null)))MP.pick=false;   // ai plecat de pe culori: se închide
     for(let i=0;i<MP_MAX;i++){const y=L.rows+i*12+2,uid=ids[i],pl=uid&&MP.players[uid];
@@ -207,11 +247,11 @@ function drawResCats(L){
 function drawMpMe(cx,fy){drawAvBig(cx,fy,2,avSets(avMe()));txt(mpName(),cx,fy+5,'#ffffff',1,'c',null);}
 // Nivelul ales: o fereastră spre nivel; gazda îl schimbă cu ← → sau cu săgețile de pe ea
 function drawMpLevel(b,it,on){
-  const {x,y,w,h}=b,host=mpIsHost(),hl=host&&on,def=LEVELS.find(d=>d.id===MP.level)||LEVELS[0];
-  drawLvlThumb(def,x,y,w,h);
-  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(x,y+h-12,w,12);
-  txt(RACE_NAMES[def.id]||def.id,x+w/2,y+h-10,'#ffffff',1,'c',null);
-  if(host){const ay=y+Math.round((h-12)/2)-7;ctx.fillStyle=hl?'#e8323e':'rgba(0,0,0,0.5)';ctx.fillRect(x+2,ay,9,14);ctx.fillRect(x+w-11,ay,9,14);
+  const {x,y,w,h}=b,host=mpIsHost(),hl=host&&on,lv=mpLvlDef();
+  if(lv.def){drawLvlThumb(lv.def,x,y,w,h);ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(x,y+h-12,w,12);txt(lv.name,x+w/2,y+h-10,'#ffffff',1,'c',null);}
+  else{ctx.fillStyle='#120e20';ctx.fillRect(x,y,w,h);const t=(s,ty,c)=>tinyTxt(s,Math.round(x+w/2-tinyW(s)/2),ty,c);   // n-ai niveluri / se încarcă
+    if(lv.empty){t('NU AI NIVELURI',y+16,'#d8e4f0');t('FĂ UNUL ÎN EDITOR',y+27,'#8a84a8');}else t('SE ÎNCARCĂ...',y+21,'#8a84a8');}
+  if(host&&!lv.empty){const ay=y+Math.round((h-12)/2)-7;ctx.fillStyle=hl?'#e8323e':'rgba(0,0,0,0.5)';ctx.fillRect(x+2,ay,9,14);ctx.fillRect(x+w-11,ay,9,14);
     txt('<',x+4,ay+4,'#ffffff',1,'l',null);txt('>',x+w-9,ay+4,'#ffffff',1,'l',null);}
   ctx.fillStyle=hl?'#ffffff':'rgba(255,255,255,0.45)';ctx.fillRect(x,y-1,w,1);ctx.fillRect(x,y+h,w,1);ctx.fillRect(x-1,y,1,h);ctx.fillRect(x+w,y,1,h);   // rama
 }
