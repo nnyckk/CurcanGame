@@ -75,10 +75,11 @@ function lerpPx(b,t){
   return b.length?b[0].px:0;}
 function worldApply(m){
   const d=m.d||{},now=mpNow();
-  for(const key in d){const e=mobById(+key.slice(1)),o=d[key];if(!e)continue;
+  for(const key in d){const e=mobById(+key.slice(1)),o=d[key];if(!e)continue;const n0=e.sfxN,d0=e.dead;
     for(const k in o){if(k==='x'||k==='y')continue;
       if(e.lock>now&&(k==='dead'||k==='deadT'))continue;   // l-ai turtit chiar tu: nu-l învia o stare veche
-      e[k]=o[k];}}
+      e[k]=o[k];}
+    if(!(e.lock>now)){if(e.sfxN!==n0&&e.sfxK)mobSfx(e,e.sfxK,e.sfxV||1);else if(e.dead&&!d0)mobSfx(e,e.dead===1?'stomp':'burn');}}   // sunetul mobului, de la gazdă (nu și cel turtit de tine)
   if(m.tr!==undefined)raccTrash=(m.tr||[]).map(a=>({x:a[0],y:a[1],vx:a[2],vy:a[3],k:a[4],rot:a[5],t:a[6],lie:a[7]}));
 }
 // Gazda a plecat și am preluat eu: pornesc mobii din ultima stare primită
@@ -117,10 +118,10 @@ function worldAskMob(e,how,extra){mpEmit(Object.assign({to:MP.host,k:'mob',i:e.i
 function worldMobAsk(ev){
   const e=mobById(ev.i);if(!e||e.dead||e.remove)return;
   WORLD.mute=true;try{
-    if(ev.how==='stomp'){if(e.frozen)shatter(e,0);else if(e.type==='man')killMan(e,1,0);else{if(!e.sit||e.slideDir)sitBomb(e);else kickBomb(e,ev.dir||1);}}
+    if(ev.how==='stomp'){if(e.frozen)shatter(e,0);else if(e.type==='man'){killMan(e,1,0);remLoud(e.x,()=>sfx.stomp());}else{if(!e.sit||e.slideDir)sitBomb(e);else kickBomb(e,ev.dir||1);}}
     else if(ev.how==='kick'){if(!e.kickT)kickBomb(e,ev.dir||1);}
     else if(ev.how==='ice'){freeze(e);}
-    else if(ev.how==='fire'){if(e.frozen)shatter(e,0);else if(e.type==='man')killMan(e,2,0);else if(!e.sit)sitBomb(e);}
+    else if(ev.how==='fire'){if(e.frozen)shatter(e,0);else if(e.type==='man'){killMan(e,2,0);remLoud(e.x,()=>sfx.burn());}else if(!e.sit)sitBomb(e);}
   }finally{WORLD.mute=false;}
 }
 // Turtit chiar acum, la mine (până confirmă gazda)
@@ -148,12 +149,13 @@ function worldEvent(ev){
   if(!ev||!G.race||ev.from===mpMe())return;
   WORLD.replay=true;WORLD.mute=true;
   try{
-    if(ev.k==='brick'){if('BP'.includes(tileAt(ev.x,ev.y)))breakBrick(ev.x,ev.y);}
-    else if(ev.k==='ice'){if(tileAt(ev.x,12)==='I')breakIce(ev.x,false);}
-    else if(ev.k==='holes'){if(under&&!holesOpen()){openHoles();G.underOpen=G.level;holeBurst(under.x,false);}}
+    if(ev.k==='brick'){if('BP'.includes(tileAt(ev.x,ev.y)))remLoud(ev.x*TS+8,()=>breakBrick(ev.x,ev.y));}
+    else if(ev.k==='ice'){if(tileAt(ev.x,12)==='I')remLoud(ev.x*TS+8,()=>breakIce(ev.x,false));}
+    else if(ev.k==='holes'){if(under&&!holesOpen()){openHoles();G.underOpen=G.level;remLoud(under.x*TS,()=>holeBurst(under.x,false));}}
     else if(ev.k==='blk'){if(grid[ev.y]&&grid[ev.y][ev.x]!=='U'){const c=grid[ev.y][ev.x];grid[ev.y][ev.x]='U';bumps.push({tx:ev.x,ty:ev.y,t:0,dn:!!ev.dn});
+      remLoud(ev.x*TS+8,()=>{sfx.bump();if(c==='M')sfx.coin();});
       if(c==='M')parts.push({type:'coin',x:ev.x*TS+8,y:ev.y*TS-6,vx:0,vy:-3.6,g:0.35,life:16,max:16});}}
-    else if(ev.k==='item'){if(!items.some(it=>it.id===ev.id))items.push({type:ev.type,x:ev.x,y:ev.y,w:ev.w,h:ev.h,vx:0,vy:0,rise:ev.rise,down:!!ev.dn,dir:ev.dir,id:ev.id,own:ev.from,until:ev.until});}
+    else if(ev.k==='item'){if(!items.some(it=>it.id===ev.id)){remLoud(ev.x,()=>sfx.sprout());items.push({type:ev.type,x:ev.x,y:ev.y,w:ev.w,h:ev.h,vx:0,vy:0,rise:ev.rise,down:!!ev.dn,dir:ev.dir,id:ev.id,own:ev.from,until:ev.until});}}
     else if(ev.k==='boom'){boomFx(ev.x,ev.y);worldBoomHit(ev.x,ev.y);}
     else if(ev.k==='bump'&&worldHost()){bumpMobs(ev.x,ev.y);}
     else if(ev.k==='coin'){if(coins[ev.i]==null)coins[ev.i]={x:ev.x,y:ev.y,taken:false};}
@@ -166,7 +168,7 @@ function worldCoin(i){
     if(r.committed){G.race&&G.race.st&&G.race.st.c++;return;}
     G.coins=Math.max(0,G.coins-1);G.lvlCoins=Math.max(0,(G.lvlCoins||1)-1);G.score=Math.max(0,G.score-100);}).catch(()=>{});
 }
-function worldCoinTaken(i,uid){const c=coins[+i];if(c&&!c.taken&&uid!==mpMe()){c.taken=true;sparkle(c.x,c.y);}}
+function worldCoinTaken(i,uid){const c=coins[+i];if(c&&!c.taken&&uid!==mpMe()){c.taken=true;sparkle(c.x,c.y);remLoud(c.x,()=>sfx.coin(),0.7);}}
 // Bănuț nou (căzut de la un mob): la gazdă, îl anunță
 function worldNewCoin(i){if(worldHost()){const c=coins[i];worldEmit({k:'coin',i,x:c.x,y:c.y});}}
 // ---- Blocuri: primul care îl lovește ia ce e în el ----
@@ -183,7 +185,20 @@ function worldBlock(tx,ty,top,fn){
 const worldItemFor=it=>!it.own||it.own===mpMe()||mpNow()>=it.until;
 const worldItemGhost=it=>!!G.race&&!worldItemFor(it);
 function worldTakeItem(it){if(!it.id)return;wRef('i/'+it.id).transaction(cur=>cur?undefined:mpMe(),undefined,false).catch(()=>{});}
-function worldItemTaken(id,uid){if(uid!==mpMe())items=items.filter(it=>it.id!==id);}
+const W_ITEM_SFX={grain:'grow',berry:'fireUp',ice:'iceUp',wind:'windUp'};
+function worldItemTaken(id,uid){if(uid===mpMe())return;const it=items.find(q=>q.id===id);
+  if(it)remLoud(it.x,()=>sfx[W_ITEM_SFX[it.type]||'grow']());items=items.filter(q=>q.id!==id);}
+// ---- Sunetele celorlalți: tare cât se văd, apoi tot mai încet ----
+function remLoud(x,fn,v=1){const o=SFX_K;SFX_K=Math.max(0.001,sfxNear(x)**2*v);try{fn();}finally{SFX_K=o;}}
+// La gazdă: sunetul mobului pleacă și la ceilalți, cu starea lui
+function worldSfxNote(e,name,v){if(WORLD.host&&e.id!=null&&!WORLD.replay){e.sfxN=(e.sfxN||0)+1;e.sfxK=name;e.sfxV=v;}}
+// Gheața crapă și sub ceilalți; o sparge doar el, la el (vine ca eveniment)
+function worldIceSteps(){
+  const a=raceArea();
+  for(const uid in REM){const r=REM[uid],p=r.p;if(!r.s||r.area!==a||p.dead||!p.onGround)continue;
+    for(const tx of iceUnder(p)){const s0=iceStage(tx);iceCrack[tx]=Math.min(ICE_CRACK_T-1,iceCrack[tx]+1);iceTouch[tx]=G.frame;
+      if(iceStage(tx)>s0)remLoud(tx*TS+8,()=>sfx.crack());}}
+}
 // ---- Moarte: reapari la steag, lumea rămâne ----
 function raceRespawn(){
   const def=LEVELS[G.level],R=G.race;R.stun=0;R.push=0;

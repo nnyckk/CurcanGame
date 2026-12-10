@@ -23,6 +23,7 @@ function breakIce(tx,quiet){
   if(!quiet)sfx.iceBreak();
 }
 function updateIce(){
+  if(G.race)worldIceSteps();   // crapă și sub ceilalți
   for(let tx=0;tx<cols;tx++){
     if(iceCrack[tx]>0&&iceTouch[tx]!==G.frame)iceCrack[tx]=Math.max(0,iceCrack[tx]-ICE_HEAL);
     if(iceHole[tx]>0&&--iceHole[tx]===0){

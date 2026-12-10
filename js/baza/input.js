@@ -37,12 +37,12 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 // În meniu, butoanele se apasă la „click”
 let downOnTitle=false;
-cv.addEventListener('pointerdown',()=>{initAudio();downOnTitle=menuOn();if(!downOnTitle)pressed.Tap=true;});
+cv.addEventListener('pointerdown',()=>{initAudio();G.kbd=false;downOnTitle=menuOn();if(!downOnTitle)pressed.Tap=true;});
 // Sliderul de volum: se poate trage cu mouse-ul / degetul
 let volDrag=-1;
 cv.addEventListener('pointerdown',e=>{if(!menuOn())return;const i=menuHit(e);volDrag=i>=0&&MENU[G.menu][i].slider?i:-1;});
 cv.addEventListener('pointermove',e=>{if(volDrag<0||!menuOn()||!MENU[G.menu][volDrag]||!MENU[G.menu][volDrag].slider)return;const it=MENU[G.menu][volDrag],v=it.slider.get();volClick(e,volDrag,true);if(it.slider.get()!==v)sfx.tick();});
 addEventListener('pointerup',()=>{volDrag=-1;});
 cv.addEventListener('click',e=>{initAudio();if(!menuOn()||!downOnTitle)return;const i=menuHit(e);if(i>=0&&MENU[G.menu][i].slider){G.sel=i;volClick(e,i);sfx.tick();}else if(i>=0){G.tap=true;menuPick(i);G.tap=false;}});
-cv.addEventListener('pointermove',e=>{const i=menuOn()?menuHit(e):-1;menuHover(i);const it=i>=0?MENU[G.menu][i]:null;cv.style.cursor=it&&!(it.off&&it.off())?'pointer':'';});
+cv.addEventListener('pointermove',e=>{G.kbd=false;const i=menuOn()?menuHit(e):-1;menuHover(i);const it=i>=0?MENU[G.menu][i]:null;cv.style.cursor=it&&!(it.off&&it.off())?'pointer':'';});
 cv.addEventListener('pointerleave',()=>{G.hover=-1;});

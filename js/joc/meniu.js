@@ -129,6 +129,7 @@ function menuPick(i){if(BOOK.tr)return;const it=MENU[G.menu][i];if(it.off&&it.of
 // Mouse-ul peste un buton
 function menuHover(i){G.hover=i;const it=MENU[G.menu][i];if(it&&!it.badge&&!it.pg&&!(it.off&&it.off()))G.sel=i;}
 function menuKey(code){
+  G.kbd=true;   // ales din tastatură
   if(BOOK.tr)return;   // în timpul trecerii
   if(G.menu==='ach'&&code.startsWith('Arrow')){achMenuKey(code);return;}
   if(G.menu==='pene'&&(code==='ArrowUp'||code==='ArrowDown'))return;   // în carte: doar ← →

@@ -2,8 +2,9 @@
 // ===== MULTIPLAYER: rețeaua (Firebase Realtime Database) =====
 // rooms/{COD}: host, created, meta {state (lobby|count|done), level, start}; players, pos, fin, ev
 const MP_MAX=4,MP_SEND=3,MP_OLD=7200000,MP_ABC='ABCDEFGHJKLMNPRSTUVWXYZ';   // fără I, O, Q
-const MP_COLS=['#ff5a5a','#4aa8ff','#5adc5a','#ffd23f'];   // roșu, albastru, verde, galben
-const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[],ping:0,pings:[],pinging:false};
+const MP_COLS=['#ff5a5a','#4aa8ff','#5adc5a','#ffd23f','#b77dff','#ff9a3c'];   // roșu, albastru, verde, galben, mov, portocaliu
+const MP_COL_ORD=[0,5,3,2,1,4];   // în paletă: ca în curcubeu
+const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[],ping:0,pings:[],pinging:false,pick:false};
 const mpNow=()=>Date.now()+MP.off;   // ora serverului
 const mpMe=()=>CLOUD.user?CLOUD.user.uid:'';
 const mpIsHost=()=>!!MP.code&&MP.host===mpMe();
@@ -27,7 +28,7 @@ async function mpCreate(){
   await mpLoad();const me=mpMe(),name=mpName();
   for(let n=0;n<10;n++){
     const code=mpCode(),ref=MP.db.ref('rooms/'+code),now=mpNow();
-    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,meta:{state:'lobby',level:'ferma',start:0},players:{[me]:{name,col:0,av:avMe()}}};},undefined,false);
+    const r=await ref.transaction(cur=>{if(cur&&now-(cur.created||0)<MP_OLD)return;return {host:me,created:now,meta:{state:'lobby',level:'ferma',start:0},players:{[me]:{name,col:0,av:avMe(),t:now}}};},undefined,false);
     if(r.committed){mpEnter(code);return;}
   }
   throw {code:'mp-busy'};
@@ -40,14 +41,14 @@ async function mpJoin(code){
     if(!r.meta||r.meta.state!=='lobby')throw {code:'mp-started'};
     if(Object.keys(pl).length>=MP_MAX)throw {code:'mp-full'};
     const used=Object.values(pl).map(p=>p.col);
-    await ref.child('players/'+me).set({name:mpName(),col:[0,1,2,3].find(c=>!used.includes(c)),av:avMe()});
+    await ref.child('players/'+me).set({name:mpName(),col:MP_COLS.findIndex((_,c)=>!used.includes(c)),av:avMe(),t:mpNow()});
   }
   mpEnter(code);
 }
 // În cameră: ascultă tot ce se schimbă
 function mpEnter(code){
   mpOff();const me=mpMe(),ref=MP.db.ref('rooms/'+code);
-  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[]});
+  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[],pick:false});
   const on=(path,ev,fn)=>{const r=ref.child(path);r.on(ev,fn);MP.offs.push(()=>r.off(ev,fn));};
   on('host','value',s=>{const h=s.val();
     if(!h){if(MP.code&&MP.players[me])ref.child('host').transaction(c=>c?undefined:me);return;}   // gazda a plecat: primul care prinde devine gazdă
@@ -58,7 +59,7 @@ function mpEnter(code){
     const old=MP.state;MP.state=v.state;mpState(v.state,old);});
   on('players','value',s=>{MP.players=s.val()||{};for(const u in MP.players)avSets(MP.players[u].av);   // desenele, gata dinainte de cursă
     const mine=MP.players[me];   // doi au intrat deodată cu aceeași culoare: cel cu codul mai mare își ia alta
-    if(mine&&Object.keys(MP.players).some(u=>u<me&&MP.players[u].col===mine.col)){const used=Object.values(MP.players).map(p=>p.col),c=[0,1,2,3].find(c=>!used.includes(c));if(c!=null)ref.child('players/'+me+'/col').set(c);}
+    if(mine&&Object.keys(MP.players).some(u=>u<me&&MP.players[u].col===mine.col)){const used=Object.values(MP.players).map(p=>p.col),c=MP_COLS.findIndex((_,c)=>!used.includes(c));if(c>=0)ref.child('players/'+me+'/col').set(c);}
     if(MP.code&&!MP.players[me])mpGone('CAMERA S-A ÎNCHIS');});
   on('fin','value',s=>{MP.fin=s.val()||{};});
   on('pos','child_added',s=>remSnap(s.key,s.val()));

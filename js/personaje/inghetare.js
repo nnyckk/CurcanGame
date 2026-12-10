@@ -13,19 +13,19 @@ function freeze(e){
   if(e.type==='man'){e.sleep=0;e.wake=0;e.atk=0;e.alert=0;e.chasing=false;e.puzzled=0;e.lost=0;e.peek=false;if(e.mole){e.ph='walk';e.t=0;}if(e.racc)raccFrozen(e);}
   else{e.lit=0;e.sit=false;}
   for(let i=0;i<8;i++)parts.push({x:e.x+Math.random()*e.w,y:e.y+Math.random()*e.h,vx:(Math.random()-0.5)*0.6,vy:-0.3-Math.random()*0.5,g:0,life:18,max:18,col:i%2?'#ffffff':'#bfe8ff',s:1});
-  sfx.freezeHit();
+  mobSfx(e,'freezeHit');
 }
 function iceShards(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=1+Math.random()*2;
   parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,g:0.2,life:28,max:28,col:i%3?'#c8eeff':'#ffffff',s:2,edge:'#5aa8d8'});}}
 // Gheața se sparge cu el cu tot: moare
 function shatter(e,pts){
-  iceShards(e.x+e.w/2,e.y+e.h/2,12);sfx.shatter();
+  iceShards(e.x+e.w/2,e.y+e.h/2,12);mobSfx(e,'shatter');
   e.frozen=0;e.slideDir=0;
   if(e.type==='man')killMan(e,2,pts);else{e.remove=true;addScore(pts,e.x+6,e.y-4);}
 }
 // Se dezgheață singur: își revine
 function thaw(e){
-  e.frozen=0;e.slideDir=0;e.vx=0;iceShards(e.x+e.w/2,e.y+e.h/2,6);sfx.crack();
+  e.frozen=0;e.slideDir=0;e.vx=0;iceShards(e.x+e.w/2,e.y+e.h/2,6);mobSfx(e,'crack');
   if(e.type==='man'){e.atk=0;e.cd=40;}
 }
 function updateFrozen(e){

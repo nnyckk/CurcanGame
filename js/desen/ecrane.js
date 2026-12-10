@@ -42,11 +42,14 @@ function drawPauseMenu(){
 // Butoanele meniului: cel ales e roșu
 function drawMenuButtons(){
   menuRects().forEach((b,i)=>{
-    const on=i===G.sel,it=b.it,ty=b.y+4;
+    const on=i===G.sel&&(G.kbd!==false||i===G.hover),it=b.it,ty=b.y+4;   // cu mouse-ul: doar cât e pe el
     if(b.hidden)return;
     if(it.field){drawContField(b,it);return;}   // pagina contului
     if(it.mplvl){drawMpLevel(b,it,on);return;}   // camera: nivelul ales
+    if(it.mpcol||it.mpsw!=null){drawMpSw(b,it,on,i===G.hover);return;}   // camera: culoarea ta
     if(it.avrow){drawAvRow(b,it,on);return;}   // avatarul: un lucru
+    if(it.avtab){drawAvTabs(b,on,i===G.hover);return;}   // avatarul: taburile
+    if(it.avbtn){drawAvBtn(b,it,on);return;}   // avatarul: RESET, RANDOM
     if(it.go||it.link){drawContBtn(b,it,on);return;}
     if(it.badge==='eye'){drawContEye(b,i===G.hover);return;}
     if(it.badge==='arrow'){drawMineArrow(b,it.scroll,i===G.hover);return;}

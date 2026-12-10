@@ -35,10 +35,11 @@ function remTick(){
     p.face=s.f||1;p.vx=(s.vx||0)/10;p.vy=(s.vy||0)/10;
     const was=p.onGround;p.onGround=!!s.og;
     if(p.onGround){if(!was){p.landT=0;p.landK=p.lvy<SOFT_VY?-1:clamp((p.lvy-2.5)/4.5,0,1);}else if(p.landT<99)p.landT++;p.anim+=Math.abs(dx)*0.22;}
-    else{p.airT=was?0:Math.min(99,p.airT+1);p.lvy=p.vy;}
+    else{p.airT=was?0:Math.min(99,p.airT+1);p.lvy=p.vy;if(was&&p.vy<-1&&r.area===raceArea())remLoud(p.fx,()=>sfx.jump(),0.5);}   // a sărit: se aude, mai încet
     p.idle=p.onGround&&Math.abs(p.vx)<=0.1?p.idle+1:0;
     p.pound=s.pd>0?(p.pound>0?Math.max(1,p.pound-1):POUND_HANG):s.pd<0?-1:0;
     p.butt=s.bt?5:0;const wg=p.glide;p.glide=!!s.gl;p.gT=p.glide?(wg?p.gT+1:0):0;
+    if(s.d&&!p.dead&&r.area===raceArea())remLoud(p.fx,()=>(s.d===2?sfx.splash:sfx.hurt)(),0.6);   // a murit / a căzut în apă
     p.dead=!!s.d;p.drown=s.d===2;p.inv=s.iv?G.t:0;   // clipește ca al tău
     if(s.st===1&&p.onGround){p.landT=0;p.landK=1;}   // turtit
     if(s.st===2&&G.t%5===0)raceSmoke(p);   // ars
