@@ -6,7 +6,7 @@ function drawTitle(){
   drawBG();
   const fc=Math.floor(cam.x),off=-(fc%16);
   for(let x=off;x<W;x+=16){const tx=(fc+x)/16;
-    ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);if(VH>H)ctx.drawImage(tiles.D,x,224);}
+    ctx.drawImage(tiles.Gv?pickVar(tiles.Gv,tx,12):tiles.G,x,192);ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,13):tiles.D,x,208);for(let y=224;y<VH;y+=16)ctx.drawImage(tiles.Dv?pickVar(tiles.Dv,tx,y/16):tiles.D,x,y);}   // pământ până jos, cât e ecranul
   // Curcanul mic fuge, doar în meniul principal
   if(G.menu==='main'||G.menu==='joaca'){
   ctx.drawImage(tkSmall().RN[Math.floor(G.t/4)%6].r,239,176);   // alergatul nou, fără săltat
@@ -235,7 +235,7 @@ function drawIntro(){
   ctx.fillStyle='rgba(13,11,20,0.3)';ctx.fillRect(0,0,W,192);
   const fc=Math.floor(s),off=-(fc%16);
   for(let x=off;x<W;x+=16){const tx=(fc+x)/16;
-    ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);if(VH>H)ctx.drawImage(T.D,x,224);}
+    ctx.drawImage(T.Gv?pickVar(T.Gv,tx,12):T.G,x,192);ctx.drawImage(T.Dv?pickVar(T.Dv,tx,13):T.D,x,208);for(let y=224;y<VH;y+=16)ctx.drawImage(T.Dv?pickVar(T.Dv,tx,y/16):T.D,x,y);}
   if(th.night){ctx.fillStyle='rgba(12,18,56,0.4)';ctx.fillRect(0,192,W,VH-192);}
   // Curcanul: mic, mare, de foc sau de gheață
   const S=G.carryBig?(G.carryFire?tkFire():G.carryIce?tkIce():G.carryWind?tkWind():tkBig()):tkSmall(),img=S.RN[Math.floor(G.t/4)%6].r;
