@@ -63,7 +63,7 @@ function raceStep(){
 }
 // Rafala te aruncă: viteza vine din ea, nu din taste
 function raceForce(p){const R=G.race;if(!R||!R.push)return;p.vx=R.push;R.push*=0.93;if(Math.abs(R.push)<0.3)R.push=0;}
-// După mișcare: săritul pe capul altuia, împinsul din lateral
+// După mișcare: săritul pe capul altuia (din lateral treceți unul prin altul)
 function raceContact(){
   const p=player,R=G.race;if(p.dead||G.state!=='play')return;const a=raceArea();
   for(const uid in REM){const r=REM[uid],q=r.p;if(!r.s||r.area!==a||q.dead)continue;
@@ -71,8 +71,7 @@ function raceContact(){
     const stomp=p.vy>0&&(p.y+p.h-q.y)<=Math.max(8,p.vy+3);
     if(stomp){if(r.cool||r.s.st||r.s.iv||R.stun>0)continue;if(R.st)R.st.h++;
       p.y=q.y-p.h;p.vy=inJump()||p.jbuf>0?-6.6:-4.3;p.jbuf=0;p.airT=0;p.pound=0;p.onGround=false;
-      sfx.stomp();r.cool=30;mpEmit({to:uid,k:'stomp'});continue;}
-    if(p.onGround&&q.onGround){const s=Math.sign(p.x+p.w/2-q.fx)||1,v=p.vx;p.vx=s*0.6;moveX(p);p.vx=v;}   // vă împingeți puțin
+      sfx.stomp();r.cool=30;mpEmit({to:uid,k:'stomp'});}
   }
 }
 // O pană a altuia: zboară prin aceleași dale, lovește doar curcanul tău

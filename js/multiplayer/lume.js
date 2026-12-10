@@ -158,6 +158,7 @@ function worldEvent(ev){
     else if(ev.k==='item'){if(!items.some(it=>it.id===ev.id)){remLoud(ev.x,()=>sfx.sprout());items.push({type:ev.type,x:ev.x,y:ev.y,w:ev.w,h:ev.h,vx:0,vy:0,rise:ev.rise,down:!!ev.dn,dir:ev.dir,id:ev.id,own:ev.from,until:ev.until});}}
     else if(ev.k==='boom'){boomFx(ev.x,ev.y);worldBoomHit(ev.x,ev.y);}
     else if(ev.k==='bump'&&worldHost()){bumpMobs(ev.x,ev.y);}
+    else if(ev.k==='plat'){const p=plats[ev.i];if(p&&p.kind==='fall'&&p.st===0){p.st=1;p.t=0;remLoud(p.x+p.w/2,()=>sfx.creak());}}   // altul a călcat pe scândura care cade
     else if(ev.k==='coin'){if(coins[ev.i]==null)coins[ev.i]={x:ev.x,y:ev.y,taken:false};}
   }finally{WORLD.replay=false;WORLD.mute=false;}
 }

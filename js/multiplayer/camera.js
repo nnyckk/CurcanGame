@@ -15,7 +15,7 @@ MENU.mpcode=[
 MENU.lobby=[
   {label:'',mplvl:1,off:()=>!mpIsHost(),lr:d=>mpLvlStep(d),act:()=>{const b=mpRects(MENU.lobby)[0];mpLvlStep(G.tap&&G.ptX<b.x+b.w/2?-1:1);}},   // click: stânga înapoi, dreapta înainte
   {get label(){return !mpIsHost()?((MP.players[mpMe()]||{}).rdy?'NU SUNT GATA':'SUNT GATA'):mpCount()<2?'AȘTEAPTĂ JUCĂTORI':!mpAllReady()?'NU SUNT TOȚI GATA':'PORNEȘTE';},
-    go:1,off:()=>mpIsHost()?!mpAllReady():!MP.players[mpMe()],act:()=>mpIsHost()?mpGo():mpReady()},
+    go:1,green:()=>!mpIsHost()&&!(MP.players[mpMe()]||{}).rdy,off:()=>mpIsHost()?!mpAllReady():!MP.players[mpMe()],act:()=>mpIsHost()?mpGo():mpReady()},
   {label:'ÎNAPOI',act:()=>menuBack()},
   {label:'',mpcol:1,off:()=>!MP.players[mpMe()],lr:d=>mpColStep(d),act:()=>mpPickOpen()},   // pătratul tău: clic, alegi culoarea
   ...MP_COL_ORD.map(k=>({label:'',mpsw:k,off:()=>!MP.pick||mpColUsed(k),lr:d=>mpSwStep(d),act:()=>mpSetCol(k)})),

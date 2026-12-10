@@ -162,6 +162,8 @@ function drawContBtn(b,it,on){
   if(it.link){const col=on?'#ffffff':'#8a84a8',tw=[...it.label].length*6-1;
     txt(it.label,c,y+4,col,1,'c',on?'#000':null);ctx.fillStyle=col;ctx.fillRect(Math.round(c-tw/2),y+12,tw,1);return;}
   if(it.off&&it.off()){uiBox(x,y,w,h,'#2a2640','rgba(255,255,255,0.15)','#322e4a','#1e1a30');txt(it.label,c,y+4,'#5a5478',1,'c',null);return;}
+  if(it.green&&it.green()){if(on)uiBox(x,y,w,h,'#3fcc5a','#ffffff','#7ae890','#16702a');else uiBox(x,y,w,h,'#2fb84a','#b8f5c4','#5ad870','#16702a');   // verde: SUNT GATA
+    txt(it.label,c,y+4,'#ffffff',1,'c','#0a4a18');return;}
   if(on)uiBox(x,y,w,h,'#ff4450','#ffffff','#ff8a90','#a01822');else uiBox(x,y,w,h,'#e8323e','#ffb0b4','#ff6a72','#a01822');
   txt(it.label,c,y+4,'#ffffff',1,'c','#7a0a10');
 }

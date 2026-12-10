@@ -21,7 +21,7 @@ function platMove(p){
 }
 function updatePlats(){
   // Platforma care cade pornește când curcanul stă pe ea
-  for(const p of plats)if(p.kind==='fall'&&p.st===0&&player.plat===p&&player.onGround){p.st=1;p.t=0;sfx.creak();}
+  for(const p of plats)if(p.kind==='fall'&&p.st===0&&player.plat===p&&player.onGround){p.st=1;p.t=0;sfx.creak();if(G.race)worldEmit({k:'plat',i:plats.indexOf(p)});}   // cursa: cade și la ceilalți
   for(const p of plats){
     let ox=p.x,oy=p.y;
     if(p.kind==='move')platMove(p);
