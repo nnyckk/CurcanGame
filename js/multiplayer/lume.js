@@ -40,6 +40,7 @@ function worldSendMobs(){
   const key=WORLD.q%W_KEY_EVERY===0,d={},ids=new Set(enemies.map(e=>e.id));let n=0;
   for(const id in WORLD.last)if(!ids.has(+id)){d['m'+id]={remove:true};n++;delete WORLD.last[id];}   // a dispărut: și la ceilalți
   for(const e of enemies){if(e.id==null)continue;const s=mobState(e),L=WORLD.last[e.id]||{},o={};let ch=false;
+    s.pl=e.plat&&e.plat.kind==='move'?plats.indexOf(e.plat):-1;s.px=s.pl>=0?Math.round((e.x-e.plat.x)*100)/100:0;   // pe platformă: locul pe ea
     for(const k in s)if(key||s[k]!==L[k]){o[k]=s[k];ch=true;}
     if(ch){d['m'+e.id]=o;n++;WORLD.last[e.id]=s;}}
   const tr=raccTrash.map(j=>[Math.round(j.x),Math.round(j.y),Math.round(j.vx*100)/100,Math.round(j.vy*100)/100,j.k,j.rot,j.t,j.lie]);
@@ -50,7 +51,7 @@ function worldMobSnap(m){
   if(!m||WORLD.host||m.q<=WORLD.lastQ)return;WORLD.lastQ=m.q;lagAdd(WORLD.lag,m.t);
   const d=m.d||{};
   for(const key in d){const o=d[key],id=+key.slice(1),b=WORLD.pos[id]||(WORLD.pos[id]=[]),L=b.length?b[b.length-1]:null;
-    b.push({t:m.t,x:o.x!=null?o.x:L?L.x:null,y:o.y!=null?o.y:L?L.y:null,vx:o.vx!=null?o.vx:L?L.vx:0,vy:o.vy!=null?o.vy:L?L.vy:0});
+    b.push({t:m.t,x:o.x!=null?o.x:L?L.x:null,y:o.y!=null?o.y:L?L.y:null,vx:o.vx!=null?o.vx:L?L.vx:0,vy:o.vy!=null?o.vy:L?L.vy:0,pl:o.pl!=null?o.pl:L?L.pl:-1,px:o.px!=null?o.px:L?L.px:0});
     if(b.length>12)b.shift();}
   WORLD.pend.push(m);
 }
@@ -60,12 +61,18 @@ function worldPuppets(){
   while(WORLD.pend.length&&WORLD.pend[0].t<=tp){const m=WORLD.pend.shift();worldApply(m);}
   const now=mpNow();
   for(const e of enemies){if(e.lock>now&&e.dead&&e.deadT>0)e.deadT--;   // turtit de tine: animația merge până confirmă gazda
-    const b=WORLD.pos[e.id];if(!b||!b.length||b[0].x==null)continue;const q=lerpAt(b,tp);if(q){e.x=q.x;e.y=q.y;}}
+    const b=WORLD.pos[e.id];if(!b||!b.length||b[0].x==null)continue;const q=lerpAt(b,tp);if(q){e.x=q.x;e.y=q.y;}
+    const P=q&&q.s.pl>=0?plats[q.s.pl]:null;if(P){e.x=P.x+lerpPx(b,tp);e.y=P.y-e.h;}}   // pe platformă: stă pe ea și la tine
   // gunoaiele: zboară mai departe de la ultima stare primită
   for(const j of raccTrash){if(j.lie){if(--j.lie<=0)j.gone=true;continue;}j.t++;j.vy+=JUNK_G;j.x+=j.vx;j.y+=j.vy;
     if(!player.dead&&overlap(player,junkBox(j))){hurt(Math.sign(j.vx)||1);j.gone=true;}}
   raccTrash=raccTrash.filter(j=>!j.gone);
 }
+// Locul pe platformă la ora t
+function lerpPx(b,t){
+  for(let i=b.length-1;i>0;i--){const A=b[i-1],B=b[i];if(A.t>t)continue;
+    if(t>=B.t)return B.px;if(A.pl!==B.pl)return t-A.t<B.t-t?A.px:B.px;return A.px+(B.px-A.px)*(t-A.t)/(B.t-A.t);}
+  return b.length?b[0].px:0;}
 function worldApply(m){
   const d=m.d||{},now=mpNow();
   for(const key in d){const e=mobById(+key.slice(1)),o=d[key];if(!e)continue;
@@ -95,8 +102,15 @@ function worldTarget(e){
 function withPlayer(p,fn){const old=player;if(!WORLD.me)WORLD.me=old;player=p;try{return fn();}finally{player=old;if(old===WORLD.me)WORLD.me=null;}}
 // Mobul se trezește dacă e aproape de oricine
 function worldNear(e){for(const p of worldPlayers()){const px=p.x+p.w/2;if(e.x<px+W/2+24&&e.x>px-W/2-80)return true;}return false;}
-// Lovit de mob/gunoi/explozie, dar e curcanul altuia: îi spunem lui
-function worldHurtRemote(p,dir){mpEmit({to:p.uid,k:'hurt',dir});}
+// Furca, târnăcopul: fiecare se verifică singur, cu mobii cum îi vede el
+function worldMobHits(){
+  if(player.dead||G.state!=='play')return;
+  for(const e of enemies){if(e.dead||e.remove||!e.active)continue;
+    if(e.mole){if(e.ph==='atk'&&e.t>MOLE_WIND&&e.t<=MOLE_WIND+6&&overlap(player,pickBox(e)))hurt(e.dir);}
+    else if(e.type==='man'&&e.atk){const st=e.atk-MAN_WIND_T;if(st>0&&st<=10&&overlap(player,forkBox(e)))hurt(e.dir);}}
+}
+// Explozia de la gazdă: te prinde dacă ești aproape, la tine
+function worldBoomHit(x,y){if(player.dead||G.state!=='play')return;const dx=player.x+player.w/2-x,dy=player.y+player.h/2-y;if(dx*dx+dy*dy<38*38)hurt(Math.sign(dx)||1);}
 // ---- Lovituri pe mobi, de la cei care nu sunt gazdă ----
 function worldAskMob(e,how,extra){mpEmit(Object.assign({to:MP.host,k:'mob',i:e.id,how},extra||{}));}
 // La gazdă: cererea cuiva (puncte doar la el)
@@ -140,7 +154,7 @@ function worldEvent(ev){
     else if(ev.k==='blk'){if(grid[ev.y]&&grid[ev.y][ev.x]!=='U'){const c=grid[ev.y][ev.x];grid[ev.y][ev.x]='U';bumps.push({tx:ev.x,ty:ev.y,t:0,dn:!!ev.dn});
       if(c==='M')parts.push({type:'coin',x:ev.x*TS+8,y:ev.y*TS-6,vx:0,vy:-3.6,g:0.35,life:16,max:16});}}
     else if(ev.k==='item'){if(!items.some(it=>it.id===ev.id))items.push({type:ev.type,x:ev.x,y:ev.y,w:ev.w,h:ev.h,vx:0,vy:0,rise:ev.rise,down:!!ev.dn,dir:ev.dir,id:ev.id,own:ev.from,until:ev.until});}
-    else if(ev.k==='boom'){boomFx(ev.x,ev.y);}
+    else if(ev.k==='boom'){boomFx(ev.x,ev.y);worldBoomHit(ev.x,ev.y);}
     else if(ev.k==='bump'&&worldHost()){bumpMobs(ev.x,ev.y);}
     else if(ev.k==='coin'){if(coins[ev.i]==null)coins[ev.i]={x:ev.x,y:ev.y,taken:false};}
   }finally{WORLD.replay=false;WORLD.mute=false;}
@@ -190,5 +204,6 @@ function worldTick(){
     if(G.state!=='play'&&!raceWaiting()){updateMobs();enemies=enemies.filter(e=>!e.remove);updateTrash();}
     if(G.t%W_MOB_EVERY===0)worldSendMobs();}
   else worldPuppets();
+  worldMobHits();
   const R=G.race;if(R.st&&mpNow()-WORLD.stT>1000){WORLD.stT=mpNow();R.st.s=G.score;wRef('s/'+mpMe()).set(R.st);}
 }

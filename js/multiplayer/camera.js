@@ -70,13 +70,15 @@ function drawMpPage(){
   if(m==='lobby'){   // codul, jucătorii, nivelul
     txt('CODUL:',W/2-4,L.code+4,'#8a84a8',1,'r',null);txt(MP.code,W/2+2,L.code,'#ffd23f',2,'l','#000');
     ctx.fillStyle='#2e2a48';ctx.fillRect(L.x,L.code+19,L.w,1);
-    tinyTxt('JUCĂTORI',L.x+2,L.head,'#8a84a8');tinyTxt('NIVEL',L.x+L.w-MP_LW,L.head,'#8a84a8');
+    tinyTxt('JUCĂTORI',L.x+2,L.head,'#8a84a8');tinyTxt('NIVEL',L.x+L.w-MP_LW,L.head,'#8a84a8');tinyTxt('PING',L.x+MP_PW-tinyW('PING'),L.head,'#8a84a8');
     const ids=Object.keys(MP.players).sort((a,b)=>MP.players[a].col-MP.players[b].col);
     for(let i=0;i<MP_MAX;i++){const y=L.rows+i*12+2,uid=ids[i],pl=uid&&MP.players[uid];
       if(!pl){txt('LOC LIBER',L.x+14,y+1,'#4a4466',1,'l',null);continue;}
       ctx.fillStyle=MP_COLS[pl.col]||'#ffffff';ctx.fillRect(L.x+2,y+1,7,7);
       txt(pl.name,L.x+14,y+1,uid===mpMe()?'#ffffff':'#d8e4f0',1,'l',null);
-      if(uid===MP.host)tinyTxt('GAZDĂ',L.x+MP_PW-tinyW('GAZDĂ'),y+2,'#ffd23f');}
+      const ms=Math.min(999,(uid===mpMe()&&MP.ping)||pl.ms|0),ps=ms>0?String(ms):'-';   // al meu: pe loc
+      tinyTxt(ps,L.x+MP_PW-tinyW(ps),y+2,ms<=0?'#8a84a8':ms<80?'#7fff7f':ms<150?'#ffd23f':'#ff6a72');
+      if(uid===MP.host)tinyTxt('GAZDĂ',L.x+MP_PW-18-tinyW('GAZDĂ'),y+2,'#ffd23f');}
   }
   if(m==='mpres'){   // locul, numele, timpul
     MP.res.forEach((o,i)=>{const y=L.rows+i*12;txt(String(i+1),L.x+2,y+1,i?'#d8e4f0':'#ffd23f',1,'l',null);

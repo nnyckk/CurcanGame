@@ -15,7 +15,8 @@ function makePlat(d){
 // Poziția platformei care se mișcă la cadrul de acum
 function platMove(p){
   if(p.kind!=='move')return;
-  const k=0.5-0.5*Math.cos(TAU*(G.frame/p.period+p.phase));
+  const fr=G.race?Math.max(0,mpNow()-G.race.start)/(1000/60):G.frame;   // cursa: după ceasul comun, la fel la toți
+  const k=0.5-0.5*Math.cos(TAU*(fr/p.period+p.phase));
   if(p.ax==='y')p.y=p.y0+k*p.range;else p.x=p.x0+k*p.range;
 }
 function updatePlats(){

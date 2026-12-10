@@ -3,7 +3,7 @@
 // rooms/{COD}: host, created, meta {state (lobby|count|done), level, start}; players, pos, fin, ev
 const MP_MAX=4,MP_SEND=3,MP_OLD=7200000,MP_ABC='ABCDEFGHJKLMNPRSTUVWXYZ';   // fără I, O, Q
 const MP_COLS=['#ff5a5a','#4aa8ff','#5adc5a','#ffd23f'];   // roșu, albastru, verde, galben
-const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[]};
+const MP={ready:false,loading:null,db:null,off:0,code:'',ref:null,host:'',hostDc:false,state:'',level:'ferma',start:0,players:{},fin:{},stats:{},msg:'',busy:false,offs:[],res:[],ping:0,pings:[],pinging:false};
 const mpNow=()=>Date.now()+MP.off;   // ora serverului
 const mpMe=()=>CLOUD.user?CLOUD.user.uid:'';
 const mpIsHost=()=>!!MP.code&&MP.host===mpMe();
@@ -47,7 +47,7 @@ async function mpJoin(code){
 // În cameră: ascultă tot ce se schimbă
 function mpEnter(code){
   mpOff();const me=mpMe(),ref=MP.db.ref('rooms/'+code);
-  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:''});
+  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[]});
   const on=(path,ev,fn)=>{const r=ref.child(path);r.on(ev,fn);MP.offs.push(()=>r.off(ev,fn));};
   on('host','value',s=>{const h=s.val();
     if(!h){if(MP.code&&MP.players[me])ref.child('host').transaction(c=>c?undefined:me);return;}   // gazda a plecat: primul care prinde devine gazdă
@@ -72,6 +72,15 @@ function mpEnter(code){
   on('w/i','child_added',s=>worldItemTaken(s.key,s.val()));
   on('w/s','value',s=>{MP.stats=s.val()||{};});
   ref.child('players/'+me).onDisconnect().remove();ref.child('pos/'+me).onDisconnect().remove();
+  const iv=setInterval(mpPing,1500);MP.offs.push(()=>clearInterval(iv));
+}
+// Ping-ul: cât face o scriere până la server și înapoi (doar în cameră, înainte de cursă)
+function mpPing(){
+  if(!MP.ref||MP.state!=='lobby'||MP.pinging)return;const t=performance.now();MP.pinging=true;
+  MP.ref.child('players/'+mpMe()).transaction(c=>{if(!c)return;if(MP.ping)c.ms=MP.ping;return c;},undefined,false)   // camera nu mai e: nu o reface
+    .then(r=>{if(!r.committed)return;const P=MP.pings;P.push(performance.now()-t);if(P.length>5)P.shift();
+      const s=P.slice().sort((a,b)=>a-b);MP.ping=Math.max(1,Math.round(s[s.length>>1]));})
+    .catch(()=>{}).finally(()=>{MP.pinging=false;});
 }
 // Nu mai asculta (fără să șteargă nimic)
 function mpOff(){

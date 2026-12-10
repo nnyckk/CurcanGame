@@ -90,7 +90,6 @@ function raceFeathers(){
 }
 function raceEvent(e){
   if(e.k==='stomp'){raceHit('stomp',0);return;}
-  if(e.k==='hurt'){hurt(e.dir);return;}   // lumea comună: un mob de la gazdă te-a lovit
   if(e.k==='mob'){if(WORLD.host)worldMobAsk(e);return;}   // cineva a lovit un mob
   if(e.k==='got'){if(G.race.st)G.race.st.h++;return;}   // pana ta l-a nimerit pe altul
   if(e.k==='fire'||e.k==='ice'){

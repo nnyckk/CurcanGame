@@ -3,7 +3,7 @@
 // Ai fost lovit: fără FĂRĂ ZGÂRIETURĂ în nivelul ăsta
 function markHurt(){G.lvlHurt=true;if(boss&&boss.lock)G.bossHurt=true;}
 function hurt(dir=0){
-  if(player&&player.uid){worldHurtRemote(player,dir);return;}   // cursa: e curcanul altuia (un mob de la gazdă îl lovește)
+  if(player&&player.uid)return;   // cursa: curcanul altuia; el se verifică singur, la el
   if(player.inv>0||player.dead||G.state!=='play'||G.god)return;
   if(player.lucky){luckySave();return;}   // pana norocoasă te apără o dată
   markHurt();
