@@ -34,7 +34,11 @@ function remTick(){
     p.fx=q.x;p.fy=q.y;p.w=w;p.h=h;p.x=q.x-w/2;p.y=q.y-h;p.big=big;p.fire=s.fm===2;p.ice=s.fm===3;p.wind=s.fm===4;
     p.face=s.f||1;p.vx=(s.vx||0)/10;p.vy=(s.vy||0)/10;
     const was=p.onGround;p.onGround=!!s.og;
-    if(p.onGround){if(!was){p.landT=0;p.landK=p.lvy<SOFT_VY?-1:clamp((p.lvy-2.5)/4.5,0,1);}else if(p.landT<99)p.landT++;p.anim+=Math.abs(dx)*0.22;}
+    const here=r.area===raceArea();
+    if(p.onGround){if(!was){p.landT=0;p.landK=p.lvy<SOFT_VY?-1:clamp((p.lvy-2.5)/4.5,0,1);
+        if(here&&(p.pound<0||s.bt)){poundDust(p.fx,p.fy);remLoud(p.fx,()=>sfx.pound(),0.6);}else if(here&&p.lvy>3)dust(p.fx,p.fy,4);}   // praful aterizării / al loviturii
+      else if(p.landT<99)p.landT++;p.anim+=Math.abs(dx)*0.22;
+      if(here&&Math.abs(p.vx)>0.3&&Math.sign(p.vx)!==p.face&&G.t%4===0)dust(p.fx,p.fy,1);}   // se întoarce din fugă
     else{p.airT=was?0:Math.min(99,p.airT+1);p.lvy=p.vy;if(was&&p.vy<-1&&r.area===raceArea())remLoud(p.fx,()=>sfx.jump(),0.5);}   // a sărit: se aude, mai încet
     p.idle=p.onGround&&Math.abs(p.vx)<=0.1?p.idle+1:0;
     p.pound=s.pd>0?(p.pound>0?Math.max(1,p.pound-1):POUND_HANG):s.pd<0?-1:0;

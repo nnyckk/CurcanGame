@@ -90,11 +90,13 @@ function updatePlayer(){
 }
 // Lovitura a atins ceva: praf, zguduire, bufnitură. Dedesubt: blocurile M / power-up se deschid, cărămizile se sparg
 // (doar curcanul mare), gheața lacului se sparge pe loc. Dacă n-a mai rămas nimic solid sub el, continuă în jos.
+// Praful loviturii, în ambele părți (și la ceilalți, în cursă)
+function poundDust(x,y){for(const s of [-1,1])for(let i=0;i<4;i++)parts.push({x:x+s*(3+i*2),y:y-1,vx:s*(0.8+Math.random()*1.4),vy:-0.5-Math.random()*0.9,g:0.05,life:20,max:20,col:'#efe6d6',s:2});}
 function poundLand(){
   const p=player;p.pound=0;p.vx=0;p.butt=10;   // rămâne o clipă în fund
   G.shake=Math.max(G.shake,6);sfx.pound();noiseAt(p.x+p.w/2,p.y+p.h,5*TS);
   if(p.wind&&p.big){windGust(p.x+p.w/2,p.y+p.h);if(G.race)mpEmit({k:'gust',x:Math.round(p.x+p.w/2),y:Math.round(p.y+p.h),a:raceArea()});}   // aviatorul: rafala de vânt
-  for(const s of [-1,1])for(let i=0;i<4;i++)parts.push({x:p.x+p.w/2+s*(3+i*2),y:p.y+p.h-1,vx:s*(0.8+Math.random()*1.4),vy:-0.5-Math.random()*0.9,g:0.05,life:20,max:20,col:'#efe6d6',s:2});
+  poundDust(p.x+p.w/2,p.y+p.h);
   // Pământul crăpat de deasupra peșterii se surpă: curcanul continuă în jos, prin gaură
   if(poundHole()){p.pound=-1;p.vy=POUND_VY;p.onGround=false;return;}
   const ty=Math.floor((p.y+p.h+1)/TS),x0=Math.floor(p.x/TS),x1=Math.floor((p.x+p.w-1)/TS);
