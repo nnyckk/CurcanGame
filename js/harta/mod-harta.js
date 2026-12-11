@@ -39,8 +39,8 @@ function hedTerIc(k){const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)
 // Iconițele din panou: punctele și clădirile
 function hedIcons(){
   const u=(w,h,f)=>{const [c,g]=mkCanvas(w,h),keep=ctx;ctx=g;try{f();}finally{ctx=keep;}return c.toDataURL();};
-  const ic={start:u(19,11,()=>mapNest(8,3)),lvl:u(17,13,()=>mapPad(7,4,'open',DOT_ICON)),bonus:u(17,13,()=>mapPad(7,4,'open',STAR_ICON)),
-    secret:u(17,13,()=>mapPad(7,4,'open',MAP_QM)),cp:u(16,23,()=>mapFlag(5,17,true)),lock:u(24,32,()=>{ctx.translate(4,0);mapLock({x:0,y:1,n:6});})};
+  const ic={start:u(19,11,()=>mapNest(8,3)),lvl:u(17,15,()=>mapPad(8,5,'open',null)),bonus:u(17,15,()=>mapPad(8,5,'open',STAR_ICON)),
+    secret:u(17,15,()=>mapPad(8,5,'open',MAP_QM)),cp:u(16,23,()=>mapFlag(5,17,true)),lock:u(24,32,()=>{ctx.translate(4,0);mapLock({x:0,y:1,n:6});})};
   for(const k in MAP_BLD){const s=MAP_BLD[k];ic['b_'+k]=u(s[0]*TS,s[1]*TS+6,()=>{ctx.translate(0,6);hedBld(k,0,0);});}
   for(const k of '.'+MAP_TER)ic['t_'+k]=u(30,20,()=>hedTerIc(k));
   ic.head=headImg().toDataURL();
@@ -127,7 +127,7 @@ function hedMarks(cx){const h=HED.h,x0=Math.max(0,Math.floor(cx/TS)),x1=Math.min
   else if(t==='nodecor'){ctx.fillStyle='#ffffff';for(let i=0;i<TS;i++){ctx.fillRect(X+i,Y+(i+4)%TS,1,1);ctx.fillRect(X+i,Y+(i+12)%TS,1,1);}}
   else if(t==='start')mapNest(X+8,Y+8);
   else if(t==='cp')mapFlag(X+8,Y+8,true);
-  else if(t==='lvl'||t==='bonus'||t==='secret')mapPad(X+8,Y+8,'open',t==='bonus'?STAR_ICON:t==='secret'?MAP_QM:DOT_ICON);
+  else if(t==='lvl'||t==='bonus'||t==='secret')mapPad(X+8,Y+8,'open',t==='bonus'?STAR_ICON:t==='secret'?MAP_QM:null);
   else if(t==='lock'){mapLock({x:p.x,y:p.y,n:HED.tool.n||6},0,0,0.75);ctx.globalAlpha=0.75;}
   else if(t==='bld'&&MAP_BLD[HED.tool.k]){const k=HED.tool.k,sz=MAP_BLD[k],ok=hedBldOk(k,p.x,p.y);hedBld(k,X,Y);ctx.globalAlpha=1;
     if(!ok){ctx.fillStyle='rgba(255,60,60,0.3)';ctx.fillRect(X,Y,sz[0]*TS,sz[1]*TS);}

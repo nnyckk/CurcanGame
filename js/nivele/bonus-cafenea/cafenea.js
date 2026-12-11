@@ -63,7 +63,8 @@ function cafeDoor(){
 function cafeTeleport(){
   const p=player,c=cafe;
   // Înăuntru cântă piesa cafenelei
-  if(G.doorTo==="in"&&!G.cafeSeen){G.cafeSeen=true;MOS.cafe++;mosSave();if(MOS.cafe>=10)achUnlock('nepot');}   // Moș Curcan ține minte că ai fost la el
+  if(G.doorTo==="in"&&!G.cafeSeen){G.cafeSeen=true;MOS.cafe++;const id=LEVELS[G.level].id;MOS.cafes=MOS.cafes||[];if(!MOS.cafes.includes(id))MOS.cafes.push(id);   // pe hartă: cafenelele găsite
+    mosSave();if(MOS.cafe>=10)achUnlock('nepot');}   // Moș Curcan ține minte că ai fost la el
   if(G.doorTo==="in")mosSecretVisit();
   if(G.doorTo==="in"){G.inCafe=true;p.x=c.a*TS+CAFE_DOOR-p.w/2;cam.x=cafeCamX();playSong('cafe');}
   else{G.inCafe=false;if(G.duck){G.duck=false;applyAudio();}p.x=c.x*TS+48-p.w/2;cam.x=clamp(camX(),0,camMax());playSong(LEVELS[G.level].song||'main');}

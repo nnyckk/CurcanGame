@@ -389,12 +389,27 @@ function mapLife(P,cx){const vis=x=>x>cx-40&&x<cx+W+40,HP=MAP_ROWS*TS;
     if(!vis(x)||mapZone(x,y)!==1)continue;const s=i%5===0?2:1;ctx.fillStyle=i%4?'#ffffff':'#c4d4e2';ctx.fillRect(x,y,s,s);}
 }
 // ===== Punctele, lacătele, curcanul =====
+// Bulina punctului: un disc rotund, văzut puțin din față (fața sus, grosimea jos), cu o adâncitură în mijloc
+const MAP_PAD_W=[7,11,13,15,15,13,11,7],MAP_DIP_W=[5,9,9,5];
+const MAP_PAD_C={   // fața, lumina, adâncitura, grosimea, grosimea jos, conturul, semnul
+  open:['#e8323e','#ff7a80','#c0202c','#a01822','#6e0e16','#2a0a10','#ffffff'],
+  done:['#ffd23f','#fff3b0','#e0a820','#c08010','#8a5608','#4a2804','#7a4a00'],
+  shut:['#6a6488','#8a84a8','#5a5478','#4a4466','#322e4a','#16121e','#8a84a8']};
+const MAP_PADS={};
+function mapPadImg(st,dip){const key=st+(dip?1:0);if(MAP_PADS[key])return MAP_PADS[key];
+  const C=MAP_PAD_C[st],[c,g]=mkCanvas(17,14);
+  const F=(x,y)=>y>=0&&y<8&&Math.abs(x-7)*2<MAP_PAD_W[y],E=(x,y)=>F(x,y)||F(x,y-1)||F(x,y-2)||F(x,y-3);
+  const D=(x,y)=>dip&&y>=2&&y<6&&Math.abs(x-7)*2<MAP_DIP_W[y-2];
+  for(let y=-1;y<13;y++)for(let x=-1;x<16;x++){let col=null;
+    if(F(x,y))col=D(x,y)?(D(x,y-1)?C[2]:C[3]):D(x,y-1)||(y<2&&x<8)?C[1]:C[0];
+    else if(E(x,y))col=E(x,y+1)?C[3]:C[4];
+    else if(E(x-1,y)||E(x+1,y)||E(x,y-1)||E(x,y+1))col=C[5];
+    if(col){g.fillStyle=col;g.fillRect(x+1,y+1,1,1);}}
+  return MAP_PADS[key]=c;}
 function mapPad(x,y,st,mark){
-  const C=st==='done'?['#ffd23f','#b88a10','#fff3b0','#7a4a00']:st==='open'?['#e8323e','#a01822','#ff6a72','#ffffff']:['#4a4466','#2a2640','#6a6488','#8a84a8'];
-  ctx.globalAlpha=0.25;mapEll(ctx,x+1,y+4,7,4,'#000');ctx.globalAlpha=1;
-  mapEll(ctx,x,y+2,7,4,C[1]);mapEll(ctx,x,y,7,4,C[1]);mapEll(ctx,x,y,6,3,C[0]);
-  ctx.fillStyle=C[2];ctx.fillRect(x-3,y-3,4,1);ctx.fillRect(x-5,y-2,1,1);
-  icon(mark,x-(mark[0].length>>1),y-(mark.length>>1),C[3]);}
+  ctx.globalAlpha=0.25;mapEll(ctx,x+1,y+6,9,3,'#000');ctx.globalAlpha=1;
+  ctx.drawImage(mapPadImg(st,!mark),x-8,y-5);
+  if(mark)icon(mark,x-(mark[0].length>>1),y-(mark.length>>1),MAP_PAD_C[st][6]);}
 // Startul: cuibul curcanului
 function mapNest(x,y){ctx.globalAlpha=0.25;mapEll(ctx,x+1,y+4,8,3,'#000');ctx.globalAlpha=1;
   mapEll(ctx,x,y+1,8,4,'#6a4018');mapEll(ctx,x,y,7,3,'#8a5a2a');mapEll(ctx,x,y+1,5,2,'#5a3010');
@@ -427,11 +442,11 @@ function mapNodes(m,edit){const P=MAPC.plan,locks=new Set(),f=m.fx[0];
     if(n.t==='secret'&&!reach)continue;
     if(n.t==='start'){mapNest(x,y);continue;}
     if(n.t==='cp'){mapFlag(x,y,reach);continue;}
-    const st=MAPS.done[n.id]?'done':reach?'open':'shut';mapPad(x,y,st,n.t==='bonus'?STAR_ICON:edit&&n.t==='secret'?MAP_QM:DOT_ICON);
+    const st=MAPS.done[n.id]?'done':reach?'open':'shut';mapPad(x,y,st,n.t==='bonus'?STAR_ICON:edit&&n.t==='secret'?MAP_QM:null);
     const def=n.lvl?mapDef(n.lvl):null,th=def&&THEMES[def.theme];
     if(th&&th.night){icon(MOON_ICON,x+6,y-8,'#1c1730');icon(MOON_ICON,x+5,y-9,'#fff3b0');}
     if(n.label){const d=P.lab.get(n.id)||[0,1],tw=tinyW(n.label);
-      const lx=d[0]>0?x+9:d[0]<0?x-13-tw:x-((tw+4)>>1),ly=d[1]>0?y+8:d[1]<0?y-17:y-4;
+      const lx=d[0]>0?x+10:d[0]<0?x-14-tw:x-((tw+4)>>1),ly=d[1]>0?y+10:d[1]<0?y-17:y-4;
       ctx.fillStyle='rgba(16,8,32,0.7)';ctx.fillRect(lx,ly,tw+4,9);tinyTxt(n.label,lx+2,ly+2,st==='shut'?'#8a84a8':'#ffffff');}}
 }
 // Săgețile spre drumurile deschise
@@ -443,56 +458,104 @@ function mapTurkey(m){const S=tkSmall(),x=Math.round(m.x),y=Math.round(m.y);
   if(m.walk){ctx.globalAlpha=0.25;mapEll(ctx,x,y+4,5,1,'#000');ctx.globalAlpha=1;}
   ctx.drawImage(img,x-(img.width>>1),y+4-img.height);
   mapArrows(m);}
-// ===== Pe ecran: sus vieți și pene, jos nivelul pe care stai =====
-function mapHUD(m){
-  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,0,W,15);
+// ===== Pe ecran: sus vieți și pene (peste hartă), în dreapta panoul =====
+function mapHUD(m){const vw=mapVW();
+  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,0,vw,15);
   ctx.drawImage(headImg(),6,3);txt('X'+G.lives,16,4,'#fff');
   drawGoldMini(42,3,'got');txt(goldFound()+'/'+goldTotal(),50,4,'#ffd23f');
-  txt(MAP_ZNAME[mapZone(m.x,m.y)],W/2,4,'#9fe8ff',1,'c');
-  txt(MAP_ED?'ESC - EDITOR':'ESC - MENIU',W-5,4,'#ffffff',1,'r');}
-// ===== Cartonașul punctului: o bulă deasupra lui =====
-function mapCard(m){m.card=null;
-  if(m.walk||m.fx.length){m.cardFor=null;return;}
-  const n=m.at,lv=mapLvlNode(n),s=lv?'':n.t==='cp'?'CHECKPOINT':n.t==='start'?'START':'';if(!lv&&!s)return;
-  // Apare cu o mică alunecare
-  if(m.cardFor!==n.id){m.cardFor=n.id;m.cardAt=G.t;}
-  const e=Math.min(1,(G.t-m.cardAt)/8),c=mapCardBubble(m,lv?mapCardInfo(n):null,s,Math.round((1-e)*(1-e)*10));
-  if(lv)m.card=c;}
-function mapCardInfo(n){const def=mapDef(n.lvl),th=THEMES[def.theme]||{};
-  return {def,night:!!th.night,t:n.t,label:n.label||'',name:mapName(n.lvl),k:goldCounts()[LEVELS.indexOf(def)]||0,got:j=>goldSaved(def.id,j)};}
-// Penele nivelului: aurii cele găsite, săpate în carton cele care lipsesc
-const mapFeathers=(I,x,y,empty)=>{for(let j=0;j<I.k;j++){if(I.got(j))drawGoldMini(x+j*8,y,'got');else icon(GOLD_MINI,x+j*8,y,empty);}};
-function mapGoBtn(x,y,bw,bh,C){uiBox(x,y,bw,bh,C[0],C[1],C[2],C[3]);txt('INTRĂ',x+bw/2,y+Math.floor((bh-6)/2),C[4],1,'c',C[5]);}
-// Bula: deasupra punctului (sau dedesubt, sus pe hartă), cu codiță spre el
-function mapCardBubble(m,I,s,pop){
-  const sx=Math.round(m.x)-Math.round(m.cx),sy=Math.round(m.y);
-  const bt=I?(I.t==='bonus'?'BONUS':I.t==='secret'?'SECRET':I.label||'NIVEL'):'',pw=[...bt].length*6+3,nw=I?[...I.name].length*6:0;
-  const w=I?Math.min(W-8,Math.max(58+pw+4+nw,58+I.k*8+52+(I.night?12:0))):[...s].length*6+12,h=I?36:14;
-  const above=sy-25-h>=17,x=clamp(Math.round(sx-w/2),4,W-w-4),y=(above?sy-25-h:sy+25)+(above?-pop:pop);
-  const R=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,ww,hh);};
-  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(x+2,y+3,w,h);
-  R(1,0,w-2,h,'#2a1a30');R(0,1,w,h-2,'#2a1a30');R(1,1,w-2,h-2,'#fff8e6');R(1,h-3,w-2,2,'#ecdcbc');
-  // Codița
-  const tx=clamp(sx,x+6,x+w-7)-x;
-  for(let i=0;i<4;i++){const hw=3-i,yy=above?h-1+i:-i;R(tx-hw-1,yy,hw*2+3,1,'#2a1a30');R(tx-hw,yy,hw*2+1,1,i===0?'#ecdcbc':'#fff8e6');}
-  R(tx,above?h+3:-4,1,1,'#2a1a30');
-  if(!I){txt(s,x+w/2,y+4,'#2a1a30',1,'c',null);return {x,y,w,h};}
-  R(3,3,48,30,'#2a1a30');drawLvlThumb(I.def,x+4,y+4,46,28);
-  // Eticheta, ca bulina de pe hartă
-  const pc=I.t==='bonus'?['#ffd23f','#b88a10','#3a2400']:I.t==='secret'?['#a060ff','#6a2ab8','#ffffff']:['#e8323e','#a01822','#ffffff'];
-  R(57,5,pw,9,pc[0]);R(56,6,pw+2,7,pc[0]);R(57,13,pw,1,pc[1]);txt(bt,x+59,y+6,pc[2],1,'l',null);
-  txt(I.name,x+57+pw+4,y+6,'#2a1a30',1,'l',null);
-  if(I.night)icon(MOON_ICON,x+w-9,y+19,'#5a5070');
-  mapFeathers(I,x+57,y+20,'#d8ccb0');
-  mapGoBtn(x+w-(I.night?58:46),y+h-16,42,12,['#e8323e','#2a1a30','#ff6a72','#a01822','#ffffff','#7a0a10']);
-  return {x,y,w,h};}
+  txt(MAP_ZNAME[mapZone(m.x,m.y)],vw/2,4,'#9fe8ff',1,'c');
+  txt(MAP_ED?'ESC - EDITOR':'ESC - MENIU',vw-5,4,'#ffffff',1,'r');}
+// ===== Panoul: punctul pe care stai (sau spre care mergi) și ce e de găsit acolo =====
+const CHECK_ICON=["......#",".....##","#...##.","##.##..",".###...","..#...."];
+const QM_ICON=[".###.","#...#","....#","..##.","..#..",".....","..#.."];
+const CAVE_ICON=["..###..",".#####.","###.###","##...##","##...##","##...##"],CAVE_IN=[".......",".......","...#...","..###..","..###..","..###.."];
+const CUP_ICON=["..#.#..",".#.#...",".......","######.","#####.#","######.",".####.."];
+const MAP_INK='#2a1a30',MAP_DIM='#a08a70',MAP_OK='#2e8a3a';
+// Ce are un nivel: pene, colivie, peșteră, cafenea (o dată pe nivel)
+const MAP_LVI=new WeakMap();
+function mapLvlHas(def){let v=MAP_LVI.get(def);if(v)return v;v={k:0,cage:false,cave:false,cafe:false};
+  try{const b=def.build();v={k:b.golds.length,cage:!!b.cageDef,cave:!!b.underDef,cafe:!!b.cafeDef&&!def.bonus};}catch(e){}
+  MAP_LVI.set(def,v);return v;}
+const mapSecretExit=n=>n.t==='lvl'&&MAP.from.get(n.id).some(l=>l.secret);
+// Rândurile nivelului: ce e de găsit și ce ai găsit
+function mapLvlRows(n,def){const h=mapLvlHas(def),R=[];
+  if(h.k)R.push({ic:'gold',t:'PENE DE AUR',k:h.k,got:j=>goldSaved(def.id,j)});
+  if(h.cage){const ok=cageSaved(def.id),c=CAPT_INFO[def.custom?(def.capt|0):CAPT_INFO.findIndex(c=>c.id===def.id)];R.push({ic:'cage',t:ok&&c?c.name:'CURCAN PRINS',ok});}
+  if(h.cave)R.push({ic:'cave',t:'PEȘTERĂ',ok:(MOS.caves||[]).includes(def.id)});
+  if(h.cafe)R.push({ic:'cafe',t:'CAFENEA',ok:(MOS.cafes||[]).includes(def.id)});
+  if(mapSecretExit(n))R.push({ic:'secret',t:'IEȘIRE SECRETĂ',ok:MAPS.done[n.id]==='s'});
+  return R;}
+// Rândurile lumii (la start și la checkpoint): câte ai găsit din câte sunt
+function mapZoneRows(z){const S={lv:[0,0],gold:[0,0],cage:[0,0],cave:[0,0],cafe:[0,0],secret:[0,0]},add=(k,ok)=>{S[k][1]++;if(ok)S[k][0]++;};
+  for(const n of MAP.h.nodes){if(!mapLvlNode(n)||mapNodeZone(n)!==z)continue;const def=mapDef(n.lvl),h=mapLvlHas(def);
+    if(n.t==='lvl')add('lv',!!MAPS.done[n.id]);
+    for(let j=0;j<h.k;j++)add('gold',goldSaved(def.id,j));
+    if(h.cage)add('cage',cageSaved(def.id));if(h.cave)add('cave',(MOS.caves||[]).includes(def.id));
+    if(h.cafe)add('cafe',(MOS.cafes||[]).includes(def.id));if(mapSecretExit(n))add('secret',MAPS.done[n.id]==='s');}
+  const T={lv:'NIVELURI',gold:'PENE DE AUR',cage:'CURCANI PRINȘI',cave:'PEȘTERI',cafe:'CAFENELE',secret:'IEȘIRI SECRETE'};
+  return Object.keys(T).filter(k=>S[k][1]).map(k=>({ic:k,t:T[k],a:S[k][0],b:S[k][1]}));}
+function mapRowIcon(k,x,y){
+  if(k==='gold')drawGoldMini(x+1,y-1,'got');
+  else if(k==='cage')icon(CAGE_ICON,x,y,'#8a5a2a');
+  else if(k==='cave'){icon(CAVE_ICON,x,y,'#7a7486');icon(CAVE_IN,x,y,'#2a1a30');}
+  else if(k==='cafe')icon(CUP_ICON,x,y,'#8a5a2a');
+  else if(k==='secret')icon(QM_ICON,x+1,y,'#8a4ad8');
+  else{icon(DOT_ICON,x+1,y+1,'#e8323e');}}
+// Eticheta colorată, ca bulina de pe hartă
+function mapPill(s,x,y,C){const w=[...s].length*6+3,R=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,ww,hh);};
+  R(1,0,w,9,C[0]);R(0,1,w+2,7,C[0]);R(1,8,w,1,C[1]);txt(s,x+3,y+1,C[2],1,'l',null);}
+const MAP_PILL={lvl:['#e8323e','#a01822','#ffffff'],bonus:['#ffd23f','#b88a10','#3a2400'],secret:['#a060ff','#6a2ab8','#ffffff'],
+  cp:['#3a9a4a','#226a30','#ffffff'],start:['#8a5a2a','#5a3a1a','#ffffff']};
+function mapPanel(m){
+  const vw=mapVW(),x0=vw,pw=W-vw,R=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(a,b,ww,hh);};
+  m.card=null;
+  const n=m.walk?(m.route.length?m.route[m.route.length-1].b:m.walk.l.b):m.at;
+  // Hârtia
+  ctx.globalAlpha=0.3;R(x0-2,0,2,VH,'#000');ctx.globalAlpha=1;
+  R(x0,0,1,VH,MAP_INK);R(x0+1,0,pw-1,VH,'#fff8e6');R(x0+1,0,2,VH,'#ecdcbc');
+  const lv=mapLvlNode(n),def=lv?mapDef(n.lvl):null,z=mapNodeZone(n),L=x0+7,RX=W-6;
+  // Sus: eticheta, lumea, numele
+  const t=lv?n.t:n.t==='cp'?'cp':'start';
+  mapPill(lv?(n.t==='bonus'?'BONUS':n.t==='secret'?'SECRET':n.label||'NIVEL'):n.t==='cp'?'CHECKPOINT':'START',L-1,4,MAP_PILL[t]);
+  const wz='LUMEA '+(z+1);tinyTxt(wz,RX-tinyW(wz),6,MAP_DIM);
+  const lines=wrapWords(lv?mapName(n.lvl):MAP_ZNAME[z],Math.floor((pw-14)/6)).slice(0,2);
+  lines.forEach((s,i)=>txt(s,L,17+i*9,MAP_INK,1,'l',null));
+  let y=17+lines.length*9+2;
+  if(lv){
+    // Poza nivelului
+    R(L-1,y,pw-12,56,MAP_INK);drawLvlThumb(def,L,y+1,pw-14,54);
+    if((THEMES[def.theme]||{}).night){icon(MOON_ICON,RX-11,y+5,'#1c1730');icon(MOON_ICON,RX-12,y+4,'#fff3b0');}
+    y+=61;
+    if(MAPS.done[n.id]){icon(CHECK_ICON,L,y,MAP_OK);txt('TERMINAT',L+10,y,MAP_OK,1,'l',null);}
+    else txt('NETERMINAT',L,y,MAP_DIM,1,'l',null);
+    y+=13;
+  }else{
+    for(const s of wrapWords(n.t==='cp'?'DACĂ RĂMÂI FĂRĂ VIEȚI, O IEI DE AICI.':'DE AICI PLEACĂ DRUMUL. ALEGE UN NIVEL!',Math.floor((pw-14)/6))){txt(s,L,y,MAP_DIM,1,'l',null);y+=9;}
+    y+=5;}
+  // Ce e de găsit
+  const head=lv?'DE GĂSIT':'ÎN LUMEA ASTA';txt(head,L,y,MAP_DIM,1,'l',null);R(L+[...head].length*6+3,y+3,RX-L-[...head].length*6-3,1,'#e0d0b0');
+  y+=13;
+  const rows=lv?mapLvlRows(n,def):mapZoneRows(z);let got=0,all=0;
+  if(!rows.length)txt('NIMIC ASCUNS AICI',L,y,MAP_DIM,1,'l',null);
+  for(const r of rows){mapRowIcon(r.ic,L,y);txt(r.t,L+11,y,MAP_INK,1,'l',null);
+    if(r.k){for(let j=0;j<r.k;j++){const fx=RX-r.k*8+3+j*8;if(r.got(j)){drawGoldMini(fx,y-1,'got');got++;}else icon(GOLD_MINI,fx,y-1,'#dccfb0');}all+=r.k;}
+    else if(r.b!=null){txt(r.a+'/'+r.b,RX,y,r.a>=r.b?MAP_OK:MAP_DIM,1,'r',null);}
+    else{all++;if(r.ok){got++;icon(CHECK_ICON,RX-7,y,MAP_OK);}else icon(QM_ICON,RX-5,y,'#c8b898');}
+    y+=12;}
+  // Jos: cât ai găsit și butonul
+  const by=VH-21;
+  if(all){const s='AI GĂSIT '+got+' DIN '+all,bw=pw-14;txt(s,L,by-19,got>=all?MAP_OK:MAP_INK,1,'l',null);
+    R(L-1,by-9,bw+2,5,MAP_INK);R(L,by-8,bw,3,'#e8dcc0');R(L,by-8,Math.round(bw*got/all),3,got>=all?'#5ac84a':'#ffd23f');}
+  if(lv){const on=!m.walk&&!m.fx.length,C=on?['#e8323e',MAP_INK,'#ff6a72','#a01822','#ffffff','#7a0a10']:['#c8b8a0',MAP_INK,'#d8ccb4','#a89880','#f4ecdc',null];
+    uiBox(L-1,by,pw-12,15,C[0],C[1],C[2],C[3]);txt('INTRĂ',L-1+(pw-12)/2,by+4,C[4],1,'c',C[5]);
+    if(on)m.card={x:L-1,y:by,w:pw-12,h:15};}}
 function mapDraw(){
   const m=G.map,cx=Math.round(m.cx),f=m.fx[0];
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,VH);ctx.drawImage(MAPC.full[0],-cx,0);
   ctx.save();ctx.translate(-cx,0);
   if(f&&f.k==='road')mapRoadGrow(ctx,f.l,f.s);
   mapLife(MAPC.plan,cx);mapNodes(m);mapTurkey(m);ctx.restore();
-  mapHUD(m);mapCard(m);
+  mapHUD(m);mapPanel(m);
 }
 // Ecranul nivelului: lumea și penele nivelului, în locul drumului vechi
 function mapIntroInfo(y){const n=MAP&&MAP.byId.get(G.mapNode);if(!n)return;

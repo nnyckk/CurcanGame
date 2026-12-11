@@ -97,7 +97,9 @@ function mapGameOver(){
 // După ecranul JOC TERMINAT
 function mapAfterGameOver(){G.lives=3;G.coins=0;G.score=0;G.carryBig=G.carryFire=G.carryIce=G.carryWind=false;G.stash=null;mapShow(null);}
 const mapPxW=()=>MAP.h.w*TS;
-function mapCamX(fx){const mw=mapPxW();return mw<=W?Math.round((mw-W)/2):clamp(Math.round(fx-W/2),0,mw-W);}
+// În dreapta stă panoul punctului; harta se vede în rest
+const MAP_PW=132,mapVW=()=>W-MAP_PW;
+function mapCamX(fx){const mw=mapPxW(),vw=mapVW();return mw<=vw?Math.round((mw-vw)/2):clamp(Math.round(fx-vw/2),0,mw-vw);}
 // Unde se uită camera: curcanul sau ce se deschide acum
 function mapFocus(){const m=G.map,f=m.fx[0];
   if(f&&f.k==='lock')return f.lock.x*TS+8;
@@ -149,21 +151,21 @@ function updateMap(){
   // Camera: lin, după curcan sau după animație
   const t=mapCamX(mapFocus());m.cx+=(t-m.cx)*0.15;if(Math.abs(t-m.cx)<0.5)m.cx=t;
 }
-// Mouse și atingere: clic pe un punct te duce acolo, clic pe cartonaș intri
+// Mouse și atingere: clic pe un punct te duce acolo, clic pe INTRĂ din panou intri
 function mapPtr(e){const r=cv.getBoundingClientRect();return [((e.clientX-r.left)/r.width*cv.width-OXV)/KV,((e.clientY-r.top)/r.height*cv.height-OYV)/KV];}
-function mapHit(x,y){const m=G.map;
-  if(y<15&&x>W-80)return {k:'menu'};
-  const c=m.card;if(c&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)return {k:'card'};
+function mapHit(x,y){const m=G.map,vw=mapVW();
+  if(x>=vw){const c=m.card;return c&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h?{k:'card'}:{k:'panel'};}
+  if(y<15&&x>vw-80)return {k:'menu'};
   const mx=x+Math.round(m.cx);
   for(const n of MAP.h.nodes)if(m.reach.has(n.id)&&Math.abs(mx-(n.x*TS+8))<=9&&Math.abs(y-(n.y*TS+8))<=9)return {k:'node',n};
   return null;}
-cv.addEventListener('pointerdown',e=>{if(G.state!=='map'||!G.map||G.map.fx.length)return;const m=G.map,h=mapHit(...mapPtr(e));if(!h)return;
+cv.addEventListener('pointerdown',e=>{if(G.state!=='map'||!G.map||G.map.fx.length)return;const m=G.map,h=mapHit(...mapPtr(e));if(!h||h.k==='panel')return;
   if(h.k==='menu'){mapMenu();return;}
   if(h.k==='card'){if(!m.walk&&mapLvlNode(m.at))mapEnter(m.at);return;}
   if(m.walk)return;
   if(h.n===m.at){if(mapLvlNode(m.at))mapEnter(m.at);return;}
   const r=mapRoute(h.n);if(r&&r.length){m.route=r;mapWalk(m.route.shift());}});
-cv.addEventListener('pointermove',e=>{if(G.state!=='map'||!G.map)return;const h=mapHit(...mapPtr(e));cv.style.cursor=h?'pointer':'';});
+cv.addEventListener('pointermove',e=>{if(G.state!=='map'||!G.map)return;const h=mapHit(...mapPtr(e));cv.style.cursor=h&&h.k!=='panel'?'pointer':'';});
 // Rotița: te uiți pe hartă
-cv.addEventListener('wheel',e=>{if(G.state!=='map'||!G.map)return;e.preventDefault();const m=G.map,b=m.x-W/2;
-  m.pan=clamp(m.pan+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*0.6,-b,mapPxW()-W-b);},{passive:false});
+cv.addEventListener('wheel',e=>{if(G.state!=='map'||!G.map)return;e.preventDefault();const m=G.map,vw=mapVW(),b=m.x-vw/2;
+  m.pan=clamp(m.pan+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*0.6,-b,mapPxW()-vw-b);},{passive:false});
