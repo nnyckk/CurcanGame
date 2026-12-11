@@ -5,9 +5,11 @@ const ALL_OPEN=/[?&]toate\b/.test(location.search);
 const GAME_VERSION='1.6.7';
 // Editorul de niveluri: jocul din editor.html (merge ca modul de test)
 const EDIT=/[?&]edit\b/.test(location.search);
+// Editorul de hartă: jocul din harta.html
+const MAP_ED=/[?&]hartaed\b/.test(location.search);
 // ?boss: JOACĂ duce direct la boss, mare și cu foc
 const BOSS_GO=/[?&]boss\b/.test(location.search);// Testul din editor: fără cronometru, vieți infinite, salvări separate
-const TEST=EDIT;
+const TEST=EDIT||MAP_ED;
 // W: lățimea zonei de joc (variabilă); K: mărirea la care se desenează în buf; KV: mărirea de pe ecran (poate fi x,5); CROP: cât e în plus jos
 let W=400,K=1,KV=1,OXV=0,OYV=0,VH=224,CROP=0,buf=null,bufCtx=null,VG={k:1,kv:1,w:400,vh:224};
 const H=224,TS=16,ROWS=14,TAU=Math.PI*2,ED_VH=240;
@@ -24,6 +26,7 @@ INFO.V.width=INFO_VW;INFO.V.height=INFO_VH;
 function resize(){
   const iw=innerWidth,ih=innerHeight,s=Math.min(iw/400,ih/224);
   if(EDIT){const vh=ED_VH,k=Math.min(iw/400,ih/vh);VG={k:1,kv:1,w:400,vh,css:k};cv.width=400;cv.height=vh;cv.style.width=Math.floor(400*k)+'px';cv.style.height=Math.floor(vh*k)+'px';}   // editorul: un rând de pământ în plus, ca jocul pe 1920×1080
+  else if(MAP_ED){const vh=256,w=Math.max(400,Math.min(640,Math.floor(iw*vh/ih))),k=Math.min(iw/w,ih/vh);VG={k:1,kv:1,w,vh,css:k};cv.width=w;cv.height=vh;cv.style.width=Math.floor(w*k)+'px';cv.style.height=Math.floor(vh*k)+'px';}   // harta întreagă pe înălțime
   else if(s<2){VG={k:1,kv:1,w:400,vh:224,css:s};cv.width=400;cv.height=224;cv.style.width=Math.floor(400*s)+'px';cv.style.height=Math.floor(224*s)+'px';}
   else{
     // mărire în trepte de 1/2; jos se vede pământ în plus (până la 32 px), benzi doar dincolo

@@ -1,34 +1,15 @@
 'use strict';
 // ===== HARTA LUMII: legăturile, progresul, mersul =====
-const MAP_SPD=1.5,MAP_GROW=4,MAP_DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const MAP_SPD=1.5,MAP_GROW=4;
 let MAP=null;   // harta pregătită
 const mapDef=id=>LEVELS.find(d=>d.id===id)||null;
 const MAP_NAMES={iarna:'IARNA',bonus:'CAFENEAUA'};
-const mapName=id=>MAP_NAMES[id]||(typeof RACE_NAMES!=='undefined'&&RACE_NAMES[id])||String(id).toUpperCase();
+const mapName=id=>{const d=mapDef(id);return d&&d.name||MAP_NAMES[id]||(typeof RACE_NAMES!=='undefined'&&RACE_NAMES[id])||String(id).toUpperCase();};
 // Progresul: unde ești, ce ai trecut, lacătele deschise, viețile, puterile
-const MAP_KEY='curcan_harta';
+const MAP_KEY=TEST?'curcan_harta_test':'curcan_harta';
 const mapFresh=()=>({v:1,at:null,cp:null,done:{},open:{},lives:3,coins:0,pw:null,stash:null,run:null});
 let MAPS=(()=>{try{const o=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(o&&o.v===1)return Object.assign(mapFresh(),o);}catch(e){}return mapFresh();})();
 function mapSave(){if(ALL_OPEN)return;try{localStorage.setItem(MAP_KEY,JSON.stringify(MAPS));}catch(e){}}
-// Legăturile: de la fiecare punct, pe celulele de drum, până la alt punct
-function mapPrep(h){
-  const isP=(x,y)=>{const c=h.grid[y]&&h.grid[y][x];return c==='#'||c==='s';};
-  const at=new Map(h.nodes.map(n=>[n.x+','+n.y,n])),locks=new Map((h.locks||[]).map(l=>[l.x+','+l.y,l]));
-  const links=[],from=new Map(h.nodes.map(n=>[n.id,[]]));
-  for(const n of h.nodes)for(const [dx,dy] of MAP_DIRS){
-    let px=n.x,py=n.y,x=n.x+dx,y=n.y+dy,to=null;const cells=[[n.x,n.y]];
-    if(!isP(x,y))continue;
-    for(let k=0;k<2000;k++){cells.push([x,y]);to=at.get(x+','+y)||null;if(to)break;
-      const nx=MAP_DIRS.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>isP(a,b)&&!(a===px&&b===py));
-      if(nx.length!==1)break;   // capăt sau ramificație fără punct
-      px=x;py=y;[x,y]=nx[0];}
-    if(!to||to===n)continue;
-    const l={a:n,b:to,dir:[dx,dy],cells,secret:cells.some(([a,b])=>h.grid[b][a]==='s'),
-      lock:cells.map(([a,b])=>locks.get(a+','+b)).find(Boolean)||null};
-    links.push(l);from.get(n.id).push(l);
-  }
-  return {h,isP,node:(x,y)=>at.get(x+','+y)||null,links,from,byId:new Map(h.nodes.map(n=>[n.id,n]))};
-}
 const mapKey=l=>[l.cells[1].join(),l.cells[l.cells.length-2].join()].sort().join('|');   // aceeași legătură, oricare sens
 const lockKey=k=>k.x+','+k.y;
 const mapStartNode=()=>MAP.h.nodes.find(n=>n.t==='start')||MAP.h.nodes[0];
@@ -36,9 +17,9 @@ const mapNodeZone=n=>mapZone(n.x*TS+8,n.y*TS+8);
 const mapLvlNode=n=>(n.t==='lvl'||n.t==='bonus'||n.t==='secret')&&!!mapDef(n.lvl);
 // Startul e trecut din oficiu; checkpointul, când ajungi la el
 const mapPassed=n=>n.t==='start'||!!MAPS.done[n.id];
-function mapLinkOpen(l){if(ALL_OPEN)return true;
+function mapLinkOpen(l){if(ALL_OPEN||G.mapAll)return true;
   if(l.secret?MAPS.done[l.a.id]!=='s'&&MAPS.done[l.b.id]!=='s':!mapPassed(l.a)&&!mapPassed(l.b))return false;
-  return !l.lock||!!MAPS.open[lockKey(l.lock)];}
+  return !l.lock||l.secret||!!MAPS.open[lockKey(l.lock)];}   // pe drumul secret lacătul nu contează
 // Ce e deschis și unde poți ajunge, de la start
 function mapCalc(){
   const m=G.map,open=new Set(MAP.links.filter(mapLinkOpen)),reach=new Set(),s=mapStartNode(),q=[s];reach.add(s.id);
@@ -48,7 +29,7 @@ function mapCalc(){
 }
 const mapOpenKeys=()=>new Set([...G.map.open].map(mapKey));
 // Lacătele gata de deschis: pene destule și drumul ajunge la ele
-function mapLocksReady(){const m=G.map,out=[];
+function mapLocksReady(){const m=G.map,out=[];if(G.mapAll)return out;
   for(const l of MAP.links){const k=l.lock;if(!k||l.secret||MAPS.open[lockKey(k)]||out.includes(k)||goldFound()<k.n)continue;
     if((mapPassed(l.a)&&m.reach.has(l.a.id))||(mapPassed(l.b)&&m.reach.has(l.b.id)))out.push(k);}
   return out;}
@@ -150,10 +131,12 @@ function mapFxStep(){const m=G.map,f=m.fx[0];
     for(const k of mapLocksReady())if(!rest.some(r=>r.lock===k))m.fx.push({k:'lock',lock:k,t:0});
     m.fx.push(...rest);mapPaint();}
 }
+// ESC: meniul, sau editorul
+function mapMenu(){if(MAP_ED){hedStop();return;}G.state='title';openMenu('joaca');}
 function updateMap(){
   const m=G.map;G.stateT++;if(m.shake&&--m.shake.t<=0)m.shake=null;
   if(m.fx.length)mapFxStep();
-  else if(pressed.Escape||pressed.KeyP){G.state='title';openMenu('joaca');return;}
+  else if(pressed.Escape||pressed.KeyP){mapMenu();return;}
   else if(m.walk){const w=m.walk;w.s=Math.min(w.len,w.s+MAP_SPD);m.dist+=MAP_SPD;
     const i=Math.min(w.l.cells.length-2,Math.floor(w.s/TS)),f=w.s/TS-i,[x0,y0]=w.l.cells[i],[x1,y1]=w.l.cells[i+1];
     m.x=(x0+(x1-x0)*f)*TS+8;m.y=(y0+(y1-y0)*f)*TS+8;if(x1!==x0)m.face=x1>x0?1:-1;
@@ -175,7 +158,7 @@ function mapHit(x,y){const m=G.map;
   for(const n of MAP.h.nodes)if(m.reach.has(n.id)&&Math.abs(mx-(n.x*TS+8))<=9&&Math.abs(y-(n.y*TS+8))<=9)return {k:'node',n};
   return null;}
 cv.addEventListener('pointerdown',e=>{if(G.state!=='map'||!G.map||G.map.fx.length)return;const m=G.map,h=mapHit(...mapPtr(e));if(!h)return;
-  if(h.k==='menu'){G.state='title';openMenu('joaca');return;}
+  if(h.k==='menu'){mapMenu();return;}
   if(h.k==='card'){if(!m.walk&&mapLvlNode(m.at))mapEnter(m.at);return;}
   if(m.walk)return;
   if(h.n===m.at){if(mapLvlNode(m.at))mapEnter(m.at);return;}

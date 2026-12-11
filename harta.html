@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curcanul în Fugă — Editorul de hartă</title>
+<link rel="stylesheet" href="css/editor.css">
+<style>
+  /* Doar ce are în plus editorul de hartă */
+  .mtitle{font-weight:700;letter-spacing:.06em;white-space:nowrap}
+  #pts .el,#blds .el{min-height:88px}
+  #ters .el{min-height:76px}
+  #blds{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  #props #propsEl{display:flex;flex-direction:column;gap:12px}
+  #mapEl{flex:none}
+  .seg.ntype button{font-size:11.5px;padding:4px 2px}
+  .lab{width:84px;height:32px;padding:0 10px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);text-transform:uppercase;font-weight:700;text-align:center}
+  h2.sub{margin-top:14px}
+  /* Nivelurile: poza și numele, câte două pe rând */
+  .lvls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .lv{display:flex;flex-direction:column;gap:4px;min-width:0;padding:4px 4px 6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);text-align:left;font-size:11.5px;line-height:1.25;color:var(--muted)}
+  .lv:hover{background:var(--card2);color:var(--text)}
+  .lv img{display:block;width:100%;aspect-ratio:2/1;border-radius:4px;background:#000;image-rendering:pixelated}
+  .lv span{display:flex;align-items:center;gap:4px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .lv span .px{width:10px;height:10px;flex:none}
+  .lv em{font-style:normal;font-size:10.5px;color:var(--dim)}
+  .lv[aria-pressed="true"]{background:var(--sel);border-color:var(--sel-line);color:var(--accent2)}
+  .hint a{color:var(--accent2)}
+  /* Verificările: fiecare duce la locul lui */
+  .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .checks button{width:100%;padding:7px 9px;background:var(--card);border:1px solid #5a3a20;border-left:3px solid var(--accent);border-radius:6px;text-align:left;font-size:12px;line-height:1.4;color:var(--muted)}
+  .checks button:hover{background:var(--card2);color:var(--text)}
+  .ok{margin:0;color:var(--ok);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="btn home" href="index.html" data-tip="Înapoi în joc||Mergi la meniul jocului. Harta rămâne în ciornă."><img id="logo" alt=""><span class="lbl">Meniu</span></a>
+  <span class="mtitle">HARTA LUMII</span>
+  <div class="vsep"></div>
+  <div class="grp">
+    <button class="btn" id="new" data-tip="Hartă nouă||Pornești de la o hartă goală, doar cu Startul. Ctrl+Z aduce înapoi harta de acum."><i data-px="plus"></i><span class="lbl">Nouă</span></button>
+    <button class="btn" id="game" data-tip="Harta jocului||Încarci harta de acum din joc, ca s-o schimbi. Ctrl+Z aduce înapoi harta ta."><i data-px="pin"></i><span class="lbl">Harta jocului</span></button>
+    <button class="btn" id="code" data-tip="Codul hărții||Îl trimiți cuiva sau încarci unul primit. Nivelurile tale de pe hartă intră și ele în cod."><i data-px="code"></i><span class="lbl">Cod</span></button>
+    <a class="btn" href="editor.html" data-tip="Editorul de niveluri||Faci un nivel, îl salvezi, apoi îl alegi aici pentru un punct de pe hartă."><i data-px="list"></i><span class="lbl">Editorul de niveluri</span></a>
+  </div>
+  <span class="sp"></span>
+  <div class="grp">
+    <button class="btn ico" id="undo" data-tip="Anulează|Ctrl+Z"><i data-px="undo"></i></button>
+    <button class="btn ico" id="redo" data-tip="Refă|Ctrl+Y"><i data-px="redo"></i></button>
+    <button class="btn ico" id="gridBtn" data-tip="Grila|G|Arată sau ascunde pătrățelele."><i data-px="grid"></i></button>
+    <button class="btn ico" id="helpBtn" data-tip="Scurtături și sfaturi|?"><i data-px="help"></i></button>
+  </div>
+  <div class="vsep"></div>
+  <div class="grp">
+    <label class="toggle" data-tip="Totul deschis||Când testezi, toate drumurile sunt deschise: și cele cu lacăt, și cele secrete. Așa ajungi repede oriunde."><input type="checkbox" id="all"><span class="lbl">Totul deschis</span></label>
+    <button class="btn primary" id="test" data-tip="Testează|T|Joci harta de la Start, cu vieți și checkpointuri. Progresul, penele și curcanii adevărați rămân neatinși."><i data-px="play"></i>Testează</button>
+  </div>
+</header>
+
+<div class="body">
+  <aside id="pal">
+    <section>
+      <h2>Unelte</h2>
+      <div class="modes" id="modes"></div>
+    </section>
+    <section>
+      <h2>Teren</h2>
+      <div class="els" id="ters"></div>
+    </section>
+    <section>
+      <h2>Puncte</h2>
+      <div class="els" id="pts"></div>
+    </section>
+    <section class="palette">
+      <h2>Clădiri</h2>
+      <div class="els" id="blds"></div>
+      <div class="cavebox">
+        <p class="hint">Copacii, tufele și pietrele cresc singure, potrivite terenului. <b>Cafeneaua</b> apare lângă Bonus, iar <b>restaurantul</b> lângă nivelul care se termină la el.</p>
+        <button class="btn wide" id="autoB" data-tip="Așază-le singur||Jocul pune clădirile potrivite fiecărei lumi, unde e loc. Le poți muta sau șterge după."><i data-px="house"></i>Așază clădirile singur</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="main">
+    <iframe id="frame" src="index.html?hartaed" title="Harta, în joc"></iframe>
+    <div class="mapbox" id="mapbox"><canvas id="map" aria-label="Toată harta: click ca să mergi acolo" data-tip="Toată harta||Click sau trage ca să mergi acolo."></canvas></div>
+    <div class="statusbar" id="statusbar"><span id="status">Se încarcă jocul…</span><span id="pos"></span></div>
+  </main>
+
+  <aside id="props" class="props" aria-label="Ce e ales și setările hărții">
+    <div id="propsEl"></div>
+    <div id="mapEl"><section>
+      <h2>Harta</h2>
+      <div class="opt" data-tip="Lungimea hărții||În pătrate. + adaugă 10 coloane la capăt, − le scoate."><span>Lungimea</span><span class="len"><button class="btn sq" data-w="-10" aria-label="Mai scurtă">−</button><b id="wv"></b><button class="btn sq" data-w="10" aria-label="Mai lungă">+</button></span></div>
+      <div class="opt" data-tip="Unde începe iarna||Coloana. Cu Shift, din 5 în 5. Linia punctată de pe hartă se poate și trage."><span>Iarna, de la</span><span class="len"><button class="btn sq" data-z="0" data-d="-1" aria-label="Mai la stânga">−</button><b id="z0"></b><button class="btn sq" data-z="0" data-d="1" aria-label="Mai la dreapta">+</button></span></div>
+      <div class="opt" data-tip="Unde începe deșertul||Coloana. Cu Shift, din 5 în 5. „fără”: harta se termină înainte."><span>Deșertul, de la</span><span class="len"><button class="btn sq" data-z="1" data-d="-1" aria-label="Mai la stânga">−</button><b id="z1"></b><button class="btn sq" data-z="1" data-d="1" aria-label="Mai la dreapta">+</button></span></div>
+      <button class="btn wide" id="renum" style="margin-top:12px" data-tip="Numerotează nivelurile||Etichetele 1-1, 1-2, 2-1… pe lumi, în ordinea drumului de la Start."><i data-px="num"></i>Numerotează nivelurile</button>
+    </section></div>
+  </aside>
+</div>
+
+<div class="modal" id="codeBox" hidden role="dialog" aria-modal="true" aria-labelledby="codeT">
+  <div class="box wide">
+    <div class="mhead"><h3 id="codeT">Codul hărții</h3><button class="btn" id="codeClose">Închide</button></div>
+    <p>Copiază codul și trimite-l. Cine îl lipește aici, la „Încarcă un cod”, primește harta, cu tot cu nivelurile tale de pe ea.</p>
+    <textarea id="codeOut" readonly rows="5" spellcheck="false"></textarea>
+    <div class="acts"><button class="btn primary" id="codeCopy"><i data-px="copy"></i>Copiază codul</button></div>
+    <h4>Încarcă un cod</h4>
+    <textarea id="codeIn" rows="4" spellcheck="false" placeholder="Lipește aici codul unei hărți (CURCANH1:)"></textarea>
+    <p class="err" id="codeErr" hidden>Codul nu e bun. Verifică să-l fi copiat tot, de la CURCANH1: până la capăt.</p>
+    <div class="acts"><button class="btn" id="codeLoad">Încarcă harta</button></div>
+  </div>
+</div>
+<div class="modal" id="helpBox" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="box wide">
+    <div class="mhead"><h3 id="helpT">Scurtături și sfaturi</h3><button class="btn" id="helpClose">Închide</button></div>
+    <dl class="keys">
+      <dt><kbd>V</kbd></dt><dd>Pointer: alegi și muți punctele, lacătele, clădirile și granițele</dd>
+      <dt><kbd>B</kbd> <kbd>N</kbd></dt><dd>Drum · drum secret</dd>
+      <dt><kbd>E</kbd></dt><dd>Gumă (click dreapta șterge cu orice unealtă)</dd>
+      <dt><kbd>F</kbd></dt><dd>Fără decor</dd>
+      <dt><kbd>R</kbd></dt><dd>Teren: iarbă, zăpadă, nisip, apă, gheață (ultima pensulă aleasă)</dd>
+      <dt><kbd>1</kbd>…<kbd>6</kbd></dt><dd>Start, Nivel, Bonus, Secret, Checkpoint, Lacăt</dd>
+      <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Mută harta (și rotița); cu <kbd>Shift</kbd> mai repede · <kbd>Home</kbd> <kbd>End</kbd> la capete</dd>
+      <dt><kbd>G</kbd></dt><dd>Arată sau ascunde grila</dd>
+      <dt><kbd>T</kbd></dt><dd>Testează / oprește testul</dd>
+      <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Anulează · <kbd>Ctrl</kbd> <kbd>Y</kbd> refă</dd>
+      <dt><kbd>Delete</kbd></dt><dd>Șterge ce e ales · <kbd>Esc</kbd> îl lasă</dd>
+    </dl>
+    <h4>Sfaturi</h4>
+    <p class="hint">Fiecare drum leagă <b>două puncte</b>. Unde drumul se desparte în mai multe, pune un punct (un nivel sau un checkpoint). Drumurile care nu duc nicăieri se fac <b>roșii</b>. Un drum se deschide când treci de unul din punctele de la capete; <b>drumul secret</b>, doar după ieșirea secretă din nivelul de la capătul lui. <b>Lacătul</b> stă pe drumul dintre două puncte. Lacurile și râurile le pictezi cu <b>Apă</b>: unde trece un drum peste apă se face pod, iar un punct pus pe apă stă pe o insulă. Sus e bara jocului, iar rândurile de jos se văd doar pe ecranele mari: nu pune puncte acolo. Harta se ține minte singură, în browser; ca s-o păstrezi sau s-o trimiți, folosește <b>Cod</b>.</p>
+  </div>
+</div>
+<div id="tip" hidden role="tooltip"></div>
+<script src="js/cont/firebase-config.js"></script>
+<script src="js/cont/sincronizare.js"></script>
+<script src="js/editor/format.js"></script>
+<script src="js/editor/iconite.js"></script>
+<script src="js/harta/date.js"></script>
+<script src="js/harta/editor-harta.js"></script>
+</body>
+</html>

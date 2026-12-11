@@ -137,6 +137,18 @@ Deschide `editor.html`. Jocul stă în mijloc, nemișcat, iar tu desenezi pe el:
 - Marginile, colțurile și iarba terenului se fac singure, ca în nivelurile din joc. La fermă, o apă lată de 8+ pătrate primește singură rațe și pești.
 - Harta de jos arată tot nivelul; click pe ea ca să mergi acolo. Ce desenezi se ține minte în browser până data viitoare.
 
+## Editorul hărții lumii
+
+Deschide `harta.html` (sau „Harta lumii” din editorul de niveluri). Harta e în mijloc, văzută de sus:
+
+- **Uneltele:** pointer (V: alegi și tragi puncte, lacăte, clădiri și granițele dintre lumi), drum (B), drum secret (N), gumă (E), fără decor (F). Click dreapta șterge. Săgețile sau rotița mută harta; harta mică de jos arată tot.
+- **Punctele (1–6):** Start, nivel, bonus, secret, checkpoint, lacăt (pe drum; cere un număr de pene). La un punct ales, în dreapta îi alegi tipul, eticheta și nivelul: din joc sau din „Nivelurile mele”.
+- **Terenul (R):** pensule de iarbă, zăpadă, nisip, apă și gheață (1×1 până la 5×5), plus „Ca lumea”, care pune la loc pământul lumii. Faci un petic de iarbă în deșert, lacuri și râuri: malul se face singur, un drum peste apă devine pod, iar un punct pus pe apă stă pe o insulă. Click dreapta șterge terenul pictat.
+- **Clădirile:** le pui de mână; „Așază clădirile singur” le pune jocul, apoi le poți muta. Decorul mic (copaci, flori, pietre) se pune singur.
+- **Harta:** lungimea, unde încep iarna și deșertul, „Numerotează nivelurile”. Lista de verificări arată ce nu merge (punct fără nivel, drum rupt, punct la care nu se ajunge); click pe o problemă te duce la ea.
+- **Testează (T)** pornește harta de la Start, în același ecran; „Totul deschis” deschide toate drumurile. ESC te întoarce la desenat.
+- **Cod:** un text care începe cu `CURCANH1:`, cu harta și nivelurile tale de pe ea. Ciorna se ține minte doar în browser (`curcan_harta_ed`), nu în cont.
+
 ## Tehnic
 
 Jocul nu are biblioteci externe și nu are nevoie de server: `index.html` încarcă fișierele din `js/` cu `<script>` obișnuite, deci merge și deschis direct din folder (dublu-click).
@@ -150,7 +162,9 @@ Jocul nu are biblioteci externe și nu are nevoie de server: `index.html` încar
 ```
 index.html                 pagina și lista de scripturi (ordinea lor contează)
 editor.html                editorul de niveluri (jocul e într-un iframe, cu ?edit)
+harta.html                 editorul hărții lumii (jocul e într-un iframe, cu ?hartaed)
 css/style.css              stilurile paginii
+css/editor.css             stilurile celor două editoare
 js/
   baza/                    setup (ecranul, utilitare), fontul pixel, sprite-uri din text, input
   sunet/                   efectele sonore și muzica
@@ -176,7 +190,8 @@ js/
   joc/                     starea jocului, fizica, pornirea nivelului, update, meniul, dialogul, achievements
   desen/                   ordinea desenării: fundal, lume, HUD, ecrane, render
   editor/                  editorul: formatul nivelului, partea din joc, panoul din editor.html
-  harta/                   harta lumii văzută de sus: datele, logica (drumuri, lacăte, checkpoint), desenul
+  harta/                   harta lumii văzută de sus: datele, logica (drumuri, lacăte, checkpoint), desenul,
+                           editorul ei (mod-harta.js în joc, editor-harta.js în harta.html)
   main.js                  bucla principală (ultimul script)
 ```
 

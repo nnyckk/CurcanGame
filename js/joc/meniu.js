@@ -22,7 +22,7 @@ function volClick(e,i,drag){const b=menuRects()[i],r=cv.getBoundingClientRect(),
   if(x<x0-6&&!drag){volStep(b.it,1,true);return;}b.it.slider.set(Math.max(0,Math.min(VOL_STEPS,Math.round((x-x0)/VOL_SEG))));saveSettings();applyAudio();}
 const VOL_SEG=6,VOL_W=VOL_STEPS*VOL_SEG;
 // Meniul e deschis: pe ecranul de titlu sau pe pauză, în timpul jocului
-const menuOn=()=>G.state==='title'||(G.state==='play'&&G.paused&&!TEST);
+const menuOn=()=>G.state==='title'||(G.state==='play'&&G.paused&&(!TEST||G.mapRun));   // harta din editor: cu meniul de pauză
 function pauseOpen(){G.paused=true;sfx.pause();applyAudio();openMenu(G.race?'rpause':'pause');}   // în cursă: jocul merge mai departe
 function pauseClose(){G.paused=false;sfx.pause();applyAudio();}
 function toMainMenu(){if(G.custRun){custBack();return;}G.paused=false;applyAudio();G.state='title';stopSong();playSong('title');openMenu('main');}

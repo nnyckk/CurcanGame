@@ -246,7 +246,7 @@ function drawIntro(){
   // „NIVELUL n” și numele nivelului
   const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':'NIVELUL '+levelLabel(G.level),pw=[...lbl].length*6+13;
   uiBox(Math.round(W/2-pw/2),12+dy,pw,15);txt(lbl,W/2,16+dy,'#ffffff',1,'c',null);
-  {const nm=own?custName():th.name;txtCute(nm,W/2,own&&[...nm].length>12?46+dy:40+dy,own&&[...nm].length>12?2:3,'#e8323e','#000000');}
+  {const nm=own?custName():def.name||th.name,sm=(own||!!def.name)&&[...nm].length>12;txtCute(nm,W/2,sm?46+dy:40+dy,sm?2:3,'#e8323e','#000000');}
   if(!own&&G.mapRun)mapIntroInfo(92+dy);   // harta: lumea și penele nivelului
   else if(!own){
   // Drumul spre MESOPOTAMIA: un nod pentru fiecare nivel

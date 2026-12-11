@@ -134,7 +134,7 @@ function updateDying(){
     if(G.stateT>30){player.vy+=0.35;player.y+=player.vy;}
   }
   if(G.race&&G.stateT>=RACE_RESPAWN){raceRespawn();return;}   // cursa: reapari la steag, lumea rămâne cum e
-  if(G.stateT>=160){if(TEST){startLevel();return;}G.lives--;if(G.mapRun)mapLifeLost();
+  if(G.stateT>=160){if(TEST&&!G.mapRun){startLevel();return;}G.lives--;if(G.mapRun)mapLifeLost();
     if(G.lives<=0){G.state='gameover';G.stateT=0;playSong('gameover');saveHi();}
     else toIntro(false);}
 }
@@ -173,7 +173,7 @@ function updateWin(){
   updateFx();
   if(G.stateT>120&&startPressed()){
     if(EDIT){edStop();return;}   // editorul: înapoi la desenat
-    if(TEST){G.cp=null;startLevel();return;}   // în modul de test nu există meniu
+    if(TEST&&!G.mapRun){G.cp=null;startLevel();return;}   // în modul de test nu există meniu
     if(!own&&secretEndOK()){taleStart(TALE_END);return;}   // finalul secret
     if(G.mapRun){mapBack();return;}
     G.state='title';stopSong();playSong('title');}
@@ -182,20 +182,21 @@ function toggleMusic(){G.music=!G.music;if(G.music&&!G.musVol)G.musVol=VOL_DEF;s
 function update(){
   G.t++;
   if(pressed.KeyM)toggleMusic();
-  if(TEST&&pressed.KeyR&&G.state!=='edit')testReset();
+  if(TEST&&!G.mapRun&&pressed.KeyR&&G.state!=='edit'&&G.state!=='mapEd')testReset();
   switch(G.state){
     case 'edit':edUpdate();break;   // editorul de niveluri
     case 'title':cam.x+=0.6;bookTrStep();if(AC&&!seq.song)playSong('title');break;
     // Ecranul de dinaintea nivelului stă până apeși ENTER / SPACE
     case 'tale':updateTale();break;   // povestea de la început
     case 'map':updateMap();break;   // harta lumii
+    case 'mapEd':hedUpdate();break;   // editorul de hartă
     case 'intro':G.stateT++;
       {const n=Math.floor(introTipN()),len=[...(G.tip||'')].length;if(n>0&&n<len&&G.stateT%3===0)sfx.talk();}   // Moș Curcan vorbește
       if(G.mapRun&&pressed.Escape){mapBack();break;}   // ESC: înapoi pe hartă
       if(G.stateT>40&&startPressed())startLevel();break;
     case 'play':
       if(raceWaiting()){updateFx();break;}   // cursa: 3, 2, 1
-      if(pressed.KeyP||pressed.Escape){if(TEST){G.paused=!G.paused;sfx.pause();applyAudio();}else if(G.paused)pauseClose();else pauseOpen();}
+      if(pressed.KeyP||pressed.Escape){if(TEST&&!G.mapRun){G.paused=!G.paused;sfx.pause();applyAudio();}else if(G.paused)pauseClose();else pauseOpen();}
       // G.stepOnce: pe pauză, jocul avansează un singur cadru
       if(!G.paused||G.stepOnce||G.race){G.stepOnce=false;updatePlay();}break;
     case 'dying':updateDying();updateFx();break;
@@ -210,4 +211,5 @@ function update(){
   for(const k in pressed)delete pressed[k];
   if(TOUCH_UI)TOUCH_UI.classList.toggle('door',G.state==='play'&&(!!cafeAction()||cageNear()||captNear()||restAtDoor()));
   if(EDIT)edSendView();
+  if(MAP_ED)hedSendView();
 }

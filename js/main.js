@@ -32,5 +32,6 @@ function frame(now){
 }
 achRetro();   // achievements pentru ce ai făcut
 if(EDIT){G.god=true;edShow(edNewLevel());}   // editorul: pânza goală, până vine nivelul
+else if(MAP_ED)hedInit();   // editorul de hartă
 else playSong('title');
 requestAnimationFrame(frame);

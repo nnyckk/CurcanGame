@@ -13,6 +13,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
     case 'title':drawTitle();break;
     case 'tale':drawTale();break;
     case 'map':mapDraw();break;   // harta lumii
+    case 'mapEd':hedDraw();break;   // editorul de hartă
     case 'intro':drawIntro();break;
     case 'edit':drawWorld();drawEditOverlay();break;   // editorul de niveluri
     case 'gameover':
@@ -37,13 +38,13 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
         txt('SCOR FINAL '+pad(G.score,6)+'   '+(G.score>=G.hi?'RECORD NOU!':'RECORD '+pad(G.hi,6)),W/2,199+CROP,'#9fe8ff',1,'c',null);
         if(G.stateT>120&&(G.t>>5)%2===0)txt('ENTER - JOACĂ DIN NOU',W/2,211+CROP,'#7fff7f',1,'c',null);}
       // În modul de test, pauza e doar o etichetă sus
-      if(G.state==='play'&&G.paused){if(TEST)txt('PAUZĂ',W/2,20,'#ffd23f',1,'c','#000');
+      if(G.state==='play'&&G.paused){if(TEST&&!G.mapRun)txt('PAUZĂ',W/2,20,'#ffd23f',1,'c','#000');
         else drawPauseMenu();}
   }
   if(!G.music)drawMusicOff();
   if(G.state==='title')bookTrDraw();   // trecerea spre carte
   drawAchToast();   // „ACHIEVEMENT!” deblocat
-  if(G.state!=='title'&&G.state!=='map'&&cv.style.cursor)cv.style.cursor='';
+  if(G.state!=='title'&&G.state!=='map'&&G.state!=='mapEd'&&cv.style.cursor)cv.style.cursor='';
   // Versiunea din spațiul negru apare doar în meniul principal
   const showInfo=INFO.out&&G.state==='title'&&G.menu==='main';
   if(showInfo!==INFO.shown){INFO.shown=showInfo;INFO.V.style.display=showInfo?'block':'none';

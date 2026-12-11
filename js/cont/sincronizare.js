@@ -7,7 +7,7 @@ const SYNC_LISTS={curcan_niveluri:'niveluri',curcan_povesti:'povesti'};   // câ
 const GUEST_KEY='curcan_oaspete',RELOAD_KEY='curcan_cont_rel',PEND_KEY='curcan_cont_pend',SYNC_T=3000,SYNC_RETRY=15000;
 const FB_URL='https://www.gstatic.com/firebasejs/10.12.2/';
 // full: jocul; push: editorul (doar urcă); off: jocul din editor
-const CLOUD_MODE=/[?&]edit\b/.test(location.search)?'off':/editor\.html$/.test(location.pathname)?'push':'full';
+const CLOUD_MODE=/[?&](edit|hartaed)\b/.test(location.search)?'off':/(editor|harta)\.html$/.test(location.pathname)?'push':'full';
 // state: off (nelogat) | busy (se salvează) | idle (salvat) | offline
 const CLOUD={on:!!FIREBASE_CFG&&CLOUD_MODE!=='off',ready:false,user:null,name:'',email:'',state:'off',dirty:new Set(),timer:0,
   auth:null,db:null,quiet:false,loading:false,registering:false,subs:[]};
