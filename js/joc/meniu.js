@@ -52,7 +52,7 @@ const MENU={
     {label:'CONTINUĂ',act:()=>pauseClose()},
     {label:'REIA NIVELUL',act:()=>{G.cp=null;startLevel();}},
     {label:'SETĂRI',sub:true,act:()=>openMenu('settings')},
-    {label:'IEȘI LA MENIU',act:()=>toMainMenu()}],
+    {get label(){return G.mapRun?'ÎNAPOI PE HARTĂ':'IEȘI LA MENIU';},act:()=>G.mapRun?mapBack():toMainMenu()}],   // povestea: nivelul nu se socotește, viețile rămân
   controls:[
     {label:'ÎNAPOI',act:()=>menuBack()}],
   pene:[
@@ -179,7 +179,7 @@ function playCustom(s){
   let L=null;try{L=edNorm(s.L);}catch(e){}if(!L)return;
   G.story=null;CUSTOM.bonus=false;
   G.stash=null;G.secretLv=-1;G.secretNow=null;  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
-  G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;
+  G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;G.mapRun=false;
   edUse(L);G.level=CUSTOM_IX;G.custRun=true;G.custId=s.id;stopSong();toIntro(true);
 }
 // Gata (terminat sau fără vieți): înapoi în listă, pe nivelul jucat
@@ -200,7 +200,7 @@ function playStory(s){
 }
 // De la primul nivel: 3 vieți, scor zero (și după ce pierzi toate viețile)
 function storyRestart(){
-  G.stash=null;G.secretLv=-1;G.secretNow=null;  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.tip=null;G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;
+  G.stash=null;G.secretLv=-1;G.secretNow=null;  G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.tip=null;G.fullRun=false;G.runDeaths=0;G.god=false;G.cageRun=false;G.mapRun=false;
   stopSong();storyLevel(0);
 }
 function storyLevel(i){

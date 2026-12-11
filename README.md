@@ -176,6 +176,7 @@ js/
   joc/                     starea jocului, fizica, pornirea nivelului, update, meniul, dialogul, achievements
   desen/                   ordinea desenării: fundal, lume, HUD, ecrane, render
   editor/                  editorul: formatul nivelului, partea din joc, panoul din editor.html
+  harta/                   harta lumii văzută de sus: datele, logica (drumuri, lacăte, checkpoint), desenul
   main.js                  bucla principală (ultimul script)
 ```
 

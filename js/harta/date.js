@@ -18,8 +18,11 @@ const HARTA_START=(()=>{const w=76,g=Array.from({length:MAP_ROWS},()=>Array(w).f
       {id:'n4',x:25,y:4,t:'lvl',label:'1-4',lvl:'pestera'},
       {id:'n5',x:30,y:8,t:'lvl',label:'1-5',lvl:'lac'},
       {id:'b1',x:37,y:10,t:'bonus',lvl:'bonus'},
+      {id:'cp2',x:38,y:3,t:'cp'},
       {id:'n6',x:43,y:3,t:'lvl',label:'2-1',lvl:'padure'},
       {id:'n7',x:52,y:7,t:'lvl',label:'2-2',lvl:'iarna'}],
     locks:[{x:33,y:8,n:6}]};
 })();
 let HARTA=HARTA_START;
+// Eticheta nivelului pe hartă (1-3)
+const mapLabel=id=>{const n=HARTA.nodes.find(n=>n.lvl===id&&n.label);return n?n.label:null;};

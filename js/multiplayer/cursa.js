@@ -18,7 +18,7 @@ function raceBegin(id,start){
   G.race={start,fin:0,stun:0,stunK:'',push:0,prog:0,ended:false,lastN:9,mos:JSON.stringify(MOS)};
   G.story=null;G.custRun=false;G.stash=null;G.secretLv=-1;G.secretNow=null;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;
   G.lives=3;G.score=0;G.coins=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
-  G.fullRun=false;G.runDeaths=0;G.god=false;G.paused=false;G.level=i;
+  G.fullRun=false;G.runDeaths=0;G.god=false;G.paused=false;G.mapRun=false;G.level=i;
   mpFeathers=[];stopSong();startLevel();worldStart();
 }
 // În cursă: fără pene de aur, colivie și cafenea

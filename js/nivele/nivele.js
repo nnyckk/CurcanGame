@@ -60,7 +60,9 @@ function deepRows(m){const u=m.underDef,r=edDeepRow(m.grid[ROWS-1]);
   for(let y=ROWS;y<ROWS+ED_DEEP;y++)m.grid[y]=[...r].map((c,x)=>u&&y>ROWS&&x>=u.a&&x<u.a+u.w?'D':c);}
 // Numărul nivelului i, cum îl vede jucătorul
 const levelNum=i=>LEVELS.slice(0,i+1).filter(d=>!d.bonus&&!d.arena).length;
-const levelTag=i=>LEVELS[i].bonus?'BONUS':String(levelNum(i));
+// Eticheta de pe hartă (1-3), altfel numărul
+const levelLabel=i=>(typeof mapLabel==='function'&&mapLabel(LEVELS[i].id))||String(levelNum(i));
+const levelTag=i=>LEVELS[i].bonus?'BONUS':levelLabel(i);
 const LEVELS=[];   // Nivelurile se adaugă din nivele/*/harta.js
 // id = numele sub care se salvează penele de aur găsite
 // Nivel făcut în editor (date strânse), pus în povestea principală

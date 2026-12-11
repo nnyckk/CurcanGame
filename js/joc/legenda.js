@@ -36,7 +36,7 @@ function bookPage(side){
     for(let j=0;j<n;j++){const got=lv?goldSaved(lv.id,j):side.open;
       if(got)g.drawImage(GOLD_PANA,x0+j*12,12);else{g.globalAlpha=0.3;g.drawImage(GOLD_PANA_DIM,x0+j*12,12);g.globalAlpha=1;}}
     g.fillStyle=side.open?'#c8a060':'#e0d0ac';g.fillRect(x0-28,19,22,1);g.fillRect(x0+n*12+1,19,22,1);
-    T(lv?'NIVELUL '+levelNum(side.i):'ULTIMA PAGINĂ',32,side.open?BK_RED:'#9a7e5a');
+    T(lv?'NIVELUL '+levelLabel(side.i):'ULTIMA PAGINĂ',32,side.open?BK_RED:'#9a7e5a');
     if(side.open&&!full){const rows=bookRows(side.text),y0=bookY0(rows.length),o=ctx;ctx=g;try{rows.forEach((l,j)=>tinyTxt(l,BK_PAD,y0+j*BK_LH,BK_INK));}finally{ctx=o;}   // mărunt, aliniat la stânga
       if(side.end)T('SFÂRȘIT',PH-34,BK_RED);
       if(side.end&&sigOn()&&!ink){const [sx,sy]=sigPos(side);ctx=g;try{tinyTxt(LEG_SIG,sx,sy,BK_INK);}finally{ctx=o;}}}   // semnătura

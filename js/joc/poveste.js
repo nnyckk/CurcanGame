@@ -19,13 +19,13 @@ for(const f of TALE.concat(TALE_END)){f.pic=new Image();f.pic.src=f.img;}
 const TALE_SPEED=0.5,TALE_FADE=30,TALE_ZOOM=0.0025/60,TALE_BAND=1045/1440;   // zoom: foarte încet; BAND: unde se termină poza în imagine
 const taleSet=()=>G.taleSet||TALE;
 function taleStart(set=TALE){G.state='tale';G.stateT=0;G.taleI=0;G.taleN=0;G.taleOut=0;G.taleSet=set;playSong('tale');}
-function taleEnd(){if(taleSet()===TALE_END){secretEndDone();return;}toIntro(true);stopSong();}
+function taleEnd(){if(taleSet()===TALE_END){secretEndDone();return;}mapOpen();}
 // Final secret: toate penele și toți curcanii
 const secretEndOK=()=>goldOK()&&cageOK();
 function secretEndDone(){G.taleSet=null;
   if(!MOS.secretEnd){G.goldSkin=true;if(!ALL_OPEN)saveSettings();}   // prima dată: curcanul se face de aur (se scoate din carte)
   if(!ALL_OPEN){MOS.secretEnd=1;mosSave();}   // ?toate: nu salvează
-  achUnlock('adevar');G.state='title';stopSong();playSong('title');}
+  achUnlock('adevar');if(G.mapRun){mapBack();return;}G.state='title';stopSong();playSong('title');}
 function updateTale(){
   const T=taleSet();G.stateT++;const len=[...T[G.taleI].text].length,prev=Math.floor(G.taleN);
   if(G.taleOut>0){if(--G.taleOut===0){if(++G.taleI>=T.length){taleEnd();return;}G.taleN=0;G.stateT=0;}return;}   // trecerea prin negru

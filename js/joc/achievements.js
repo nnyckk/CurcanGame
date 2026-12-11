@@ -9,7 +9,7 @@ const ACH=[
   {id:'ziua',name:'ZIUA CURCANULUI',desc:'ÎL ÎNVINGI PE FERMIERUL-ȘEF FĂRĂ SĂ FII LOVIT.'},
   {id:'combo',name:'COMBO DE CURCAN',desc:'SARI ÎN CAP LA 4 DUȘMANI LA RÂND, FĂRĂ SĂ ATINGI SOLUL.'},
   {id:'fulger',name:'FULGER',desc:'TERMINI UN NIVEL CU CEL PUȚIN 200 DE SECUNDE RĂMASE.'},
-  {id:'nemuritor',name:'NEMURITOR',desc:'TERMINI TOT JOCUL FĂRĂ SĂ PIERZI NICIO VIAȚĂ.'},
+  {id:'nemuritor',name:'NEMURITOR',desc:'TERMINI O LUME ÎNTREAGĂ FĂRĂ SĂ PIERZI NICIO VIAȚĂ.'},
   {id:'umbra',name:'UMBRĂ ÎN NOAPTE',desc:'TERMINI ORA DE CULCARE FĂRĂ SĂ TE VADĂ VREUN FERMIER.'},
   {id:'piroman',name:'PIROMAN',desc:'DOBORI 100 DE DUȘMANI CU PENELE DE FOC.'},
   {id:'zapada',name:'OM DE ZĂPADĂ',desc:'ÎNGHEȚI 50 DE DUȘMANI CU PENELE DE GHEAȚĂ.'},

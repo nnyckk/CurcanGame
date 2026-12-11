@@ -6,10 +6,7 @@ const GAME_VERSION='1.6.7';
 // Editorul de niveluri: jocul din editor.html (merge ca modul de test)
 const EDIT=/[?&]edit\b/.test(location.search);
 // ?boss: JOACĂ duce direct la boss, mare și cu foc
-const BOSS_GO=/[?&]boss\b/.test(location.search);
-// ?harta: POVESTE deschide harta lumii (probă)
-const HARTA_GO=/[?&]harta\b/.test(location.search);
-// Testul din editor: fără cronometru, vieți infinite, salvări separate
+const BOSS_GO=/[?&]boss\b/.test(location.search);// Testul din editor: fără cronometru, vieți infinite, salvări separate
 const TEST=EDIT;
 // W: lățimea zonei de joc (variabilă); K: mărirea la care se desenează în buf; KV: mărirea de pe ecran (poate fi x,5); CROP: cât e în plus jos
 let W=400,K=1,KV=1,OXV=0,OYV=0,VH=224,CROP=0,buf=null,bufCtx=null,VG={k:1,kv:1,w:400,vh:224};

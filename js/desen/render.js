@@ -20,7 +20,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
       txt('JOC TERMINAT',W/2,60,'#ff4a5a',3,'c','#4a0a10');
       ctx.drawImage(tkBig().OVER,W/2-10,100);
       txt('SCOR '+pad(G.score,6),W/2,132,'#fff',1,'c',null);txt(G.story?G.story.name:G.custRun?custName():'RECORD '+pad(G.hi,6),W/2,146,'#ffd23f',1,'c',null);
-      if(G.stateT>90&&(G.t>>5)%2===0)txt(G.story?'ENTER - DE LA PRIMUL NIVEL':G.custRun?'ENTER - ÎNAPOI LA NIVELURI':'ENTER - ÎNCEARCĂ DIN NOU',W/2,176,'#9fe8ff',1,'c',null);
+      if(G.stateT>90&&(G.t>>5)%2===0)txt(G.story?'ENTER - DE LA PRIMUL NIVEL':G.custRun?'ENTER - ÎNAPOI LA NIVELURI':G.mapRun?'ENTER - ÎNAPOI LA CHECKPOINT':'ENTER - ÎNCEARCĂ DIN NOU',W/2,176,'#9fe8ff',1,'c',null);
       break;
     default:
       drawWorld();ctx.setTransform(K,0,0,K,0,0);drawHUD();ctx.setTransform(K,0,0,K,0,0);
@@ -43,7 +43,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
   if(!G.music)drawMusicOff();
   if(G.state==='title')bookTrDraw();   // trecerea spre carte
   drawAchToast();   // „ACHIEVEMENT!” deblocat
-  if(G.state!=='title'&&cv.style.cursor)cv.style.cursor='';
+  if(G.state!=='title'&&G.state!=='map'&&cv.style.cursor)cv.style.cursor='';
   // Versiunea din spațiul negru apare doar în meniul principal
   const showInfo=INFO.out&&G.state==='title'&&G.menu==='main';
   if(showInfo!==INFO.shown){INFO.shown=showInfo;INFO.V.style.display=showInfo?'block':'none';

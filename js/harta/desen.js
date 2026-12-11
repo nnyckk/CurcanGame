@@ -145,24 +145,33 @@ function mapPondDraw(g,p){const {cx,cy,rx,ry}=p;
   for(let i=0;i<4;i++){const x=cx-rx-1+i*2,y=cy+ry-6+(i%2);g.fillStyle='#3a8a28';g.fillRect(x,y,1,6);g.fillStyle='#6e3c18';g.fillRect(x,y-2,1,3);}
 }
 // ===== Drumurile: deschise, nedeschise, secrete =====
+// O fâșie de drum, colorată pe zone, la 4 px
+function mapStrip(g,x,y,hz,a,b,half,key){for(let t=a;t<b;t+=4){const n=Math.min(4,b-t);
+  g.fillStyle=MAP_PAL[hz?mapZone(x+t+n/2,y):mapZone(x,y+t+n/2)][key];if(hz)g.fillRect(x+t,y-half,n,half*2);else g.fillRect(x-half,y+t,half*2,n);}}
+// Bucățile unui drum, de la capătul a, până la upto px
+function mapSegs(l,upto,f){for(let i=0;i+1<l.cells.length;i++){const s=i*TS;if(s>=upto)break;
+  const [x0,y0]=l.cells[i],[x1,y1]=l.cells[i+1],n=Math.min(TS,upto-s),fw=x1>x0||y1>y0;
+  f(Math.min(x0,x1)*TS+8,Math.min(y0,y1)*TS+8,x0!==x1,fw?0:TS-n,fw?n:TS);}}
+// Marginea: plină, sau punctată la drumul secret
+function mapEdgePass(g,l,upto){mapSegs(l,upto,(x,y,hz,a,b)=>{if(!l.secret){mapStrip(g,x,y,hz,a-4,b+4,4,'edge');return;}
+  for(let i=a-4;i<=b+4;i+=3){const px=hz?x+i:x,py=hz?y:y+i;g.fillStyle=MAP_PAL[mapZone(px,py)].edge;
+    if(hz){g.fillRect(px,y-4,1,1);g.fillRect(px,y+3,1,1);}else{g.fillRect(x-4,py,1,1);g.fillRect(x+3,py,1,1);}}});}
+const mapFillPass=(g,l,upto)=>mapSegs(l,upto,(x,y,hz,a,b)=>mapStrip(g,x,y,hz,a-3,b+3,3,'road'));
+// Un drum care crește (animația)
+function mapRoadGrow(g,l,upto){mapEdgePass(g,l,upto);mapFillPass(g,l,upto);}
 function mapRoads(g){
   const m=G.map,seen=new Set(),open=[],shut=[],vis=new Set();
-  for(const l of MAP.links){const key=[l.cells[1].join(),l.cells[l.cells.length-2].join()].sort().join('|');if(seen.has(key))continue;seen.add(key);
-    if(m.open.has(l))open.push(l);else if(!l.secret)shut.push(l);else continue;
+  for(const l of MAP.links){const key=mapKey(l);if(seen.has(key))continue;seen.add(key);
+    if(m.open.has(l)&&!m.hide.has(key))open.push(l);else if(!l.secret)shut.push(l);else continue;
     for(const c of l.cells)vis.add(c.join());}
-  const R=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,w,hh);};
-  const segs=(l,f)=>{for(let i=0;i+1<l.cells.length;i++){const [x0,y0]=l.cells[i],[x1,y1]=l.cells[i+1];f(Math.min(x0,x1)*TS+8,Math.min(y0,y1)*TS+8,x0!==x1);}};
-  // O fâșie de drum, colorată pe zone, la 4 px
-  const strip=(x,y,hz,a,b,half,key)=>{for(let t=a;t<b;t+=4){const n=Math.min(4,b-t);
-    if(hz)R(x+t,y-half,n,half*2,MAP_PAL[mapZone(x+t+n/2,y)][key]);else R(x-half,y+t,half*2,n,MAP_PAL[mapZone(x,y+t+n/2)][key]);}};
   // Nedeschise: doar puncte pe mijloc
-  g.globalAlpha=0.55;for(const l of shut)segs(l,(x,y,hz)=>{for(let i=0;i<16;i+=4){const px=hz?x+i:x,py=hz?y:y+i;R(px-1,py-1,2,2,MAP_PAL[mapZone(px,py)].edge);}});g.globalAlpha=1;
-  // Deschise: marginea (punctată la cele secrete), apoi drumul
-  for(const l of open)segs(l,(x,y,hz)=>{if(!l.secret){strip(x,y,hz,-4,20,4,'edge');return;}
-    for(let i=-4;i<=20;i+=3){const px=hz?x+i:x,py=hz?y:y+i,C=MAP_PAL[mapZone(px,py)].edge;if(hz){R(px,y-4,1,1,C);R(px,y+3,1,1,C);}else{R(x-4,py,1,1,C);R(x+3,py,1,1,C);}}});
-  for(const l of open)segs(l,(x,y,hz)=>strip(x,y,hz,-3,19,3,'road'));
-  for(const l of open)for(const [cx,cy] of l.cells){const hs=vhash(cx,cy+333),x=cx*TS+8,y=cy*TS+8,C=MAP_PAL[mapZone(x,y)];
-    R(x-2+hs%5,y-2+(hs>>>4)%5,1,1,C.peb);if(hs%3===0)R(x-2+(hs>>>8)%5,y-2+(hs>>>12)%5,2,1,C.peb);}
+  g.globalAlpha=0.55;
+  for(const l of shut)mapSegs(l,1e9,(x,y,hz)=>{for(let i=0;i<16;i+=4){const px=hz?x+i:x,py=hz?y:y+i;g.fillStyle=MAP_PAL[mapZone(px,py)].edge;g.fillRect(px-1,py-1,2,2);}});
+  g.globalAlpha=1;
+  for(const l of open)mapEdgePass(g,l,1e9);
+  for(const l of open)mapFillPass(g,l,1e9);
+  for(const l of open)for(const [cx,cy] of l.cells){const hs=vhash(cx,cy+333),x=cx*TS+8,y=cy*TS+8;g.fillStyle=MAP_PAL[mapZone(x,y)].peb;
+    g.fillRect(x-2+hs%5,y-2+(hs>>>4)%5,1,1);if(hs%3===0)g.fillRect(x-2+(hs>>>8)%5,y-2+(hs>>>12)%5,2,1);}
   return vis;
 }
 // Podurile peste râu, unde trece un drum care se vede
@@ -337,20 +346,28 @@ function mapFlag(x,y,on){ctx.globalAlpha=0.25;mapEll(ctx,x+1,y+3,5,2,'#000');ctx
   mapEll(ctx,x,y+1,5,3,'#5a5448');mapEll(ctx,x,y,5,2,'#8a8478');
   ctx.fillStyle='#cfd3dc';ctx.fillRect(x-1,y-15,2,16);ctx.fillStyle='#ffd23f';ctx.fillRect(x-2,y-17,4,3);
   for(let i=0;i<9;i++){const o=on?Math.round(Math.sin(G.t*0.2-i*0.6)):0;ctx.fillStyle=on?(i<1?'#c08010':'#ffcf40'):'#8a8a9a';ctx.fillRect(x+1+i,y-14+o,1,7-Math.floor(i/4));}}
-// Lacătul auriu și câte pene îi trebuie
-function mapLock(k){const x=k.x*TS+8,y=k.y*TS+8,R=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,w,hh);};
-  ctx.globalAlpha=0.25;mapEll(ctx,x+1,y+5,5,2,'#000');ctx.globalAlpha=1;
+// Lacătul auriu și câte pene îi trebuie; dx, dy, a: când tremură sau sare
+function mapLock(k,dx=0,dy=0,a=1){const x=k.x*TS+8+dx,y=k.y*TS+8+dy,R=(p,q,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(x+p,y+q,w,hh);};
+  ctx.globalAlpha=0.25*a;mapEll(ctx,k.x*TS+9,k.y*TS+13,5,2,'#000');ctx.globalAlpha=a;
   R(-3,-7,7,1,'#7a4a08');R(-3,-6,1,3,'#7a4a08');R(3,-6,1,3,'#7a4a08');R(-2,-6,5,1,'#c08010');   // toarta
   R(-5,-3,11,8,'#7a4a08');R(-4,-2,9,6,'#ffd23f');R(-4,3,9,1,'#e0a020');R(-4,-2,9,1,'#fff3b0');
-  R(-1,-1,3,2,'#5a3008');R(0,1,1,2,'#5a3008');
-  const t=String(k.n),w=tinyW(t)+14,bx=x-(w>>1);uiBox(bx,y-23,w,12);drawGoldMini(bx+3,y-21,'got');tinyTxt(t,bx+10,y-19,'#ffd23f');}
-function mapNodes(m){const P=MAPC.plan,locks=new Set();
-  for(const l of MAP.links)if(l.lock&&!l.secret&&!m.open.has(l)&&!locks.has(l.lock)){locks.add(l.lock);mapLock(l.lock);}
+  R(-1,-1,3,2,'#5a3008');R(0,1,1,2,'#5a3008');ctx.globalAlpha=1;
+  if(dy)return;const t=String(k.n),w=tinyW(t)+14,bx=x-(w>>1);uiBox(bx,y-23,w,12);drawGoldMini(bx+3,y-21,'got');tinyTxt(t,bx+10,y-19,'#ffd23f');}
+// Lacătul care se deschide: tremură, sare și dispare, cu sclipiri
+function mapLockFx(k,t){
+  if(t<24){mapLock(k,(t>>1)%2?1:-1);return;}
+  const u=(t-24)/36,x=k.x*TS+8,y=k.y*TS+8;mapLock(k,0,-Math.round(Math.sin(Math.min(1,u*1.4)*Math.PI*0.5)*16),Math.max(0,1-u*1.3));
+  for(let i=0;i<6;i++){const a=i/6*TAU+u*2,r=6+u*16,sx=Math.round(x+Math.cos(a)*r),sy=Math.round(y-6+Math.sin(a)*r*0.7);
+    ctx.fillStyle=i%2?'#fff3b0':'#ffffff';ctx.fillRect(sx-1,sy,3,1);ctx.fillRect(sx,sy-1,1,3);}}
+function mapNodes(m){const P=MAPC.plan,locks=new Set(),f=m.fx[0];
+  for(const l of MAP.links){const k=l.lock;if(!k||l.secret||MAPS.open[lockKey(k)]||locks.has(k))continue;locks.add(k);
+    if(f&&f.k==='lock'&&f.lock===k)mapLockFx(k,f.t);
+    else mapLock(k,m.shake&&m.shake.lock===k?Math.round(Math.sin(m.shake.t*1.6)*2):0);}
   for(const n of MAP.h.nodes){const x=n.x*TS+8,y=n.y*TS+8,reach=m.reach.has(n.id);
     if(n.t==='secret'&&!reach)continue;
     if(n.t==='start'){mapNest(x,y);continue;}
     if(n.t==='cp'){mapFlag(x,y,reach);continue;}
-    const st=m.p.done[n.id]?'done':reach?'open':'shut';mapPad(x,y,st,n.t==='bonus'?STAR_ICON:DOT_ICON);
+    const st=MAPS.done[n.id]?'done':reach?'open':'shut';mapPad(x,y,st,n.t==='bonus'?STAR_ICON:DOT_ICON);
     const def=n.lvl?mapDef(n.lvl):null,th=def&&THEMES[def.theme];
     if(th&&th.night){icon(MOON_ICON,x+6,y-8,'#1c1730');icon(MOON_ICON,x+5,y-9,'#fff3b0');}
     if(n.label){const d=P.lab.get(n.id)||[0,1],tw=tinyW(n.label);
@@ -358,7 +375,7 @@ function mapNodes(m){const P=MAPC.plan,locks=new Set();
       ctx.fillStyle='rgba(16,8,32,0.7)';ctx.fillRect(lx,ly,tw+4,9);tinyTxt(n.label,lx+2,ly+2,st==='shut'?'#8a84a8':'#ffffff');}}
 }
 // Săgețile spre drumurile deschise
-function mapArrows(m){if(m.walk)return;const x=m.at.x*TS+8,y=m.at.y*TS+8,b=(G.t>>4)%2;
+function mapArrows(m){if(m.walk||m.fx.length)return;const x=m.at.x*TS+8,y=m.at.y*TS+8,b=(G.t>>4)%2;
   for(const l of MAP.from.get(m.at.id)){if(!m.open.has(l))continue;const [dx,dy]=l.dir,I=dx>0?ARROW_ICON.r:dx<0?ARROW_ICON.l:dy<0?ARROW_ICON.u:ARROW_ICON.d;
     const ax=x+dx*(14+b)-(I[0].length>>1),ay=y-2+dy*(14+b)-(I.length>>1);icon(I,ax+1,ay+1,'#1c1730');icon(I,ax,ay,'#ffffff');}}
 function mapTurkey(m){const S=tkSmall(),x=Math.round(m.x),y=Math.round(m.y);
@@ -373,21 +390,30 @@ function mapHUD(m){
   drawGoldMini(42,3,'got');txt(goldFound()+'/'+goldTotal(),50,4,'#ffd23f');
   txt(MAP_ZNAME[mapZone(m.x,m.y)],W/2,4,'#9fe8ff',1,'c');
   txt('ESC - MENIU',W-5,4,'#ffffff',1,'r');}
-function mapCard(m){if(m.walk)return;const n=m.at,top=m.y>VH-74;   // jos e curcanul: cartonașul sus
-  if(n.t==='lvl'||n.t==='bonus'){const def=mapDef(n.lvl);if(!def)return;
-    const w=200,h=42,x=Math.round(W/2-w/2),y=top?20:VH-h-6,th=THEMES[def.theme]||{};
+function mapCard(m){m.card=null;if(m.walk||m.fx.length)return;const n=m.at,top=m.y>VH-74;   // jos e curcanul: cartonașul sus
+  if(mapLvlNode(n)){const def=mapDef(n.lvl),w=200,h=42,x=Math.round(W/2-w/2),y=top?20:VH-h-6,th=THEMES[def.theme]||{};
     uiBox(x,y,w,h);ctx.fillStyle='#0d0b14';ctx.fillRect(x+4,y+4,62,34);drawLvlThumb(def,x+5,y+5,60,32);
-    txt(n.t==='bonus'?'NIVEL BONUS':'NIVELUL '+n.label,x+72,y+6,'#9fe8ff',1,'l',null);
+    txt(n.t==='bonus'?'NIVEL BONUS':n.t==='secret'?'NIVEL SECRET':'NIVELUL '+n.label,x+72,y+6,'#9fe8ff',1,'l',null);
     txt(mapName(n.lvl),x+72,y+17,'#ffffff',1,'l',null);
     if(th.night)icon(MOON_ICON,x+w-11,y+7,'#fff3b0');
     const k=goldCounts()[LEVELS.indexOf(def)]||0;
     for(let j=0;j<k;j++)drawGoldMini(x+72+j*8,y+29,goldSaved(def.id,j)?'got':'empty');
-    return;}
-  const s=n.t==='cp'?'CHECKPOINT':'START',w=[...s].length*6+16,x=Math.round(W/2-w/2),y=top?20:VH-21;
-  uiBox(x,y,w,15);txt(s,W/2,y+4,'#ffffff',1,'c',null);}
+    // Butonul de intrare, ca cel de pe ecranul nivelului
+    const bw=44,bx=x+w-bw-5,by=y+h-17;uiBox(bx,by,bw,13,'#e8323e','#ffffff','#ff6a72','#a01822');txt('INTRĂ',bx+bw/2,by+3,'#ffffff',1,'c','#7a0a10');
+    txt('→',bx-10+((G.t>>4)%2),by+3,'#ffffff',1,'l','#000');
+    m.card={x,y,w,h};return;}
+  const s=n.t==='cp'?'CHECKPOINT':n.t==='start'?'START':'',w=[...s].length*6+16,x=Math.round(W/2-w/2),y=top?20:VH-21;
+  if(s){uiBox(x,y,w,15);txt(s,W/2,y+4,'#ffffff',1,'c',null);}}
 function mapDraw(){
-  const m=G.map,cx=Math.round(m.cx);
+  const m=G.map,cx=Math.round(m.cx),f=m.fx[0];
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,VH);ctx.drawImage(MAPC.full[0],-cx,0);
-  ctx.save();ctx.translate(-cx,0);mapLife(MAPC.plan,cx);mapNodes(m);mapTurkey(m);ctx.restore();
+  ctx.save();ctx.translate(-cx,0);
+  if(f&&f.k==='road')mapRoadGrow(ctx,f.l,f.s);
+  mapLife(MAPC.plan,cx);mapNodes(m);mapTurkey(m);ctx.restore();
   mapHUD(m);mapCard(m);
 }
+// Ecranul nivelului: lumea și penele nivelului, în locul drumului vechi
+function mapIntroInfo(y){const n=MAP&&MAP.byId.get(G.mapNode);if(!n)return;
+  const z=mapNodeZone(n),def=LEVELS[G.level],k=goldCounts()[G.level]||0,x0=Math.round(W/2-(k*8-3)/2);
+  txt('LUMEA '+(z+1)+' - '+MAP_ZNAME[z],W/2,y,'#9fe8ff',1,'c','#000');
+  for(let j=0;j<k;j++)drawGoldMini(x0+j*8,y+12,goldSaved(def.id,j)?'got':'empty');}

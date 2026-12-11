@@ -1,8 +1,8 @@
 'use strict';
 // ===== CONTUL: progresul din browser, oglindit în Firebase =====
 // localStorage rămâne copia de lucru; aici doar urcă și coboară
-const SYNC_KEYS=['curcan_pene','curcan_custi','curcan_ach','curcan_mos','curcan_legenda','curcan_hi','curcan_niveluri','curcan_povesti','curcan_avatar'];
-const SYNC_PROG={curcan_pene:'pene',curcan_custi:'custi',curcan_ach:'ach',curcan_mos:'mos',curcan_legenda:'legenda',curcan_hi:'hi',curcan_avatar:'avatar'};
+const SYNC_KEYS=['curcan_pene','curcan_custi','curcan_ach','curcan_mos','curcan_legenda','curcan_hi','curcan_niveluri','curcan_povesti','curcan_avatar','curcan_harta'];
+const SYNC_PROG={curcan_pene:'pene',curcan_custi:'custi',curcan_ach:'ach',curcan_mos:'mos',curcan_legenda:'legenda',curcan_hi:'hi',curcan_avatar:'avatar',curcan_harta:'harta'};
 const SYNC_LISTS={curcan_niveluri:'niveluri',curcan_povesti:'povesti'};   // câte un document pe nivel
 const GUEST_KEY='curcan_oaspete',RELOAD_KEY='curcan_cont_rel',PEND_KEY='curcan_cont_pend',SYNC_T=3000,SYNC_RETRY=15000;
 const FB_URL='https://www.gstatic.com/firebasejs/10.12.2/';

@@ -134,7 +134,7 @@ function updateDying(){
     if(G.stateT>30){player.vy+=0.35;player.y+=player.vy;}
   }
   if(G.race&&G.stateT>=RACE_RESPAWN){raceRespawn();return;}   // cursa: reapari la steag, lumea rămâne cum e
-  if(G.stateT>=160){if(TEST){startLevel();return;}G.lives--;
+  if(G.stateT>=160){if(TEST){startLevel();return;}G.lives--;if(G.mapRun)mapLifeLost();
     if(G.lives<=0){G.state='gameover';G.stateT=0;playSong('gameover');saveHi();}
     else toIntro(false);}
 }
@@ -153,7 +153,8 @@ function updateClear(){
         else if(startPressed())custBack();}   // nivelul tău: cartonașul rămâne până apeși
       else if(!startPressed()){}   // cartonașul rămâne până apeși, ca să ai timp să citești
       else if(G.final){G.state='win';G.stateT=0;G.winTalk=false;G.photoT=0;saveHi();playSong('win');MOS.wins++;mosSave();
-        achUnlock('pofta');if(MOS.wins>=5)achUnlock('gustul');if(G.fullRun&&!G.runDeaths)achUnlock('nemuritor');}
+        achUnlock('pofta');if(MOS.wins>=5)achUnlock('gustul');}
+      else if(G.mapRun)mapBack();   // harta: drumurile noi se deschid
       else{G.level++;G.cp=null;toIntro(true);}
     }
   }
@@ -174,6 +175,7 @@ function updateWin(){
     if(EDIT){edStop();return;}   // editorul: înapoi la desenat
     if(TEST){G.cp=null;startLevel();return;}   // în modul de test nu există meniu
     if(!own&&secretEndOK()){taleStart(TALE_END);return;}   // finalul secret
+    if(G.mapRun){mapBack();return;}
     G.state='title';stopSong();playSong('title');}
 }
 function toggleMusic(){G.music=!G.music;if(G.music&&!G.musVol)G.musVol=VOL_DEF;saveSettings();applyAudio();}   // M: pornită cu volum 0 = treapta obișnuită
@@ -189,6 +191,7 @@ function update(){
     case 'map':updateMap();break;   // harta lumii
     case 'intro':G.stateT++;
       {const n=Math.floor(introTipN()),len=[...(G.tip||'')].length;if(n>0&&n<len&&G.stateT%3===0)sfx.talk();}   // Moș Curcan vorbește
+      if(G.mapRun&&pressed.Escape){mapBack();break;}   // ESC: înapoi pe hartă
       if(G.stateT>40&&startPressed())startLevel();break;
     case 'play':
       if(raceWaiting()){updateFx();break;}   // cursa: 3, 2, 1
@@ -200,7 +203,7 @@ function update(){
     case 'raceDone':updateRaceDone();updateFx();break;   // cursa: ai sosit
     case 'win':updateWin();break;
     case 'storyEnd':G.stateT++;updateFx();if(G.stateT>60&&startPressed())custBack();break;
-    case 'gameover':G.stateT++;if(G.stateT>90&&startPressed()){if(G.story)storyRestart();else if(G.custRun)custBack();else{G.state='title';stopSong();playSong('title');}}break;
+    case 'gameover':G.stateT++;if(G.stateT>90&&startPressed()){if(G.story)storyRestart();else if(G.custRun)custBack();else if(G.mapRun)mapAfterGameOver();else{G.state='title';stopSong();playSong('title');}}break;
   }
   if(G.race){raceTick();worldTick();}
   updateAch();

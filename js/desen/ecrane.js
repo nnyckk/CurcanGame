@@ -171,9 +171,9 @@ function drawCageInfo(){
   const cw=56,ch=26,gap=8,cy=y+4;let cx=Math.round(W/2-(CAPT_INFO.length*cw+(CAPT_INFO.length-1)*gap)/2);
   CAPT_INFO.forEach((c,i)=>{const ok=cageSaved(c.id),li=LEVELS.findIndex(d=>d.id===c.id);
     if(ok)uiBox(cx,cy,cw,ch,'#3a2c0c','rgba(255,210,63,0.9)','#4a3a12','#1a1206');else uiBox(cx,cy,cw,ch,'#262040','rgba(255,255,255,0.3)','#302a4c','#18142a');
-    txt(String(li>=0?levelNum(li):i+1),cx+7,cy+10,ok?'#ffd23f':'#9fe8ff',1,'l',null);
+    txt(li>=0?levelLabel(li):String(i+1),cx+5,cy+10,ok?'#ffd23f':'#9fe8ff',1,'l',null);
     // Salvat: colivia deschisă; nesalvat: închisă
-    const pm=ok?CAGE_OPEN_PIX:CAGE_PIX,ox=ok?cx+20:cx+24;
+    const pm=ok?CAGE_OPEN_PIX:CAGE_PIX,ox=ok?cx+30:cx+34;
     pm.forEach((r,j)=>{for(let k=0;k<r.length;k++)if(r[k]!=='.'){ctx.fillStyle=IRON_PAL[r[k]];ctx.fillRect(ox+k*2,cy+5+j*2,2,2);}});
     cx+=cw+gap;});
 }
@@ -244,10 +244,11 @@ function drawIntro(){
   ctx.drawImage(img,100-(img.width>>1),192-img.height);
   if(th.snow)drawSnowfall();
   // „NIVELUL n” și numele nivelului
-  const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':'NIVELUL '+levelNum(G.level),pw=[...lbl].length*6+13;
+  const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':'NIVELUL '+levelLabel(G.level),pw=[...lbl].length*6+13;
   uiBox(Math.round(W/2-pw/2),12+dy,pw,15);txt(lbl,W/2,16+dy,'#ffffff',1,'c',null);
   {const nm=own?custName():th.name;txtCute(nm,W/2,own&&[...nm].length>12?46+dy:40+dy,own&&[...nm].length>12?2:3,'#e8323e','#000000');}
-  if(!own){
+  if(!own&&G.mapRun)mapIntroInfo(92+dy);   // harta: lumea și penele nivelului
+  else if(!own){
   // Drumul spre MESOPOTAMIA: un nod pentru fiecare nivel
   const lv=LEVELS.filter(d=>!d.arena),N=lv.length,gap=40,x0=W/2-N*gap/2,ny=90+dy;
   for(let i=0;i<N;i++){const xa=x0+i*gap+7,xb=x0+(i+1)*gap-7;
