@@ -97,8 +97,9 @@ function mapGameOver(){
 // După ecranul JOC TERMINAT
 function mapAfterGameOver(){G.lives=3;G.coins=0;G.score=0;G.carryBig=G.carryFire=G.carryIce=G.carryWind=false;G.stash=null;mapShow(null);}
 const mapPxW=()=>MAP.h.w*TS;
-// În dreapta stă panoul punctului; harta se vede în rest
-const MAP_PW=132,mapVW=()=>W-MAP_PW;
+// În dreapta: panoul nivelului, doar cât stai pe un nivel; harta se vede în rest
+const MAP_PW=132,MAP_PAN_T=10;
+const mapPanE=()=>{const p=G.map&&G.map.pp||0;return p*p*(3-2*p);},mapVW=()=>W-Math.round(MAP_PW*mapPanE());
 function mapCamX(fx){const mw=mapPxW(),vw=mapVW();return mw<=vw?Math.round((mw-vw)/2):clamp(Math.round(fx-vw/2),0,mw-vw);}
 // Unde se uită camera: curcanul sau ce se deschide acum
 function mapFocus(){const m=G.map,f=m.fx[0];
@@ -148,6 +149,9 @@ function updateMap(){
     if(d){const l=MAP.from.get(m.at.id).find(l=>l.dir[0]===d[0]&&l.dir[1]===d[1]);
       if(l&&m.open.has(l))mapWalk(l);
       else if(l&&l.lock&&!l.secret&&!MAPS.open[lockKey(l.lock)]&&!m.shake){m.shake={lock:l.lock,t:16};sfx.bump();}}}   // lacăt: tremură
+  // Panoul: iese când pleci, intră când ajungi pe un nivel
+  const pan=!m.walk&&!m.fx.length&&mapLvlNode(m.at);if(pan)m.panN=m.at;
+  m.pp=clamp((m.pp||0)+(pan?1:-1)/MAP_PAN_T,0,1);
   // Camera: lin, după curcan sau după animație
   const t=mapCamX(mapFocus());m.cx+=(t-m.cx)*0.15;if(Math.abs(t-m.cx)<0.5)m.cx=t;
 }
