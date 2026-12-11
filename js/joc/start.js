@@ -2,7 +2,7 @@
 // ===== JOC NOU, ECRANUL DINAINTEA NIVELULUI =====
 function newGame(){G.stash=null;G.secretLv=-1;G.secretNow=null;G.custRun=false;G.cafeLv=-1;G.carryBig=false;G.carryFire=false;G.carryIce=false;G.carryWind=false;G.lives=3;G.score=0;G.coins=0;G.level=0;G.cp=null;G.slotUsed=null;G.bossMet=false;G.goldLv=-1;G.cageLv=-1;G.cafeSeen=false;G.tip=null;G.underOpen=-1;
   G.fullRun=true;G.runDeaths=0;   // NEMURITOR: un joc întreg
-  const first=!MOS.tale;MOS.plays++;MOS.tale=1;mosSave();if(bossGo())return;
+  const first=!MOS.tale;MOS.plays++;MOS.tale=1;mosSave();if(bossGo())return;if(HARTA_GO){mapStart();return;}
   if(first)taleStart();else{toIntro(true);stopSong();}}   // povestea: doar la primul joc
 // ?boss: la checkpointul dinaintea boss-ului
 function bossGo(){if(!BOSS_GO)return false;const i=LEVELS.findIndex(d=>d.id==='iarna');if(i<0)return false;

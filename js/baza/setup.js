@@ -7,6 +7,8 @@ const GAME_VERSION='1.6.7';
 const EDIT=/[?&]edit\b/.test(location.search);
 // ?boss: JOACĂ duce direct la boss, mare și cu foc
 const BOSS_GO=/[?&]boss\b/.test(location.search);
+// ?harta: POVESTE deschide harta lumii (probă)
+const HARTA_GO=/[?&]harta\b/.test(location.search);
 // Testul din editor: fără cronometru, vieți infinite, salvări separate
 const TEST=EDIT;
 // W: lățimea zonei de joc (variabilă); K: mărirea la care se desenează în buf; KV: mărirea de pe ecran (poate fi x,5); CROP: cât e în plus jos

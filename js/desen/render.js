@@ -12,6 +12,7 @@ function renderView(){ctx.setTransform(K,0,0,K,0,0);
   switch(G.state){
     case 'title':drawTitle();break;
     case 'tale':drawTale();break;
+    case 'map':mapDraw();break;   // harta lumii
     case 'intro':drawIntro();break;
     case 'edit':drawWorld();drawEditOverlay();break;   // editorul de niveluri
     case 'gameover':

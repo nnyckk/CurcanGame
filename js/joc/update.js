@@ -186,6 +186,7 @@ function update(){
     case 'title':cam.x+=0.6;bookTrStep();if(AC&&!seq.song)playSong('title');break;
     // Ecranul de dinaintea nivelului stă până apeși ENTER / SPACE
     case 'tale':updateTale();break;   // povestea de la început
+    case 'map':updateMap();break;   // harta lumii
     case 'intro':G.stateT++;
       {const n=Math.floor(introTipN()),len=[...(G.tip||'')].length;if(n>0&&n<len&&G.stateT%3===0)sfx.talk();}   // Moș Curcan vorbește
       if(G.stateT>40&&startPressed())startLevel();break;
