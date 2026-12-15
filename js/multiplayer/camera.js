@@ -28,7 +28,7 @@ MENU.mpres=[
 MENU.rpause=[{label:'CONTINUĂ',act:()=>pauseClose()},{label:'IEȘI DIN CURSĂ',act:()=>raceQuit()}];
 // JOACĂ → MULTIPLAYER: doar cu cont
 function mpOpen(){
-  if(!CLOUD.user){contOpen();contMsg('INTRĂ ÎN CONT CA SĂ JOCI ÎMPREUNĂ');return;}
+  if(!CLOUD.user){contOpen();contMsg('MULTIPLAYER DOAR CU CONT','info');return;}
   MP.msg='';openMenu('mp',0);mpLoad().catch(e=>{MP.msg=mpErr(e);});
 }
 async function mpDo(fn){if(MP.busy)return;MP.busy=true;MP.msg='...';try{await fn();MP.msg='';}catch(e){MP.msg=mpErr(e);}MP.busy=false;}
@@ -46,7 +46,7 @@ function mpCopy(){
 MP.inv=((location.search.match(/[?&]cam=([A-Za-z]{4})\b/)||[])[1]||'').toUpperCase();
 function mpInvite(){
   if(!MP.inv||!CLOUD.authed||G.state!=='title')return;
-  if(!CLOUD.user){if(!MP.invAsk){MP.invAsk=true;contOpen();contMsg('AI NEVOIE DE CONT PENTRU MULTIPLAYER','info');}return;}
+  if(!CLOUD.user){if(!MP.invAsk){MP.invAsk=true;contOpen();contMsg('MULTIPLAYER DOAR CU CONT','info');}return;}
   if(CLOUD.state!=='idle')return;
   const c=MP.inv;MP.inv='';const u=new URL(location.href);u.searchParams.delete('cam');history.replaceState(null,'',u.pathname+u.search+u.hash);
   MP.msg='';openMenu('mp',0);mpDo(async()=>{await mpJoin(c);openLobby();});

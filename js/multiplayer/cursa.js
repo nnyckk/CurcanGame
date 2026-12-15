@@ -154,7 +154,7 @@ function drawRaceHUD(){
   const rk=raceRank(),i=rk.findIndex(o=>o.uid===me);
   txt(G.level===CUSTOM_IX?(MP.cl?MP.cl.n:''):RACE_NAMES[LEVELS[G.level].id]||'',6,4,'#9fe8ff');
   txt('LOCUL '+(i+1)+'/'+rk.length,W-5,4,'#ffd23f',1,'r');
-  rk.forEach((o,j)=>{const y=20+j*10;ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(4,y-2,12+[...o.name].length*6,10);
+  rk.forEach((o,j)=>{const y=20+j*10;ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(4,y-2,17+[...o.name].length*6,10);   // cât numele + margine
     txt(String(j+1),6,y,o.uid===me?'#ffffff':'#d8e4f0',1,'l',null);ctx.fillStyle=o.col;ctx.fillRect(13,y,3,7);
     txt(o.name,19,y,o.fin!=null?'#7fff7f':o.uid===me?'#ffffff':'#d8e4f0',1,'l',null);});
   drawRemoteArrows();drawRaceNotes();

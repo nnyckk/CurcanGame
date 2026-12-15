@@ -127,7 +127,8 @@ function drawContPage(){
     const e=CLOUD.email||'';txtMix(e,Math.round(W/2-([...e].length*6-1)/2),L.mail,'#ffffff',1,'#000');
     if(!CONT_UI.msg)txt(CONT_STATE[CLOUD.state]||'',W/2,L.msg,CLOUD.state==='idle'?'#7fff7f':CLOUD.state==='busy'?'#ffd23f':'#d8e4f0',1,'c','#000');   // mesajul ia locul stării
   }
-  if(CONT_UI.msg)txt(CONT_UI.msg,W/2,L.msg,CONT_UI.ok==='info'?'#ffd23f':CONT_UI.ok?'#7fff7f':'#ff6a72',1,'c','#000');
+  if(CONT_UI.msg){const s=CONT_UI.msg,col=CONT_UI.ok==='info'?'#ffd23f':CONT_UI.ok?'#7fff7f':'#ff6a72';   // mai lat decât câmpurile: scris mic
+    if([...s].length*6>CONT_FW)tinyTxt(s,Math.round(W/2-tinyW(s)/2),L.msg+2,col);else txt(s,W/2,L.msg,col,1,'c','#000');}
   contPlace();
 }
 // Caseta unui câmp: eticheta, textul scris (parola cu stele) și cursorul

@@ -47,7 +47,7 @@ function drawRaceChat(){
 const RC_TAB_W=300;
 function drawRaceTab(){
   if(!keys.Tab||RC.on||!G.race)return;
-  const rk=raceRank(),me=mpMe(),x=Math.round(W/2-RC_TAB_W/2),y=30,h=32+rk.length*14;
+  const rk=raceRank(),me=mpMe(),x=Math.round(W/2-RC_TAB_W/2),h=32+rk.length*14,y=Math.round(VH/2-h/2);   // centrat pe ecran
   uiBox(x,y,RC_TAB_W,h);
   txt('CLASAMENT',W/2,y+6,'#ffd23f',1,'c','#000');
   const C={nr:x+10,col:x+22,name:x+34,cup:x+160,mob:x+206,pts:x+254,ping:x+RC_TAB_W-10},hy=y+20;
