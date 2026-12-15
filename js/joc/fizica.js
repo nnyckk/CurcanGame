@@ -42,6 +42,8 @@ function moveY(e){
   }
 }
 // Stă cu picioarele pe un tile cu țepi — și pentru curcan
+// Mobul aruncat de rafala ta de curând: moartea lui e meritul tău
+const mobPushed=e=>G.t-(e.windT??-999)<120;
 function standsOnSpikes(e){
   const ty=Math.floor((e.y+e.h+1)/TS);
   for(let tx=Math.floor(e.x/TS);tx<=Math.floor((e.x+e.w-1)/TS);tx++)if(tileAt(tx,ty)==='^')return true;

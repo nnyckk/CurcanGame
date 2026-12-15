@@ -103,7 +103,7 @@ function updatePlay(){
   }
   items=items.filter(i=>!i.remove);
   for(const cp of cps){if(cp.on){cp.raise=Math.min(1,cp.raise+0.05);continue;}
-    if((cp.cave?inUnder():!inRoom())&&player.x+player.w>cp.x+6){cp.on=true;G.cp={level:G.level,x:cp.tx};goldCheckpoint();cageCheckpoint();sfx.cp();popup('SALVAT!',cp.x+8,(cp.gy||192)-42,'#7fff7f');}}
+    if((cp.cave?inUnder():!inRoom())&&player.x+player.w>cp.x+6&&(cp.ty==null||Math.abs(player.y+player.h-cp.gy)<48)){cp.on=true;G.cp={level:G.level,x:cp.tx,y:cp.ty};goldCheckpoint();cageCheckpoint();sfx.cp();popup('SALVAT!',cp.x+8,(cp.gy??192)-42,'#7fff7f');}}
   if(G.state==='play'&&goal&&!inRoom()){
     if(goal.type==='sign'){gateTrack();if(player.x+player.w>goal.x*TS+34){if(G.race)raceFinish();else{gateScore();luckyBreak();levelClear(false);}}}   // poarta: cât de sus treci
     else if(goal.type==='restaurant'&&restAtDoor()&&upPressed())levelClear(true);   // intri doar cu sus
@@ -201,7 +201,7 @@ function update(){
     case 'storyEnd':G.stateT++;updateFx();if(G.stateT>60&&startPressed())custBack();break;
     case 'gameover':G.stateT++;if(G.stateT>90&&startPressed()){if(G.story)storyRestart();else if(G.custRun)custBack();else{G.state='title';stopSong();playSong('title');}}break;
   }
-  if(G.race){raceTick();worldTick();}
+  if(G.race){raceTick();worldTick();rcTick();}
   updateAch();
   for(const k in pressed)delete pressed[k];
   if(TOUCH_UI)TOUCH_UI.classList.toggle('door',G.state==='play'&&(!!cafeAction()||cageNear()||captNear()||restAtDoor()));

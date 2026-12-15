@@ -27,11 +27,11 @@ function drawWorld(){pm();
   const drawCoins=()=>coins.forEach((c,i)=>{if(c.taken||(cafe&&inCafe()&&c.x<cafe.a*TS)||c.x-cx<=-10||c.x-cx>=W+10)return;const y=c.y+Math.round(Math.sin(G.t*0.08+i)*1);
     if(night)glow(Math.round(c.x-cx),y,13+Math.sin(G.t*0.1+i)*1.5,'255,190,70',0.6);
     drawCoin(c.x-cx,y,i*0.5);});
-  if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
-  for(const cp of cps)drawCP(cp,cx);
-  // Noaptea, bănuții și power-up-urile luminează
-  for(const it of items)if(!it.ghost&&(!night||it.rise>0))drawItem(it);   // din traistă: în față, mai jos
-  drawTiles(cx,cafe?()=>drawCafeHouse(cx):null);   // cafeneaua: în fața dealurilor din spate
+  drawTiles(cx,()=>{   // tunelul și dealurile din spate: mereu cel mai în spate
+    if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
+    for(const cp of cps)drawCP(cp,cx);
+    for(const it of items)if(!it.ghost&&(!night||it.rise>0))drawItem(it);   // din traistă: în față, mai jos
+    if(cafe)drawCafeHouse(cx);});
   pm('dTER');
   drawScorches(cx);
   for(const e of enemies)drawMoleSink(e,cx);   // cârtița care intră/iese: tăiată la sol

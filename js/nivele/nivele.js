@@ -25,7 +25,7 @@ function newMap(w){
   m.e=(type,x,y=11)=>m.ents.push({type,x,y});
   m.sp=(x,n=1,y=11)=>{for(let i=0;i<n;i++)m.set(x+i,y,'^');};
   m.st=(x,h,dir)=>{for(let i=0;i<h;i++){const hh=dir>0?i+1:h-i;m.f(x+i,12-hh,1,hh,'X');}};
-  m.cp=x=>m.cps.push(x);
+  m.cp=(x,y)=>m.cps.push(y==null?x:[x,y]);   // y: rândul podelei, dacă e pus mai sus
   m.goal=(type,x)=>{m.goalDef={type,x};};
   // Insulă care iese din apă
   m.isl=(a,b,top)=>m.f(a,top,b-a+1,ROWS-top,'D');

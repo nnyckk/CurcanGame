@@ -165,7 +165,8 @@ function setT(z,x,y,c){const r=z.grid[y];if(r[x]===c)return false;z.grid[y]=r.sl
 function startRow(x,z=L){let gy=12;const top=z.sky?-ED_SKY:0;while(gy>top&&SOLID.includes(z.grid[gy-1][x]))gy--;return gy;}
 // Ce ocupă fiecare lucru mare din pătrățelul (x, y), pe drum
 // Steagul: pe drum de la rândul 9 în jos; în peșteră, deasupra podelei
-function hitCp(x,y){const z=zone();if(!(z.cps||[]).includes(x))return false;if(inMain())return y>=9;const sr=startRow(x,z);return y>=sr-3&&y<sr;}
+function hitCp(x,y){const z=zone();if(inMain())return L.cps.findIndex(c=>cpX(c)===x&&y>=cpR(c)-3&&y<=cpR(c)+1);const i=(z.cps||[]).indexOf(x);if(i<0)return -1;const sr=startRow(x,z);return y>=sr-3&&y<sr?i:-1;}   // indexul sau -1
+
 const anyCage=()=>L.cage||(L.cave&&L.cave.cage)||null;   // una singură: pe drum sau în peșteră
 const hitCage=(x,y)=>{const c=zone().cage;return !!c&&x===c.x&&y>=c.y-3&&y<c.y;};
 const hitGoal=(x,y)=>L.goal&&(L.goal.type==='sign'?x>=L.goal.x&&x<=L.goal.x+4&&y>=2&&y<=12:x>=L.goal.x&&x<=L.goal.x+11&&y>=7);
@@ -182,7 +183,7 @@ function pick(x,y){
   for(const q of z.plats)if(q.kind==='move'){const h=rangeAt(q);if(h.x===x&&h.y===y)return {k:'range',o:q};}
   const p=hitPlat(x,y);if(p)return p.w>1&&x===p.x+p.w-1?{k:'pwidth',o:p}:{k:'plat',o:p,dx:x-p.x};
   if(hitCage(x,y))return {k:'cage'};
-  if(hitCp(x,y))return {k:'cp',v:x};
+  {const i=hitCp(x,y);if(i>=0){const v=zone().cps[i];return {k:'cp',v,dy:inMain()?cpR(v)-1-y:0};}}   // dy: ții de steag, nu de podea
   {const c=hitWind(x,y);if(c)return x===c.x+c.w-1&&y===c.y+c.h-1&&c.w*c.h>1?{k:'wsize',o:c}:{k:'wind',o:c,dx:x-c.x,dy:y-c.y};}   // curentul: colțul = mărimea
   if(!inMain()){for(const k of ['in','out']){const H=z[k+'H']||6;if(x>=z[k]&&x<=z[k]+1&&y===H-1)return {k:'shaft',s:k};}   // mânerul puțului
     if(L.cstart===x){const sr=startRow(x,z);if(y>=sr-1&&y<=sr)return {k:'start'};}return null;}
@@ -221,7 +222,9 @@ function moveTo0(d,x,y){
   if(d.k==='wsize'){const c=d.o,w=Math.max(1,Math.min(x-c.x+1,zone().w-c.x)),h=Math.max(1,Math.min(y-c.y+1,ED_ROWS-c.y));if(c.w===w&&c.h===h)return false;c.w=w;c.h=h;return true;}
   if(d.k==='plat'){const nx=Math.max(0,Math.min(zone().w-1,x-d.dx));if(d.o.x===nx&&d.o.y===y)return false;d.o.x=nx;d.o.y=y;return true;}
   if(d.k==='hole'){const nx=Math.max(0,Math.min(L.w-2,x)),o=d.h==='x'?L.cave.x2:L.cave.x;if(L.cave[d.h]===nx||Math.abs(nx-o)<2)return false;L.cave[d.h]=nx;return true;}
-  if(d.k==='cp'){const z=zone();if(z.cps.includes(x)||(!inMain()&&(x<1||x>z.w-2)))return false;const i=z.cps.indexOf(d.v);if(i<0)return false;z.cps[i]=x;d.v=x;return true;}
+  if(d.k==='cp'){const z=zone();if(!inMain()&&(z.cps.some(c=>c!==d.v&&c===x)||x<1||x>z.w-2))return false;const i=z.cps.indexOf(d.v);if(i<0)return false;
+    let nv=x;if(inMain()){const yy=y+(d.dy||0),r=cpFloor(L,x,yy);if(r==null||cpWhy({...L,cps:L.cps.filter(c=>c!==d.v)},x,r,yy))return false;nv=r===12?x:[x,r];}
+    if(cpX(nv)===cpX(d.v)&&cpR(nv)===cpR(d.v))return false;z.cps[i]=nv;d.v=nv;return true;}
   if(d.k==='cafe'){const nx=Math.max(0,Math.min(L.w-6,x-d.dx)),ny=edCafeRow(L,nx,y);if(ny===null||edCafeWhy(L,nx,ny)||(L.cafe.x===nx&&L.cafe.y===ny))return false;L.cafe.x=nx;L.cafe.y=ny;return true;}   // doar unde încape
   if(d.k==='goal'){const nx=Math.max(0,Math.min(L.w-1,x-d.dx));if(L.goal.x===nx)return false;L.goal.x=nx;return true;}
   return false;
@@ -242,7 +245,7 @@ function eraseAt(x,y){
   if(z.ents.length+z.coins.length+z.golds.length<n)return true;
   {const p=hitPlat(x,y);if(p){z.plats=z.plats.filter(q=>q!==p);return true;}}
   if(hitCage(x,y)){z.cage=null;return true;}
-  if(hitCp(x,y)){z.cps=z.cps.filter(c=>c!==x);return true;}
+  {const i=hitCp(x,y);if(i>=0){z.cps.splice(i,1);return true;}}
   if(!inMain()&&L.cstart===x){const sr=startRow(x,z);if(y>=sr-1&&y<=sr){L.cstart=null;status('Startul s-a întors pe drum.');return true;}}
   if(inMain()){
     if(hitHole(x,y)){status('Peștera se scoate cu butonul „Șterge peștera”.');return false;}
@@ -311,7 +314,7 @@ function applyAt(x,y,erase,first){
   if(e==='cp'&&!inMain()){if(z.cps.includes(x)||x<1||x>z.w-2)return false;z.cps.push(x);z.cps.sort((a,b)=>a-b);return true;}
   if(e==='start'&&!inMain()){if(L.cstart===x)return false;L.cstart=x;return true;}
   // De aici: doar pe drum
-  if(e==='cp'){if(L.cps.includes(x))return false;L.cps.push(x);L.cps.sort((a,b)=>a-b);return true;}
+  if(e==='cp'){const r=cpFloor(L,x,y),why=cpWhy(L,x,r,y);if(why){if(first)status(why,5000);return false;}L.cps.push(r===12?x:[x,r]);L.cps.sort(cpSort);return true;}   // pe podeaua de sub click
   if(e==='start'){if(L.start===x&&L.cstart==null)return false;L.start=x;L.cstart=null;return true;}
   if(e==='sign'||e==='rest'){L.goal={type:e==='sign'?'sign':'restaurant',x};return true;}
   if(e==='cafe'){const gy=edCafeRow(L,x,y),why=edCafeWhy(L,x,gy);if(why){status(why,5000);return false;}L.cafe={x,y:gy,game:(L.cafe&&L.cafe.game)||OPT.cafe.game};return true;}   // pe pământul de sub click
@@ -455,7 +458,7 @@ function onPtr(p){
       if(drag&&moveTo(drag,p.x,p.y))commit();return;}
     if(p.t==='up'){
       if(chunk&&selR&&selR.x0===selR.x1&&selR.y0===selR.y1&&!chunk.it.coins.length)selR=null;   // un singur bloc: fără selecție rămasă
-      if(drag&&drag.k==='cp')zone().cps.sort((a,b)=>a-b);
+      if(drag&&drag.k==='cp')zone().cps.sort(cpSort);
       chunk=null;marq=null;drag=null;pending=null;marks();}
     return;}
   if(p.t==='down'){
@@ -471,7 +474,7 @@ function onPtr(p){
   if(p.t==='up'){
     if(tool.mode==='rect'&&rect0){if(fillRect(rect0,p,erase))commit();rect0=null;}
     if(plat0){if(isPoolTool()?placePool(plat0,p):isWindTool()?placeWind(plat0,p):placePlat(plat0,p))commit();plat0=null;}
-    if(drag&&drag.k==='cp')zone().cps.sort((a,b)=>a-b);
+    if(drag&&drag.k==='cp')zone().cps.sort(cpSort);
     drag=null;last=null;pending=null;}
 }
 
@@ -492,7 +495,7 @@ function resize(w){
   L.grid=L.grid.map((r,y)=>w>L.w?r+(y>=12?'D':'.').repeat(w-L.w):r.slice(0,w));
   L.sky=L.sky.map(r=>w>L.w?r+'.'.repeat(w-L.w):r.slice(0,w));edSkyFix(L);   // și rândurile de sus
   L.w=w;const inW=x=>x<w;
-  L.coins=L.coins.filter(c=>inW(c[0]));L.ents=L.ents.filter(m=>inW(m.x));L.golds=L.golds.filter(g=>inW(g.x));L.cps=L.cps.filter(inW);
+  L.coins=L.coins.filter(c=>inW(c[0]));L.ents=L.ents.filter(m=>inW(m.x));L.golds=L.golds.filter(g=>inW(g.x));L.cps=L.cps.filter(c=>inW(cpX(c)));
   L.plats=L.plats.filter(p=>inW(p.x));if(L.start>=w)L.start=w-1;
   L.winds=(L.winds||[]).filter(c=>inW(c.x));L.winds.forEach(c=>c.w=Math.min(c.w,w-c.x));
   if(L.cage&&!inW(L.cage.x))L.cage=null;if(L.goal&&!inW(L.goal.x))L.goal=null;if(L.cafe&&!inW(L.cafe.x))L.cafe=null;
@@ -990,7 +993,7 @@ function drawMap(){
     for(const c of z.cps){const r=startRow(c,z);cell(c+0.45,r-3.5,0.1,3.5,'#cfd3dc');cell(c+0.55,r-3.5,0.6,0.5,'#ffcf40');}
     cell(z.in,0,2,(z.inH||6)*0.1,'#9fe8ff');cell(z.out,0,2,(z.outH||6)*0.1,'#7fff7f');}
   else{
-    for(const c of L.cps){cell(c+0.45,8.5,0.1,3.5,'#cfd3dc');cell(c+0.55,8.5,0.6,0.5,'#ffcf40');}
+    for(const c of L.cps){const x=cpX(c),r=cpR(c)-3.5;cell(x+0.45,r,0.1,3.5,'#cfd3dc');cell(x+0.55,r,0.6,0.5,'#ffcf40');}
     for(const c of z.winds||[]){mg.globalAlpha=0.3;cell(c.x,c.y,c.w,c.h,'#9fd8ff');mg.globalAlpha=1;}for(const p of z.plats){cell(p.x,p.y,p.w,0.45,p.kind==='fall'?'#9a7046':'#e0a050');if(p.kind==='move'){mg.globalAlpha=0.35;if(p.ax==='x')cell(p.x+p.w,p.y,p.range,0.45,'#e0a050');else cell(p.x,p.y,p.w,p.range,'#e0a050');mg.globalAlpha=1;}}
     if(L.cage)cell(L.cage.x,L.cage.y-2.4,1,2.4,'#c8cedc');
     if(L.goal)cell(L.goal.x,L.goal.type==='sign'?2.5:7,L.goal.type==='sign'?4.5:12,L.goal.type==='sign'?9.5:5,L.goal.type==='sign'?'#8a5a2a':'#a8442a');

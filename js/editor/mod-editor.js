@@ -13,7 +13,7 @@ const edZone=()=>ED.region==='cave'&&under?{a:under.a,w:under.w}:{a:0,w:CUSTOM.L
 const edCamClamp=x=>{const z=edZone();return clamp(x,z.a*TS,Math.max(z.a*TS,(z.a+z.w)*TS-W));};
 // Sus: până la rândul -14; jos: 5 pătrate sub nivel (ce se vede la dialog). În peșteră: fix
 const ED_DOWN=5*TS;
-const edCamClampY=y=>clamp(y,topRow*TS,ED.region==='cave'?0:ED_DOWN);   // în peșteră: doar în sus
+const edCamClampY=y=>clamp(y,topRow*TS,ED.region==='cave'?0:Math.max(0,Math.min(ED_DOWN,botRow*TS-VH)));   // jos: ultimul rând la marginea ecranului   // în peșteră: doar în sus
 // Arată nivelul nemișcat, pentru desenat
 function edShow(L){
   const cx=cam.x,cy=cam.y,now=performance.now(),quick=now-ED.lastShow<300,oldShade=SHADE.cv,oldBk=SHADE.bk,oldTheme=theme,oldGrid=grid,wasCave=ED.region==='cave'&&!!under;
@@ -206,7 +206,9 @@ function drawEditMarks(cy){
   else if(e==='mole'){ctx.drawImage(MOLE.A.r,X-2,Y+TS-20);drawPick(X,Y+TS-20,1,'hold');}
   else if(e==='racc')ctx.drawImage(RACC.SIT.l,X+2,Y+TS-16);   // ca în drawRacc: în fund, cu fața spre dreapta
   else if(e==='bomb')ctx.drawImage(BOMB.A.r,X,Y+TS-16);
-  else if(e==='cp'){const dy=ED.region==='cave'?edStartRow(h.x)*TS-192:0;ctx.fillStyle='#cfd3dc';ctx.fillRect(X+7,146+dy,2,46);ctx.fillStyle='#8a8a9a';ctx.fillRect(X+9,148+dy,12,9);}
+  else if(e==='cp'){let fr,bad=false;   // perimetrul: verde unde se poate pune
+    if(ED.region==='cave')fr=edStartRow(h.x);else{const f=L.grid[h.y]&&h.x<L.w?cpFloor(L,h.x,h.y):null;bad=!!cpWhy(L,h.x,f,h.y);fr=f??h.y+1;}
+    edBox({x0:h.x,x1:h.x,y0:fr-3,y1:fr-1},cx,bad,true);ctx.globalAlpha=0.6;const dy=fr*TS-192;ctx.fillStyle='#cfd3dc';ctx.fillRect(X+7,146+dy,2,46);ctx.fillStyle='#8a8a9a';ctx.fillRect(X+9,148+dy,12,9);}
   else if(e==='start')ctx.drawImage(TKS.A.r,X,edStartRow(h.x)*TS-16);
   else if(e==='gopen')ctx.drawImage(GOLD_PANA,X+5,Y+1);
   else if(e==='gbrick'){ctx.drawImage(tiles.B,X,Y);ctx.drawImage(GOLD_PANA,X+5,Y+1);}

@@ -25,6 +25,7 @@ function raceBegin(id,start){
 function raceStrip(m){m.golds=[];m.cageDef=null;m.cafeDef=null;}
 // Ieșirea din cursă: nimic din ea nu rămâne în progres
 function raceStop(){
+  rchatClose();
   if(G.race&&G.race.mos){try{MOS=JSON.parse(G.race.mos);}catch(e){}}
   G.race=null;mpFeathers=[];G.paused=false;
 }
@@ -162,4 +163,5 @@ function drawRaceHUD(){
   if(left>-800){const n=Math.ceil(left/1000);txtCute(n>0?String(n):'START!',W/2,70,4,'#e8323e','#000000');}
   if(G.state==='raceDone'){const w=200,x=Math.round(W/2-w/2);uiBox(x,74,w,52);
     txtCute('LOCUL '+(i+1),W/2,80,3,'#ffd23f','#000000');txt(raceTime(R.fin),W/2,110,'#ffffff',1,'c','#000');}
+  drawRaceChat();drawRaceTab();   // jos: chatul; Tab: clasamentul
 }

@@ -49,7 +49,7 @@ async function mpJoin(code){
 // În cameră: ascultă tot ce se schimbă
 function mpEnter(code){
   mpOff();const me=mpMe(),ref=MP.db.ref('rooms/'+code);
-  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[],pick:false,seen:false,sayT:0,sayN:0,notes:[],conn:null,lostIn:false,cl:null,tabEmpty:false});
+  Object.assign(MP,{code,ref,host:'',hostDc:false,state:'lobby',players:{},fin:{},stats:{},msg:'',ping:0,pings:[],pick:false,seen:false,sayT:0,sayN:0,notes:[],log:[],logK:{},chatUp:0,conn:null,lostIn:false,cl:null,tabEmpty:false});
   const on=(path,ev,fn)=>{const r=ref.child(path);r.on(ev,fn);MP.offs.push(()=>r.off(ev,fn));};
   on('host','value',s=>{const h=s.val();
     if(!h){if(MP.code&&MP.players[me])ref.child('host').transaction(c=>c?undefined:me);return;}   // gazda a plecat: primul care prinde devine gazdă

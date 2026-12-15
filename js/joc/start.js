@@ -34,7 +34,7 @@ function startLevel(quiet){
   // La reapariție, punctele de salvare până la cel atins sunt deja ridicate
   // În peșteră: steagul stă pe podeaua coloanei (gy)
   const inCaveX=x=>!!under&&x>=under.a&&x<under.a+under.w;
-  cps=m.cps.map(x=>{const done=atCp&&x<=G.cp.x,cave=inCaveX(x);let r=12;if(cave)while(r>0&&solid(tileAt(x,r-1)))r--;return {x:x*TS,tx:x,on:done,raise:done?1:0,cave,gy:r*TS};});
+  cps=m.cps.map(e=>{const [x,fy]=Array.isArray(e)?e:[e,null],done=atCp&&x<=G.cp.x,cave=inCaveX(x);let r=fy??12;if(fy==null&&cave)while(r>0&&solid(tileAt(x,r-1)))r--;return {x:x*TS,tx:x,ty:fy,on:done,raise:done?1:0,cave,gy:r*TS};});
   const sx=(atCp?G.cp.x:def.start!==undefined?def.start:2)*TS+3;   // start: coloana din editor
   const big=!!G.carryBig;
   // Pe sol, chiar dacă pământul de acolo e mai sus (insulă înălțată, deal)

@@ -4,7 +4,7 @@ const keys={},pressed={},touch={left:0,right:0,jump:0,run:0};
 // Browserele nu pornesc sunetul până la prima apăsare
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;   // se scrie în pagina contului
-  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)||(e.code==='Tab'&&G.race))e.preventDefault();   // Tab în cursă: clasamentul
   initAudio();
   if(!keys[e.code]){const m=menuOn();if(m)menuKey(e.code);if(!m||e.code==='KeyM')pressed[e.code]=true;}   // tastele meniului nu ajung și la joc
   keys[e.code]=true;
