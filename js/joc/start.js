@@ -11,7 +11,7 @@ function bossGo(){if(!BOSS_GO)return false;const i=LEVELS.findIndex(d=>d.id==='i
 const introTipN=()=>Math.max(0,(G.stateT-18)*1.2);
 // Sfatul se alege înainte ca Moș Curcan să-și noteze nivelul nou
 function toIntro(first){
-  if(first){G.lvlDeaths=0;G.underOpen=-1;G.lvlHurt=false;G.lvlSeen=false;}
+  if(first){G.lvlDeaths=0;G.underOpen=-1;G.caveNew=false;G.lvlHurt=false;G.lvlSeen=false;}
   G.state='intro';G.stateT=0;G.tip=LEVELS[G.level].custom?custTip(first):pickTip(first);
   if(first&&!LEVELS[G.level].arena){MOS.last=G.level;MOS.best=Math.max(MOS.best,G.level);mosSave();}
 }

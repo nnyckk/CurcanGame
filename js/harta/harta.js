@@ -55,7 +55,7 @@ function mapOpen(){
 // Harta pe ecran; old: drumurile deschise înainte de nivel
 function mapShow(old){
   const n=MAP.byId.get(G.mapNode)||mapStartNode();
-  G.state='map';G.stateT=0;G.paused=false;applyAudio();
+  G.state='map';G.stateT=0;G.paused=false;applyAudio();applyView();   // harta: vederea ei
   G.map={at:n,walk:null,route:[],x:n.x*TS+8,y:n.y*TS+8,face:G.map?G.map.face:1,dist:0,pan:0,cx:0,fx:[],hide:new Set(),shake:null,card:null};
   mapCalc();if(old)mapReveal(old);
   for(const k of mapLocksReady())G.map.fx.push({k:'lock',lock:k,t:0});
@@ -87,9 +87,12 @@ function mapCleared(){
 }
 function mapLifeLost(){MAPS.lives=Math.max(0,G.lives);if(MAPS.run)MAPS.run.ok=false;if(G.lives<=0)mapGameOver();else mapSave();}
 // Fără vieți: la ultimul checkpoint, cu 3 vieți; ce e după el se joacă din nou
-function mapGameOver(){
-  const cp=MAP.byId.get(MAPS.cp)||mapStartNode(),st=mapStartNode(),before=new Set([st.id]),q=[st];
+// Ce rămâne trecut dacă te întorci la steagul cp
+function mapBeforeCp(cp){const st=mapStartNode(),before=new Set([st.id]),q=[st];
   if(cp!==st)while(q.length){const n=q.shift();for(const l of MAP.from.get(n.id))if(l.b!==cp&&!before.has(l.b.id)){before.add(l.b.id);q.push(l.b);}}
+  return before;}
+function mapGameOver(){
+  const cp=MAP.byId.get(MAPS.cp)||mapStartNode(),before=mapBeforeCp(cp);
   for(const id of Object.keys(MAPS.done))if(!before.has(id)&&id!==cp.id)delete MAPS.done[id];
   Object.assign(MAPS,{at:cp.id,lives:3,coins:0,pw:null,stash:null,run:null});mapSave();
   G.mapNode=cp.id;G.mapOld=null;
@@ -97,8 +100,10 @@ function mapGameOver(){
 // După ecranul JOC TERMINAT
 function mapAfterGameOver(){G.lives=3;G.coins=0;G.score=0;G.carryBig=G.carryFire=G.carryIce=G.carryWind=false;G.stash=null;mapShow(null);}
 const mapPxW=()=>MAP.h.w*TS;
+// Barele de sus și de jos: cât rămâne peste harta întreagă (prea puțin: HUD-ul stă peste hartă)
+const mapTop=()=>Math.max(0,Math.floor((VH-MAP_ROWS*TS)/2)),mapBars=()=>mapTop()>=16;
 // În dreapta: panoul nivelului, doar cât stai pe un nivel; harta se vede în rest
-const MAP_PW=132,MAP_PAN_T=10;
+const MAP_PW=122,MAP_PAN_T=10;
 const mapPanE=()=>{const p=G.map&&G.map.pp||0;return p*p*(3-2*p);},mapVW=()=>W-Math.round(MAP_PW*mapPanE());
 function mapCamX(fx){const mw=mapPxW(),vw=mapVW();return mw<=vw?Math.round((mw-vw)/2):clamp(Math.round(fx-vw/2),0,mw-vw);}
 // Unde se uită camera: curcanul sau ce se deschide acum
@@ -119,10 +124,15 @@ function mapRoute(to){const m=G.map,prev=new Map([[m.at.id,null]]),q=[m.at];
 function mapWalk(l){const m=G.map;m.walk={l,s:0,len:(l.cells.length-1)*TS};m.pan=0;if(l.dir[0])m.face=l.dir[0];}
 function mapArrive(n){const m=G.map;m.at=n;m.walk=null;m.x=n.x*TS+8;m.y=n.y*TS+8;
   MAPS.at=n.id;
-  if(n.t==='cp'&&!MAPS.done[n.id]){const old=mapOpenKeys();MAPS.cp=n.id;MAPS.done[n.id]='n';sfx.cp();mapCalc();mapReveal(old);
+  if(n.t==='cp'&&!MAPS.done[n.id]){const old=mapOpenKeys();MAPS.done[n.id]='n';mapCalc();mapReveal(old);
     if(m.fx.length){m.route=[];mapPaint();}}   // checkpoint: drumul mai departe se deschide
   mapSave();
   if(m.route.length)mapWalk(m.route.shift());}
+// Steagul: salvezi doar dacă vrei, din panou
+// Steagurile atinse, la care poți sări dintr-un steag
+const mapCps=()=>MAP.h.nodes.filter(n=>n.t==='cp'&&MAPS.done[n.id]&&G.map.reach.has(n.id));
+function mapWarp(n){const m=G.map;if(m.walk||m.warp||m.fx.length||!n||n===m.at||m.at.t!=='cp')return;m.warp={to:n,t:0};m.route=[];m.pan=0;sfx.cp();}
+function mapCpSave(n){if(!n||n.t!=='cp'||MAPS.cp===n.id)return;MAPS.cp=n.id;mapSave();sfx.cp();}
 // Animațiile: lacătul care se deschide, drumul care crește
 function mapFxStep(){const m=G.map,f=m.fx[0];
   if(f.k==='road'){f.s+=MAP_GROW;if(f.s%32<MAP_GROW)sfx.tick();
@@ -139,18 +149,22 @@ function mapMenu(){if(MAP_ED){hedStop();return;}G.state='title';openMenu('joaca'
 function updateMap(){
   const m=G.map;G.stateT++;if(m.shake&&--m.shake.t<=0)m.shake=null;
   if(m.fx.length)mapFxStep();
+  else if(m.warp){const w=m.warp;w.t++;   // dispare, apare la celălalt steag
+    if(w.t===14){const n=w.to;m.at=n;m.x=n.x*TS+8;m.y=n.y*TS+8;MAPS.at=n.id;mapSave();}
+    if(w.t>=28)m.warp=null;}
   else if(pressed.Escape||pressed.KeyP){mapMenu();return;}
   else if(m.walk){const w=m.walk;w.s=Math.min(w.len,w.s+MAP_SPD);m.dist+=MAP_SPD;
     const i=Math.min(w.l.cells.length-2,Math.floor(w.s/TS)),f=w.s/TS-i,[x0,y0]=w.l.cells[i],[x1,y1]=w.l.cells[i+1];
     m.x=(x0+(x1-x0)*f)*TS+8;m.y=(y0+(y1-y0)*f)*TS+8;if(x1!==x0)m.face=x1>x0?1:-1;
     if(w.s>=w.len)mapArrive(w.l.b);}
   else if((pressed.Enter||pressed.Space||pressed.TouchJump)&&mapLvlNode(m.at)){mapEnter(m.at);return;}
+  else if((pressed.Enter||pressed.Space||pressed.TouchJump)&&m.at.t==='cp')mapCpSave(m.at);
   else{const d=mapHeld();
     if(d){const l=MAP.from.get(m.at.id).find(l=>l.dir[0]===d[0]&&l.dir[1]===d[1]);
       if(l&&m.open.has(l))mapWalk(l);
       else if(l&&l.lock&&!l.secret&&!MAPS.open[lockKey(l.lock)]&&!m.shake){m.shake={lock:l.lock,t:16};sfx.bump();}}}   // lacăt: tremură
   // Panoul: iese când pleci, intră când ajungi pe un nivel
-  const pan=!m.walk&&!m.fx.length&&mapLvlNode(m.at);if(pan)m.panN=m.at;
+  const pan=!m.walk&&!m.warp&&!m.fx.length&&(mapLvlNode(m.at)||m.at.t==='cp');if(pan)m.panN=m.at;
   m.pp=clamp((m.pp||0)+(pan?1:-1)/MAP_PAN_T,0,1);
   // Camera: lin, după curcan sau după animație
   const t=mapCamX(mapFocus());m.cx+=(t-m.cx)*0.15;if(Math.abs(t-m.cx)<0.5)m.cx=t;
@@ -158,18 +172,20 @@ function updateMap(){
 // Mouse și atingere: clic pe un punct te duce acolo, clic pe INTRĂ din panou intri
 function mapPtr(e){const r=cv.getBoundingClientRect();return [((e.clientX-r.left)/r.width*cv.width-OXV)/KV,((e.clientY-r.top)/r.height*cv.height-OYV)/KV];}
 function mapHit(x,y){const m=G.map,vw=mapVW();
-  if(x>=vw){const c=m.card;return c&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h?{k:'card'}:{k:'panel'};}
-  if(y<15&&x>vw-80)return {k:'menu'};
-  const mx=x+Math.round(m.cx);
-  for(const n of MAP.h.nodes)if(m.reach.has(n.id)&&Math.abs(mx-(n.x*TS+8))<=9&&Math.abs(y-(n.y*TS+8))<=9)return {k:'node',n};
+  if(x>=vw){for(const b of m.btns||[])if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)return b.n?{k:'tp',n:b.n}:{k:'card'};return {k:'panel'};}
+  if(MAP_ED&&y<15&&x>vw-80)return {k:'menu'};
+  const mx=x+Math.round(m.cx),my=y-mapTop();
+  for(const n of MAP.h.nodes)if(m.reach.has(n.id)&&Math.abs(mx-(n.x*TS+8))<=9&&Math.abs(my-(n.y*TS+8))<=9)return {k:'node',n};
   return null;}
 cv.addEventListener('pointerdown',e=>{if(G.state!=='map'||!G.map||G.map.fx.length)return;const m=G.map,h=mapHit(...mapPtr(e));if(!h||h.k==='panel')return;
   if(h.k==='menu'){mapMenu();return;}
-  if(h.k==='card'){if(!m.walk&&mapLvlNode(m.at))mapEnter(m.at);return;}
+  if(h.k==='tp'){mapWarp(h.n);return;}
+  if(h.k==='card'){if(!m.walk){if(m.at.t==='cp')mapCpSave(m.at);else if(mapLvlNode(m.at))mapEnter(m.at);}return;}
   if(m.walk)return;
-  if(h.n===m.at){if(mapLvlNode(m.at))mapEnter(m.at);return;}
+  if(h.n===m.at){if(m.at.t==='cp')mapCpSave(m.at);else if(mapLvlNode(m.at))mapEnter(m.at);return;}
   const r=mapRoute(h.n);if(r&&r.length){m.route=r;mapWalk(m.route.shift());}});
-cv.addEventListener('pointermove',e=>{if(G.state!=='map'||!G.map)return;const h=mapHit(...mapPtr(e));cv.style.cursor=h&&h.k!=='panel'?'pointer':'';});
+cv.addEventListener('pointermove',e=>{if(G.state!=='map'||!G.map)return;const h=mapHit(...mapPtr(e));G.map.hovCard=!!h&&h.k==='card';G.map.hovTp=h&&h.k==='tp'?h.n.id:null;cv.style.cursor=h&&h.k!=='panel'?'pointer':'';});
+cv.addEventListener('pointerleave',()=>{if(G.map){G.map.hovCard=false;G.map.hovTp=null;}});
 // Rotița: te uiți pe hartă
 cv.addEventListener('wheel',e=>{if(G.state!=='map'||!G.map)return;e.preventDefault();const m=G.map,vw=mapVW(),b=m.x-vw/2;
   m.pan=clamp(m.pan+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*0.6,-b,mapPxW()-vw-b);},{passive:false});

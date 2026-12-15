@@ -43,7 +43,7 @@ function achRetro(){if(goldOK())achUnlock('pene',true);if(cageOK())achUnlock('el
 let CAVE_LEVELS=null;
 const caveLevels=()=>CAVE_LEVELS||(CAVE_LEVELS=LEVELS.filter(d=>!d.arena&&d.build().underDef).map(d=>d.id));
 const allCaves=()=>caveLevels().every(id=>(MOS.caves||[]).includes(id));
-function achCave(){const id=LEVELS[G.level].id;MOS.caves=MOS.caves||[];if(!MOS.caves.includes(id)){MOS.caves.push(id);mosSave();}if(allCaves())achUnlock('speleolog');}
+function achCave(){const id=LEVELS[G.level].id;MOS.caves=MOS.caves||[];if(!MOS.caves.includes(id)){MOS.caves.push(id);mosSave();G.caveNew=true;}if(allCaves())achUnlock('speleolog');}
 // Dușmanii înghețați și gheața spartă sub tine, adunate de la un joc la altul
 function achFreeze(){MOS.freezes=(MOS.freezes||0)+1;mosSave();if(MOS.freezes>=50)achUnlock('zapada');}
 function achIceFall(){MOS.iceFalls=(MOS.iceFalls||0)+1;mosSave();if(MOS.iceFalls>=5)achUnlock('subtire');}

@@ -180,7 +180,7 @@ function drawCageInfo(){
 // Pana negăsită: doar umbra ei
 const GOLD_PANA_DIM=(()=>{const [c,g]=mkCanvas(GOLD_PANA.width,GOLD_PANA.height);g.drawImage(GOLD_PANA,0,0);
   g.globalCompositeOperation='source-in';g.fillStyle='#3a3456';g.fillRect(0,0,c.width,c.height);return c;})();
-function drawMusicOff(){
+function drawMusicOff(){if(G.state==='map')return;   // pe hartă: deloc
   const w=17,h=15,x=W-4-w,y=G.state==='title'&&G.menu==='main'?H-38:H-4-h,ty=y+5,ix=x+5;   // în meniu: deasupra CHANGELOG
   uiBox(x,y,w,h);icon(NOTE_ICON,ix,ty,'#d8e4f0');
   // Linia roșie în diagonală
@@ -199,7 +199,7 @@ function drawClearCard(){
     const r=t<6||t>=18?1:2,x=W/2+sx,y=sy+dy;
     ctx.fillStyle='#fff3b0';ctx.fillRect(x-r,y,r*2+1,1);ctx.fillRect(x,y-r,1,r*2+1);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,1,1);
   }
-  const w=164,h=(golds.length?50:36)+(cage?14:0),x=W/2-w/2,y=70+dy,bonus=Math.max(0,(G.clearTime||0)-G.time)*50;
+  const cave=!!under,w=164,h=(golds.length?50:36)+(cage?14:0)+(cave?14:0),x=W/2-w/2,y=70+dy,bonus=Math.max(0,(G.clearTime||0)-G.time)*50;
   ctx.globalAlpha=e;
   uiBox(x,y,w,h);
   icon(CLOCK_ICON,x+8,y+8,'#9fe8ff');txt('TIMP RĂMAS',x+19,y+8,'#d8e4f0',1,'l',null);txt(pad(G.time,3),x+w-8,y+8,'#ffffff',1,'r',null);
@@ -212,10 +212,15 @@ function drawClearCard(){
     golds.forEach((g,i)=>{const run=(G.goldRun||[]).includes(i),nw=(G.goldNew||[]).includes(i);
       drawGoldMini(x+w-31+i*8,gy,run?'got':goldSaved(id,i)?'ghost':'empty',nw&&G.stateT<150?G.stateT:0);});}
   // Curcanul prins al nivelului
-  if(cage){const cy=y+h-13,id=LEVELS[G.level].id;
+  if(cage){const cy=y+h-13-(cave?14:0),id=LEVELS[G.level].id;
     ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(x+8,cy-4,w-16,1);
     icon(CAGE_ICON,x+8,cy,G.cageRun?'#ffd23f':'#8a84a8');txt('CURCAN PRINS',x+19,cy,'#d8e4f0',1,'l',null);
     txt(G.cageRun?'ELIBERAT!':cageSaved(id)?'SALVAT':'-',x+w-8,cy,G.cageRun?'#ffd23f':'#8a84a8',1,'r',null);}
+  // Peștera nivelului: descoperită acum, mai demult sau încă nu
+  if(cave){const cy=y+h-13,seen=(MOS.caves||[]).includes(LEVELS[G.level].id);
+    ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(x+8,cy-4,w-16,1);
+    icon(CAVE_ICON,x+8,cy,G.caveNew?'#ffd23f':seen?'#d8e4f0':'#8a84a8');icon(CAVE_IN,x+8,cy,'#1c1730');txt('PEȘTERĂ',x+19,cy,'#d8e4f0',1,'l',null);
+    txt(G.caveNew?'DESCOPERITĂ!':seen?'DESCOPERITĂ':'-',x+w-8,cy,G.caveNew?'#ffd23f':'#8a84a8',1,'r',null);}
   // Tocmai ai strâns toate penele din joc
   if(G.goldUnlockNow){const uw=232,ux=W/2-uw/2,uy=y+h+6;
     uiBox(ux,uy,uw,30,'#3a2a08','#ffd23f','#5a4010','#1a1004');

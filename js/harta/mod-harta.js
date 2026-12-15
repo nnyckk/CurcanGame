@@ -39,8 +39,8 @@ function hedTerIc(k){const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)
 // Iconițele din panou: punctele și clădirile
 function hedIcons(){
   const u=(w,h,f)=>{const [c,g]=mkCanvas(w,h),keep=ctx;ctx=g;try{f();}finally{ctx=keep;}return c.toDataURL();};
-  const ic={start:u(25,14,()=>mapNest(12,5)),lvl:u(19,13,()=>mapPad(9,4,'open',null)),bonus:u(19,13,()=>mapPad(9,4,'open',MAP_STAR)),
-    secret:u(19,13,()=>mapPad(9,4,'open',MAP_QM)),cp:u(19,26,()=>mapFlag(9,17,true)),lock:u(24,32,()=>{ctx.translate(4,0);mapLock({x:0,y:1,n:6});})};
+  const ic={start:u(25,14,()=>mapNest(12,5)),lvl:u(19,13,()=>mapPad(9,6,'open',null)),bonus:u(19,13,()=>mapPad(9,6,'open',MAP_STAR)),
+    secret:u(19,13,()=>mapPad(9,6,'open',MAP_QM)),cp:u(19,26,()=>mapFlag(9,19,true)),lock:u(28,46,()=>{ctx.translate(6,10);mapLock({x:0,y:1,n:6});})};
   for(const k in MAP_BLD){const s=MAP_BLD[k];ic['b_'+k]=u(s[0]*TS,s[1]*TS+6,()=>{ctx.translate(0,6);hedBld(k,0,0);});}
   for(const k of '.'+MAP_TER)ic['t_'+k]=u(30,20,()=>hedTerIc(k));
   ic.head=headImg().toDataURL();
