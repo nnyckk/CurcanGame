@@ -33,7 +33,7 @@ THEMES.push(Object.assign({},THEMES[1],{name:'MINUS GRADE',night:true,sun:null,m
 THEMES.push(Object.assign({},THEMES[1],{name:'BONUS'}));
 // Deșertul ziua (editorul): cer cald, soare, dune și ziguraturi de nisip
 THEMES.push(Object.assign({},THEMES[2],{name:'DEȘERTUL ZIUA',sky:['#5aaee6','#7cc2ee','#a8d6f0','#f0dcae'],moon:null,stars:false,
-  sun:{x:326,y:40,r:15,c:'#fff8d8',c2:'#ffe6a0'},far:'#e2b878',farL:'#f2cc92',midC:'#d4a25c',midL:'#ecc07c',midD:'#b8884a',
+  sun:{x:318,y:46,r:24,c:'#fffbe6',c2:'#ffe08a',heat:true},far:'#e2b878',farL:'#f2cc92',midC:'#d4a25c',midL:'#ecc07c',midD:'#b8884a',
   clouds:true,cloudN:2,cloudC:'#ffffff',cloudS:'#f2e2c8',water:{body:'#3a8ee8',deep:'#2662b8',top:'#a8e0ff',foam:'#ffffff',glint:'#ffffff'}}));
 const tileCache={},bgCache={};
 function getTiles(ti){
@@ -188,29 +188,19 @@ function getBG(ti){
   th.sky.forEach((c,i)=>{sg.fillStyle=c;sg.fillRect(0,i*bh,W,bh);});
   for(let i=1;i<n;i++){const y=i*bh;sg.fillStyle=th.sky[i];for(let yy=y-3;yy<y;yy++)for(let x=(yy%2);x<W;x+=2)sg.fillRect(x,yy,1,1);sg.fillStyle=th.sky[i-1];for(let x=((y+1)%2);x<W;x+=4)sg.fillRect(x,y,1,1);}
   if(th.stars){for(let i=0;i<90;i++){const x=R()*W|0,y=R()*150|0;sg.fillStyle=R()<0.2?'#ffe9a0':'#ffffff';sg.fillRect(x,y,1,1);if(R()<0.12){sg.fillRect(x-1,y,3,1);sg.fillRect(x,y-1,1,3);}}}
+  if(th.sun&&th.sun.heat){const s=th.sun;[[30,0.1],[20,0.16],[12,0.24],[6,0.34]].forEach(([d,a])=>{sg.globalAlpha=a;pcirc(sg,s.x,s.y,s.r+d,'#ffd27a');});sg.globalAlpha=1;}   // deșert: arșița din jurul soarelui
   if(th.sun){pcirc(sg,th.sun.x,th.sun.y,th.sun.r+3,th.sun.c2);pcirc(sg,th.sun.x,th.sun.y,th.sun.r,th.sun.c);}
   if(th.moon){const m=th.moon;pcirc(sg,m.x,m.y,m.r+4,'#2a3a7a');pcirc(sg,m.x,m.y,m.r,'#f4f0d8');sg.fillStyle='#d8d2b8';sg.fillRect(m.x-4,m.y-3,3,3);sg.fillRect(m.x+3,m.y+2,4,3);sg.fillRect(m.x-1,m.y+5,2,2);}
   // far layer Iarna straturile sunt mai late
   const FW=th.snow?1200:800,[far,fg]=mkCanvas(FW,H);
-  const wrap=fn=>{fn(0);fn(-FW);fn(FW);};
   fg.fillStyle=th.far;
   const hill=x=>(148+Math.sin(x*TAU*2/FW)*9+Math.sin(x*TAU*5/FW)*4)|0;
   for(let x=0;x<FW;x++)fg.fillRect(x,hill(x),1,H);
-  // Ferma: siluete de fermă în loc de ziguraturi și palmieri
+  // Ferma, iarna sau deșertul: siluetele lor
   let dyn=null;
   if(th.farm)dyn=farmFar(fg,th,R,hill,FW);
   else if(th.snow)snowFar(fg,th,R,hill,FW);
-  else{
-  [[170,150],[560,148]].forEach(([zx,base])=>wrap(o=>{const x0=zx+o,sh=11;
-    // fundație până jos, ca zigguratul să stea pe deal
-    fg.fillStyle=th.far;fg.fillRect(x0-59,base,118,H-base);
-    for(let s=0;s<4;s++){const w=118-s*26,y=base-(s+1)*sh;fg.fillStyle=th.far;fg.fillRect(x0-w/2,y,w,sh);fg.fillStyle=th.farL;fg.fillRect(x0-w/2,y,w,1);}
-    fg.fillStyle=th.farL;fg.fillRect(x0-5,base-4*sh,10,4*sh);fg.fillStyle=th.far;for(let y=base-4*sh;y<base;y+=3)fg.fillRect(x0-5,y,10,1);
-    fg.fillStyle=th.far;fg.fillRect(x0-11,base-4*sh-9,22,9);fg.fillStyle=th.farL;fg.fillRect(x0-11,base-4*sh-9,22,1);fg.fillRect(x0-2,base-4*sh-6,4,6);}));
-  const palm=(px,b0)=>wrap(o=>{const x0=px+o,base=Math.max(b0,hill(((px%FW)+FW)%FW)+2);fg.fillStyle=th.far;fg.fillRect(x0,base,2,H-base);for(let i=0;i<30;i++)fg.fillRect(x0+Math.round(Math.sin(i/30*1.3)*4),base-i,2,1);
-    const tx=x0+4,ty=base-30;[0.2,-0.4,-1.1,-2.0,-2.7,-3.3].forEach(a=>{for(let j=0;j<12;j++)fg.fillRect(Math.round(tx+Math.cos(a)*j),Math.round(ty+Math.sin(a)*j+j*j*0.06),2,2);});});
-  [60,90,300,330,420,700,740].forEach((px,i)=>palm(px,150+(i%2)*3));
-  }
+  else dyn=desertFar(fg,th,R,hill,FW);
   // mid layer
   const [mid,mg]=mkCanvas(FW,H);
   if(th.mid==='hills'){for(let x=0;x<FW;x++){const h=(170+Math.sin(x*TAU*3/FW)*12+Math.sin(x*TAU*7/FW+1)*6)|0;mg.fillStyle=th.midC;mg.fillRect(x,h,1,H);mg.fillStyle=th.midL;mg.fillRect(x,h,1,2);}
@@ -221,8 +211,9 @@ function getBG(ti){
     const mh=x=>(172+Math.sin(x*TAU*3/FW)*10+Math.sin(x*TAU*7/FW+1)*5)|0;
     for(let x=0;x<FW;x++){const h=mh(x);mg.fillStyle=th.midC;mg.fillRect(x,h,1,H);mg.fillStyle=th.midL;mg.fillRect(x,h,1,2);}
     forestFirs(mg,R,FW,mh);}
-  else{for(let x=0;x<FW;x++){const h=(174+Math.sin(x*TAU*2/FW)*10+Math.sin(x*TAU*5/FW+2)*5)|0;mg.fillStyle=th.midC;mg.fillRect(x,h,1,H);mg.fillStyle=th.midL;mg.fillRect(x,h,1,1);}
-    const h2=x=>(186+Math.sin(x*TAU*3/FW+1)*6)|0;for(let x=0;x<FW;x++){mg.fillStyle=th.midD;mg.fillRect(x,h2(x),1,H);}}
+  else{const dune=x=>(174+Math.sin(x*TAU*2/FW)*10+Math.sin(x*TAU*5/FW+2)*5)|0;for(let x=0;x<FW;x++){const h=dune(x);mg.fillStyle=th.midC;mg.fillRect(x,h,1,H);mg.fillStyle=th.midL;mg.fillRect(x,h,1,1);}
+    const h2=x=>(186+Math.sin(x*TAU*3/FW+1)*6)|0;for(let x=0;x<FW;x++){mg.fillStyle=th.midD;mg.fillRect(x,h2(x),1,H);}
+    const md=desertMid(mg,th,FW,dune,h2);if(dyn)Object.assign(dyn,md);}   // scheletul de pe dune; scorpionul
   // clouds
   let clouds=null;
   if(th.clouds){const [cl,cg]=mkCanvas(FW,110),cn=th.cloudN||7;for(let i=0;i<cn;i++){const cx=40+i*Math.floor(770/cn)+(R()*40|0),cy=20+(R()*60|0),k=3+(R()*3|0);

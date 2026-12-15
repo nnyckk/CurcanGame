@@ -102,6 +102,12 @@ function caveDeco(){
   d.earthBones=[];for(let tx=u.a+1;tx<u.a+u.w-1;tx++){const h=vhash(tx,719);if(h%6!==0)continue;
     const b={x:tx*TS+(h>>>4)%10,y:8+(h>>>9)%(SUB_CEIL*TS-28),k:2+(h>>>15)%6,f:(h>>>19)%2},ty=Math.floor(b.y/TS);
     if(grid[ty][tx]==='D'&&grid[ty][tx+1]==='D'&&grid[ty+1][tx]==='D')d.earthBones.push(b);}   // doar în pământ, nu peste puțuri
+  // Pe jos, rar: un craniu sau un os, în față
+  d.floorBones=[];for(let tx=u.a+1;tx<u.a+u.w-2;tx++){const h=vhash(tx,907);if(h%10!==7||shaft(tx)||shaft(tx+1))continue;
+    if(grid[12][tx]!=='D'||grid[11][tx]!=='.'||grid[12][tx+1]!=='D'||grid[11][tx+1]!=='.')continue;
+    const x=tx*TS+(h>>>5)%6,y=floorY(tx);if(y!==floorY(tx+1))continue;
+    if(d.pools.some(pl=>x+16>pl.x0&&x<pl.x1)||d.mites.some(m=>Math.abs(m.x-x)<14)||d.gems.some(g=>Math.abs(g.x-x)<24)||d.shrooms.some(s=>Math.abs(s.x-x)<10))continue;
+    const k=[0,1,2,3,5,6][(h>>>9)%6];d.floorBones.push({x,y:y-BONES[k].length+1,k,f:(h>>>13)%2});}
   // Picături: din vârfurile de deasupra bălții și din câteva altele
   d.drips=d.tites.filter((s,i)=>s.pool||i%4===1).map((s,i)=>({x:s.x+(s.w>>1),y:s.y+s.len,t:40+i*37,pool:s.pool}));
   // Cristale: pe jos (i) sau în perete (['L'|'R', rând])
@@ -275,19 +281,21 @@ function drawStones(st,cx,dim){
 }
 // Craniu și os, în peretele din spate
 // Oase de mai multe forme și mărimi; o = orbită (închisă la culoare)
+// o contur, l lumină, b os, s umbră, d umbră adâncă, h/H corn, e orbite și găuri
+const BONE_PAL={o:'#2a1c1c',l:'#fbf6ea',b:'#e4dac4',s:'#b4a68a',d:'#86785e',h:'#56525a',H:'#8c8892',e:'#140c0c',t:'#fbf6ea'};
 const BONES=[
-  [".####.","######","#oo#oo","######",".#.#.#"],                                  // craniu mic
-  ["..#####..",".#######.","#########","#oo##oo##","#########",".#.#.#.#.","..#.#.#.."],   // craniu mare
-  ["##...##",".#####.","##...##"],                                                   // os scurt
-  ["##.......##",".#########.","##.......##"],                                       // os lung
-  ["#.#",".#.",".#.",".#.",".#.","#.#"],                                             // os în picioare
-  ["##....","##....","..#...","...#..","....##","....##"],                           // os oblic
-  ["..###.",".#....","#.....","#.....",".#....","..###."],                           // coastă curbată
-  ["#.#.#.#",".#####.","#.#.#.#"]];                                                  // bucată de șira spinării
+  ["...oooooo...","..obllllbo..",".obllllbbbo.","obllbbbbbbso","obeebbbbbbso","oeeebbbbbsso","obeobbbbbsdo",".obbbbbbsdo.","..otbtbssdo.","...oooooo..."],   // craniu din profil
+  ["o...........o","ho.........oh","Hho.......ohH","hhhooooooohhh",".ohblllllbho.","..obbbbbbbo..","..oeebbbeeo..","..oebbsbbeo..","...obbsbbo...","...obsbsbo...","....oeoeo....",".....ooo....."],   // craniu de vacă
+  ["..ooooooo..",".obllllbbo.","obllbbbbbso","obbbbbbbbso","oeeebbbeeeo","oeeebsbeeeo","obbbbebbbso",".obbbbbbso.","..otototo..","...ooooo..."],   // craniu cu dinți
+  ["..oooooo......",".oblllbbooo...","obleebbbbbbooo","obeebbbbbbbbso","obbbbbbsbbbsso",".otbtbtbtbtsdo","..ooooooooooo."],   // bot lung, cu dinți
+  [".oooooo.","obllllbo","oblbbbso","obbbbbso","obbbbsso","obsoosso","oso..oso",".o....o."],   // dinte
+  [".......oo.","......olbo",".....olbbo","....olbso.","...olbso..","..olbso...",".olbso....","olbbo.....","obso......",".oo......."],   // os oblic
+  [".oo.....oo.","olbooooolbo",".obllllbbo.","obsooooobso",".oo.....oo."],   // os culcat
+  [".o.o.o.o.","obbbbbbbo","osbsbsbso",".o.o.o.o."]];   // bucată de șira spinării
 function drawBones(b,cx){
   const x=Math.round(b.x-cx);if(x<-20||x>W+20)return;const S=BONES[b.k];
   S.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c==='.')continue;
-    ctx.fillStyle=c==='o'?'#2a1c1c':j===S.length-1?'#a89c84':'#d8d0bc';ctx.fillRect(b.f?x+r.length-1-i:x+i,b.y+j,1,1);}});
+    ctx.fillStyle=BONE_PAL[c];ctx.fillRect(b.f?x+r.length-1-i:x+i,b.y+j,1,1);}});
 }
 // Decorul peșterii, peste tile-uri
 function drawCaveLife(cx){
@@ -298,6 +306,7 @@ function drawCaveLife(cx){
   for(const s of d.tites)drawSpike(s,cx,1);
   for(const s of d.falls)if(s.st!=='gone')drawSpike(s,cx,1,s.st==='shake'?((s.t>>1)%2?1:-1):0);
   for(const s of d.mites)drawSpike(s,cx,-1);
+  for(const b of d.floorBones)drawBones(b,cx);   // oasele de pe jos
   drawPitSpikes(d.pit,cx);
   for(const w of d.webs)drawWeb(w,cx);
   for(const s of d.shrooms)drawShroom(s,cx);

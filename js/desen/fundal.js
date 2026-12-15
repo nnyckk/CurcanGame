@@ -4,7 +4,7 @@ function par(img,f,y=0,extra=0){const w=img.width;let ox=-((cam.x*f+extra)%w);if
 // cy: camera sus/jos; dealurile coboară mai încet (paralaxă), cerul stă
 const BG_CAM_Y=0.35;
 function drawBG(cy=0){ctx.drawImage(bg.sky,0,0);const by=Math.round(-cy*BG_CAM_Y);ctx.save();ctx.translate(0,by);if(bg.clouds){par(bg.clouds,0.1,0,G.t*0.08);if(by>0){par(bg.clouds,0.08,-115,G.t*0.06+300);par(bg.clouds,0.06,-230,G.t*0.05+520);}}   // sus: încă două rânduri de nori
-  if(bg.dyn&&!bg.night)drawBirds();par(bg.far,0.2);if(bg.dyn)drawFarmLife();par(bg.mid,0.45);if(bg.near)par(bg.near,0.7);ctx.restore();}
+  if(bg.dyn&&!bg.night)(bg.dyn.desert?drawFalcon:drawBirds)();par(bg.far,0.2);if(bg.dyn)(bg.dyn.desert?drawDesertLife:drawFarmLife)();par(bg.mid,0.45);if(bg.dyn&&bg.dyn.desert)drawDesertNear();if(bg.near)par(bg.near,0.7);ctx.restore();}
 const BUMPY=[2,4,5,5,4,3,2,1];
 // Ca tileAt, dar vede și rândurile de sub nivel (doar pentru desen)
 const tileDraw=(x,y)=>y>=ROWS&&y<botRow?(x<0||x>=cols?'X':grid[y][x]):tileAt(x,y);
