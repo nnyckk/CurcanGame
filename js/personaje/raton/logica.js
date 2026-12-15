@@ -146,7 +146,7 @@ function updateRacc(e){
   else if(e.onGround&&e.air){e.air=false;e.land=RACC_LAND;e.hop=0;if(e.ph==='walk')e.vx=e.dir*RACC_V;}
   e.dist+=Math.abs(e.x-x0);   // cadrele de mers merg după drum, nu după timp
   if(e.y+e.h>WATER_Y&&overPit(e)){enterWater(e);return;}   // în apă: se scufundă, ca fermierul
-  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,200);mobSfx(e,'stomp');return;}   // pe țepi: moare
+  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,mobPushed(e)?200:0);mobSfx(e,'stomp');return;}   // pe țepi: moare
   if(e.y>H+20)e.remove=true;
 }
 // Înghețat: când se dezgheață, e tot în fund

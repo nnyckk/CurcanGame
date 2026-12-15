@@ -25,7 +25,7 @@ async function contReset(email){if(!CLOUD.ready)throw {code:'not-ready'};await C
 // ---- Pagina contului: ca restul meniului, cu literele jocului ----
 // Câmpurile sunt <input> invizibile peste casete: tastatura scrie în ele, canvasul le desenează
 const CONT_UI={view:'in',busy:false,msg:'',ok:false,show:false,inputs:{}};
-const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64],mc:['CODUL CAMEREI','text','off',4],ch:['MESAJ','text','off',40]};
+const CONT_FIELDS={cu:['NUME DE JUCĂTOR','text','nickname',12],ce:['EMAIL','email','email',64],cp:['PAROLĂ','password','current-password',64],mc:['CODUL CAMEREI','text','off',4],ch:['MESAJ','text','off',40],rc:['MESAJ','text','off',40]};   // rc: chatul din cursă
 const CONT_VIEWS={
   in:{t:'LOG IN',f:['ce','cp'],go:['INTRĂ','in'],links:[['CONT NOU','new'],['AM UITAT PAROLA','reset']]},
   new:{t:'CONT NOU',f:['cu','ce','cp'],go:['FĂ CONTUL','mk'],links:[['AM DEJA CONT','in']]},
@@ -56,8 +56,9 @@ function contInput(id){
   i=document.createElement('input');i.type=type;i.autocomplete=ac;i.maxLength=max;i.className='cin';i.spellcheck=false;i.setAttribute('autocapitalize','off');
   i.addEventListener('focus',()=>{const k=(MENU[G.menu]||[]).findIndex(it=>it.field===id);if(k>=0)G.sel=k;});
   i.addEventListener('input',()=>{CONT_UI.msg='';if(id==='mc'){i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'');MP.msg='';}
-    if(id==='ch'){const v=mpChatClean(i.value);if(v!==i.value)i.value=v;}});   // codul: doar litere mari
-  i.addEventListener('keydown',e=>{e.stopPropagation();contFieldKey(e,id);});   // tastele nu ajung la joc
+    if(id==='ch'||id==='rc'){const v=mpChatClean(i.value);if(v!==i.value)i.value=v;}});   // codul: doar litere mari
+  i.addEventListener('keydown',e=>{e.stopPropagation();if(id==='rc')rchatKey(e);else contFieldKey(e,id);});   // tastele nu ajung la joc
+  if(id==='rc')i.addEventListener('blur',()=>rchatClose());   // clic în altă parte: se închide
   document.body.appendChild(i);return CONT_UI.inputs[id]=i;
 }
 // Ochiul: arată / ascunde parola
@@ -76,7 +77,7 @@ function contFieldKey(e,id){
 }
 // Butonul principal merge doar cu toate câmpurile scrise
 const contReady=()=>CONT_VIEWS[CONT_UI.view].f.every(id=>CONT_UI.inputs[id]&&CONT_UI.inputs[id].value.trim());
-function contMsg(s,ok){CONT_UI.msg=s;CONT_UI.ok=!!ok;}
+function contMsg(s,ok){CONT_UI.msg=s;CONT_UI.ok=ok==='info'?ok:!!ok;}
 async function contAct(a){
   if(CONT_UI.busy||!contReady())return;const v=k=>CONT_UI.inputs[k]?CONT_UI.inputs[k].value:'';
   CONT_UI.busy=true;contMsg('...',true);
@@ -126,7 +127,8 @@ function drawContPage(){
     const e=CLOUD.email||'';txtMix(e,Math.round(W/2-([...e].length*6-1)/2),L.mail,'#ffffff',1,'#000');
     if(!CONT_UI.msg)txt(CONT_STATE[CLOUD.state]||'',W/2,L.msg,CLOUD.state==='idle'?'#7fff7f':CLOUD.state==='busy'?'#ffd23f':'#d8e4f0',1,'c','#000');   // mesajul ia locul stării
   }
-  if(CONT_UI.msg)txt(CONT_UI.msg,W/2,L.msg,CONT_UI.ok?'#7fff7f':'#ff6a72',1,'c','#000');
+  if(CONT_UI.msg){const s=CONT_UI.msg,col=CONT_UI.ok==='info'?'#ffd23f':CONT_UI.ok?'#7fff7f':'#ff6a72';   // mai lat decât câmpurile: scris mic
+    if([...s].length*6>CONT_FW)tinyTxt(s,Math.round(W/2-tinyW(s)/2),L.msg+2,col);else txt(s,W/2,L.msg,col,1,'c','#000');}
   contPlace();
 }
 // Caseta unui câmp: eticheta, textul scris (parola cu stele) și cursorul

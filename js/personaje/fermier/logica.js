@@ -92,7 +92,7 @@ function updateMan(e){
   moveY(e);
   if(e.y+e.h>WATER_Y&&overPit(e)){enterWater(e);return;}
   // Ajuns totuși cu picioarele pe țepi
-  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,200);mobSfx(e,'stomp');return;}
+  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,mobPushed(e)?200:0);mobSfx(e,'stomp');return;}
   if(moving)e.dist=(e.dist||0)+Math.abs(e.x-x0);   // cadrele de mers merg după drum
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }

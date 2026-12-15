@@ -62,6 +62,21 @@ function edRows(src,w,def,n=ED_ROWS){const out=[];
     for(let x=0;x<w;x++){const c=r[x];s+=c&&ED_TILES.includes(c)?c:(r.length?'.':def(y));}
     out.push(s);}
   return out;}
+// Checkpointul: coloana sau [coloana, rândul podelei]
+const cpX=c=>Array.isArray(c)?c[0]:c,cpR=c=>Array.isArray(c)?c[1]:12,cpSort=(a,b)=>cpX(a)-cpX(b);
+// Pe drum: podeaua de sub click (pământ, bloc, scândură, deal)
+const CP_FLOOR='DGBPMHARQXIZWNF=';
+function cpFloor(L,x,y){const g=L.grid,F=c=>CP_FLOOR.includes(c);   // doar chiar sub mouse: altfel e în aer
+  if(y<-ED_SKY||y>=ED_ROWS)return null;
+  if(F(g[y][x]))return y>-ED_SKY&&!F(g[y-1][x])?y:null;
+  return y+1<ED_ROWS&&F(g[y+1][x])?y+1:null;}
+// De ce nu se poate pune steagul aici ('' = se poate)
+function cpWhy(L,x,r,y){
+  if((L.plats||[]).some(p=>{const b=edPlatBox(p);return x>=b.x0&&x<=b.x1&&((y!=null&&y>=b.y0&&y<=b.y1)||(r!=null&&b.y0<=r-1&&b.y1>=r-3));}))return 'Steagul nu se pune pe platforme care se mișcă sau cad.';
+  if(r==null)return 'Steagul are nevoie de podea chiar sub el.';
+  if((L.cps||[]).some(c=>cpX(c)===x&&Math.abs(cpR(c)-r)<3))return 'Aici e deja un steag.';   // pe aceeași coloană: doar unul sub altul
+  for(let y=Math.max(-ED_SKY,r-3);y<r;y++)if('DGBPMHARQXIZWNF=^v<>SEK'.includes(L.grid[y][x]))return 'Steagul nu încape: deasupra podelei trebuie 3 pătrățele libere.';
+  return '';}
 const edInt=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 function edObjs(src,w,o,top=0){   // bănuți, inamici, pene, într-o zonă lată de w (top: -ED_SKY pe drum)
   const inX=x=>Number.isInteger(x)&&x>=0&&x<w,inY=y=>Number.isInteger(y)&&y>=top&&y<ED_ROWS,seen=new Set();
@@ -88,7 +103,7 @@ function edNorm(L){
   if(!deepIn)for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)o.grid[y]=edDeepRow(o.grid[ED_ROWS-1]);   // nivel vechi: pământul continuă în jos
   o.sky=edRows(L.sky,w,()=>'.',ED_SKY);edSkyFix(o);
   edObjs(L,w,o,-ED_SKY);
-  o.cps=[...new Set((L.cps||[]).filter(inX))].sort((a,b)=>a-b);
+  {const seen=new Set();o.cps=(L.cps||[]).filter(c=>inX(cpX(c))).map(c=>{const r=Array.isArray(c)?edInt(c[1],1-ED_SKY,13,12):12;return r===12?cpX(c):[cpX(c),r];}).filter(c=>{const k=cpX(c)+','+cpR(c);return !seen.has(k)&&seen.add(k);}).sort(cpSort);}
   o.boxes=edBoxes(L.boxes,o.grid,w);
   o.start=inX(L.start)?L.start:2;
   o.cage=L.cage&&inX(L.cage.x)?{x:L.cage.x,y:edInt(L.cage.y,1-ED_SKY,13,12),capt:edInt(L.cage.capt,0,4,0)}:null;
@@ -134,7 +149,7 @@ function edCageWhy(L,x,y){
   for(let r=b.y0;r<=b.y1;r++)for(let i=b.x0;i<=b.x1;i++)if((ED_CAGE_GROUND+'^v<>').includes(L.grid[r][i]))return 'Colivia are nevoie de loc liber: curcanul sare afară prin stânga.';
   const busy=L.coins.some(c=>inB(c[0],c[1]))||L.ents.some(m=>inB(m.x,m.y)||inB(m.x,m.y-1))||L.golds.some(g=>inB(g.x,g.y))
     ||L.plats.some(p=>{const mv=p.kind==='move',mx=mv&&p.ax==='x'?p.range:0,my=mv&&p.ax==='y'?p.range:0;return cols(p.x,p.w+mx)&&p.y<=b.y1&&p.y+my>=b.y0;})
-    ||(L.cps||[]).some(c=>cols(c,1))||cols(L.start,1)||(Number.isInteger(L.in)&&((b.y0<(L.inH||6)&&cols(L.in,2))||(b.y0<(L.outH||6)&&cols(L.out,2))))||(L.cave&&['in','out'].some(k=>{const r=edHoleBox(L,k);return r.x0<=b.x1&&r.x1>=b.x0&&r.y0<=y&&r.y1>=b.y0;}))
+    ||(L.cps||[]).some(c=>cols(cpX(c),1))||cols(L.start,1)||(Number.isInteger(L.in)&&((b.y0<(L.inH||6)&&cols(L.in,2))||(b.y0<(L.outH||6)&&cols(L.out,2))))||(L.cave&&['in','out'].some(k=>{const r=edHoleBox(L,k);return r.x0<=b.x1&&r.x1>=b.x0&&r.y0<=y&&r.y1>=b.y0;}))
     ||(L.goal&&cols(L.goal.x,L.goal.type==='sign'?5:12))||(L.cafe&&cols(L.cafe.x,6));
   return busy?'Lângă colivie trebuie să fie liber: fără bănuți, inamici, platforme sau alte obiecte.':'';
 }
@@ -153,7 +168,7 @@ function edPlatWhy(L,p){
   let sr=12;if(Number.isInteger(L.start))while(sr>(L.sky?-ED_SKY:0)&&'DBMHXI^'.includes(L.grid[sr-1][L.start]))sr--;
   const g=L.goal,sg=g&&g.type==='sign';
   if(Number.isInteger(L.in)&&(hit({x0:L.in,x1:L.in+1,y0:0,y1:(L.inH||6)-1})||hit({x0:L.out,x1:L.out+1,y0:0,y1:(L.outH||6)-1})))return 'Platforma blochează puțul peșterii.';
-  if(hit({x0:L.start,x1:L.start,y0:sr-1,y1:sr})||(L.cps||[]).some(c=>hit({x0:c,x1:c,y0:9,y1:13}))
+  if(hit({x0:L.start,x1:L.start,y0:sr-1,y1:sr})||(L.cps||[]).some(c=>hit({x0:cpX(c),x1:cpX(c),y0:cpR(c)-3,y1:cpR(c)+1}))
     ||(g&&hit({x0:g.x,x1:g.x+(sg?4:11),y0:sg?2:7,y1:13}))||(L.cafe&&hit({x0:L.cafe.x,x1:L.cafe.x+5,y0:(L.cafe.y??12)-6,y1:(L.cafe.y??12)+1})))return 'Platforma trece prin start, checkpoint, final sau cafenea.';
   return '';
 }
@@ -184,6 +199,7 @@ function customBuild(L){
   const objs=(o,ox)=>{for(const [x,y] of o.coins)m.c(ox+x,y);for(const e of o.ents)m.e(e.t,ox+e.x,e.y);for(const g of o.golds)m.pana(ox+g.x,g.y,g.kind);};
   for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)m.grid[y]=new Array(m.w).fill('.');   // rândurile de dedesubt (doar decor)
   put(L.grid,0);
+  for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)for(let x=0;x<L.w;x++)if(m.grid[y][x]==='.'&&m.grid[y-1][x]!=='.')m.grid[y][x]='D';   // sub nivel: gol doar sub o groapă
   if(cv){const cr=edDeepRow(cv.grid[ED_ROWS-1]);for(let y=ED_ROWS;y<ED_ROWS+ED_DEEP;y++)for(let x=0;x<cr.length;x++){const c=y>ED_ROWS?'D':cr[x];if(c!=='.')m.grid[y][L.w+x]=c;}}   // sub peșteră: pământ; gropile au fund
   if(L.sky)L.sky.forEach((r,i)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.')m.grid[i-ED_SKY][x]=r[x];});   // rândurile de sus
   m.tall=true;   // nivelurile din editor: camera urcă oricând curcanul trece de marginea de sus
@@ -194,7 +210,7 @@ function customBuild(L){
   m.winds=[];const winds=(a,ox)=>{for(const c of a||[])m.winds.push({x:(ox+c.x)*TS,y:c.y*TS,w:c.w*TS,h:c.h*TS,dir:c.dir,v:(c.dir==='up'?ED_WIND_UP:ED_WIND_PUSH)[(c.speed||3)-1]});};
   winds(L.winds,0);
   objs(L,0);m.boxes=(L.boxes||[]).map(b=>b.slice());   // ce iese din blocuri
-  for(const x of L.cps)m.cp(x);
+  for(const c of L.cps)m.cp(cpX(c),Array.isArray(c)?c[1]:null);
   if(L.cage)m.colivie(L.cage.x,L.cage.y);
   if(L.goal)m.goal(L.goal.type,L.goal.x);
   if(cv){const a=L.w;

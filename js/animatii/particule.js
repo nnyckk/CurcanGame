@@ -1,6 +1,7 @@
 'use strict';
 // ===== PARTICULE ȘI TEXTE PLUTITOARE =====
-function addScore(n,x,y){if(WORLD.mute)return;G.score+=n;if(x!==undefined)popups.push({x,y,s:String(n),t:45,c:'#fff'});}
+function addScore(n,x,y){if(WORLD.mute||!n)return;   // 0: fără „0” pe ecran
+  G.score+=n;if(x!==undefined)popups.push({x,y,s:String(n),t:45,c:'#fff'});}
 function popup(s,x,y,c='#ffd23f'){popups.push({x,y,s,t:60,c});}
 function dust(x,y,n){if(inPool(x,y)){poolSplash(x,n+2);return;}   // în balta din peșteră: stropi, nu praf
   for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-0.5)*1.5,vy:-Math.random()*0.8,g:0.02,life:18,max:18,col:'#efe6d6',s:2});}

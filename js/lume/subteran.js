@@ -128,11 +128,12 @@ function updateCaveLife(){
   for(const s of d.falls){
     if(s.st!=='gone')s.floor=spikeFloor(s);   // primul bloc tare de sub el (și cărămizile)
     const mob=e=>!e.dead&&!e.remove&&e.active&&!moleSafe(e);   // mobii: și ei îl pornesc
-    if(s.st==='wait'&&((Math.abs(px-(s.x+s.w/2))<22&&p.y>s.y&&p.y<s.floor)||enemies.some(e=>mob(e)&&e.x<s.x+s.w&&e.x+e.w>s.x&&e.y>s.y&&e.y<s.floor))){s.st='shake';s.t=0;sfx.bump();}
+    const me=Math.abs(px-(s.x+s.w/2))<22&&p.y>s.y&&p.y<s.floor;
+    if(s.st==='wait'&&(me||enemies.some(e=>mob(e)&&e.x<s.x+s.w&&e.x+e.w>s.x&&e.y>s.y&&e.y<s.floor))){s.st='shake';s.mine=me;s.t=0;sfx.bump();if(G.race)worldEmit({k:'tite',i:d.falls.indexOf(s)});}   // cursa: cade și la ceilalți
     else if(s.st==='shake'&&++s.t>=28)s.st='fall';
     else if(s.st==='fall'){s.vy=Math.min(s.vy+0.35,7);s.y+=s.vy;
       const hb={x:s.x+1,y:s.y+s.len*0.3,w:s.w-2,h:s.len*0.7};if(!p.dead&&overlap(p,hb))hurt(0);
-      for(const e of enemies)if(mob(e)&&overlap(e,hb)){if(e.frozen)shatter(e,200);else if(e.type==='man')killMan(e,2,200);else lightBomb(e);}   // cade pe mob: îl omoară
+      for(const e of enemies)if(mob(e)&&overlap(e,hb)){if(G.race&&!WORLD.host){worldTiteHit(e,s.mine);continue;}const pts=s.mine?200:0;if(e.frozen)shatter(e,pts);else if(e.type==='man')killMan(e,2,pts);else lightBomb(e);}   // cade pe mob: puncte doar dacă l-ai pornit tu (cursa: la gazdă)
       if(s.y+s.len>=s.floor){s.st='gone';sfx.brk();G.shake=4;
         for(let i=0;i<10;i++)parts.push({x:s.x+Math.random()*s.w,y:s.floor-2,vx:(Math.random()-0.5)*2.4,vy:-1.5-Math.random()*2,g:0.2,life:24,max:24,col:i%2?theme.dirt:mixHex(theme.dirtD,'#000000',0.3),s:i%3?1:2});}}}
 }

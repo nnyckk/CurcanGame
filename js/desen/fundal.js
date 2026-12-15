@@ -9,8 +9,18 @@ const BUMPY=[2,4,5,5,4,3,2,1];
 // Ca tileAt, dar vede și rândurile de sub nivel (doar pentru desen)
 const tileDraw=(x,y)=>y>=ROWS&&y<botRow?(x<0||x>=cols?'X':grid[y][x]):tileAt(x,y);
 // Vecinii lângă care pământul nu are margine
-const EARTH_N='GDIXF',EARTH_BLK='BPMHARQES';
+const EARTH_N='GDIXF',EARTH_BLK='BPMHARQESU';
 const EDGE_CACHE=new Map();
+// Țepi, scândură, bloc invizibil: se vede ce e în spate
+const SEE_T='^v<>=V',BLK_T='BPMHARQESNU';   // BLK_T: blocurile; fundalul se vede când sar, lovite
+function seeBack(tx,ty){const B='YZW';let l=tx-1,r=tx+1;
+  const sk=t=>SEE_T.includes(t)||BLK_T.includes(t);while(sk(tileDraw(l,ty)))l--;while(sk(tileDraw(r,ty)))r++;
+  const a=tileDraw(l,ty),b=tileDraw(r,ty),u=tileDraw(tx,ty-1);
+  if(B.includes(a)&&(a===b||(!B.includes(b)&&b!=='.')))return a;
+  if(B.includes(b)&&a!=='.')return b;
+  return B.includes(u)?u:'';}
+// Vecinul, cu fundalul în loc de tile-ul transparent
+const tileBk=(x,y)=>{const t=tileDraw(x,y);return SEE_T.includes(t)||BLK_T.includes(t)?seeBack(x,y)||t:t;};
 // Pământ cu margini: contur închis și umbră unde se termină
 // bare = pământ gol deasupra (în peșteră): margine de sus deschisă la culoare și colțuri rotunjite ca la iarbă
 function earthEdge(img,l,r,b,grass,bare){
@@ -29,8 +39,8 @@ function earthEdge(img,l,r,b,grass,bare){
 // Tile-ul de bază al pământului, fără margini
 const earthBase=(c,tx,ty)=>c==='G'?(tiles.Gv?pickVar(tiles.Gv,tx,ty):tiles.G):(tiles.Dv?pickVar(tiles.Dv,tx,ty):tiles.D);
 // Dealurile din spate: aceeași culoare pe toată înălțimea; umbra vine din harta de umbră, ca la prim-plan
-function wImg(tx,ty){const u=tileDraw(tx,ty-1);if(u!=='W'&&u!=='Z')return tiles.WG;const a=tiles.Wd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
-function zImg(tx,ty){if(tileDraw(tx,ty-1)!=='Z')return tiles.ZG;const a=tiles.Zd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
+function wImg(tx,ty){const u=tileBk(tx,ty-1);if(u!=='W'&&u!=='Z')return tiles.WG;const a=tiles.Wd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
+function zImg(tx,ty){if(tileBk(tx,ty-1)!=='Z')return tiles.ZG;const a=tiles.Zd[0];return a.length>1?pickVar(a,tx,ty):a[0];}
 const N4=[[1,0],[-1,0],[0,1],[0,-1]];
 // Ce se vede prin colțurile rotunjite: pasajul sau pământul din spate
 function behindEarth(tx,ty){
@@ -56,7 +66,7 @@ function shadePaint(ox0,ox1){
   const T=-topRow,R=botRow+T,cw=cx1-cx0+1,w=cw*4,h=R*4,D=new Float32Array(w*h),L=new Uint8Array(w*h),INF=1e9;
   // Fiecare strat are umbra lui: 1 = pământul din față, 2 = dealul din spate, 3 = cel și mai din spate
   const layer=c=>c==='G'||c==='D'?1:c==='Z'?2:c==='W'?3:0;
-  const LT=new Uint8Array(cw*R);for(let r=0;r<R;r++){const row=grid[r-T];for(let c=0;c<cw;c++)LT[r*cw+c]=layer(row[c+cx0]);}
+  const LT=new Uint8Array(cw*R);for(let r=0;r<R;r++){const row=grid[r-T];for(let c=0;c<cw;c++){const ch=row[c+cx0];LT[r*cw+c]=layer(SEE_T.includes(ch)?seeBack(c+cx0,r-T):ch);}}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=LT[(y>>2)*cw+(x>>2)];L[y*w+x]=l;D[y*w+x]=l?INF:0;}
   // Distanța până la marginea propriului strat (două treceri); alt strat contează ca loc gol
   const at=(x,y,l)=>x<0||x>=w||y>=h||y<0?INF:L[y*w+x]===l?D[y*w+x]:0;
@@ -99,14 +109,14 @@ function darkFringe(px,w,y,cx){const x=Math.round(px-cx);if(x<-40||x>W)return;
 }
 // Pasajul prin deal: umbră sub tavan; la gură peretele coboară și se rotunjește
 function drawTunnel(tx,ty,cx){
-  const x=tx*TS-cx,y=ty*TS,rc=tileDraw(tx,ty-1),open=t=>t!=='Y'&&!EARTH_N.includes(t);
+  const x=tx*TS-cx,y=ty*TS,rc=tileBk(tx,ty-1),open=t=>t!=='Y'&&!EARTH_N.includes(t);
   ctx.drawImage(tiles.Yv[vhash(tx,ty)%3],x,y);
   if(rc==='.'){darkFringe(tx*TS,TS,y,cx);return;}   // deschis spre cer: ca groapa peșterii
-  if(EARTH_BLK.includes(rc)){ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(x,y,16,3);ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(x,y+3,16,3);return;}   // sub cărămizi: doar umbra tavanului
+  if(EARTH_BLK.includes(tileDraw(tx,ty-1))){ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(x,y,16,3);ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(x,y+3,16,3);return;}   // sub cărămizi: doar umbra tavanului
   if(!EARTH_N.includes(rc))return;
   ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(x,y,16,3);ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(x,y+3,16,3);
   const d=mixHex(theme.dirtD,'#000000',0.45),top=earthBase(rc,tx,ty-1),tex=earthBase('D',tx,ty);
-  for(const s of [-1,1]){if(!open(tileDraw(tx+s,ty)))continue;
+  for(const s of [-1,1]){if(!open(tileBk(tx+s,ty)))continue;
     const P=(i,yy,col)=>{ctx.fillStyle=col;ctx.fillRect(x+(s<0?i:15-i),yy,1,1);};
     const row=(src,sy,n,yy)=>{if(n>0){const sx=s<0?1:15-n;ctx.drawImage(src,sx,sy,n,1,x+sx,yy,n,1);}};
     const sh=s<0?[[1,'rgba(0,0,0,0.15)']]:[[1,'rgba(0,0,0,0.25)'],[2,'rgba(0,0,0,0.12)']];
@@ -125,7 +135,10 @@ function drawTiles(cx,mid){
   const at=tileDraw;
   for(const back of [true,false]){
   if(!back){drawEarthShade(cx,true);if(mid)mid();}
-  for(let ty=y0;ty<=y1;ty++){const row=grid[ty];for(let tx=x0;tx<=x1;tx++){const c=row[tx];if(c==='.'||BACK_T.includes(c)!==back)continue;
+  for(let ty=y0;ty<=y1;ty++){const row=grid[ty];for(let tx=x0;tx<=x1;tx++){const c=row[tx];if(c==='.')continue;
+    if(back&&(SEE_T.includes(c)||BLK_T.includes(c))){const k=seeBack(tx,ty);   // fundalul din spatele lui
+      if(k==='Y')drawTunnel(tx,ty,cx);else if(k)ctx.drawImage(k==='Z'?zImg(tx,ty):wImg(tx,ty),tx*TS-cx,ty*TS);continue;}
+    if(BACK_T.includes(c)!==back)continue;
     // Placa de gheață se desenează în drawWater
     if(c==='I'){
       if(isCopca(tx-1))drawStake(tx*TS+3-cx);

@@ -28,7 +28,7 @@ MENU.mpres=[
 MENU.rpause=[{label:'CONTINUĂ',act:()=>pauseClose()},{label:'IEȘI DIN CURSĂ',act:()=>raceQuit()}];
 // JOACĂ → MULTIPLAYER: doar cu cont
 function mpOpen(){
-  if(!CLOUD.user){contOpen();contMsg('INTRĂ ÎN CONT CA SĂ JOCI ÎMPREUNĂ');return;}
+  if(!CLOUD.user){contOpen();contMsg('MULTIPLAYER DOAR CU CONT','info');return;}
   MP.msg='';openMenu('mp',0);mpLoad().catch(e=>{MP.msg=mpErr(e);});
 }
 async function mpDo(fn){if(MP.busy)return;MP.busy=true;MP.msg='...';try{await fn();MP.msg='';}catch(e){MP.msg=mpErr(e);}MP.busy=false;}
@@ -46,7 +46,7 @@ function mpCopy(){
 MP.inv=((location.search.match(/[?&]cam=([A-Za-z]{4})\b/)||[])[1]||'').toUpperCase();
 function mpInvite(){
   if(!MP.inv||!CLOUD.authed||G.state!=='title')return;
-  if(!CLOUD.user){if(!MP.invAsk){MP.invAsk=true;contOpen();contMsg('INTRĂ ÎN CONT CA SĂ INTRI ÎN CAMERA '+MP.inv);}return;}
+  if(!CLOUD.user){if(!MP.invAsk){MP.invAsk=true;contOpen();contMsg('MULTIPLAYER DOAR CU CONT','info');}return;}
   if(CLOUD.state!=='idle')return;
   const c=MP.inv;MP.inv='';const u=new URL(location.href);u.searchParams.delete('cam');history.replaceState(null,'',u.pathname+u.search+u.hash);
   MP.msg='';openMenu('mp',0);mpDo(async()=>{await mpJoin(c);openLobby();});
@@ -56,29 +56,38 @@ CLOUD.subs.push(mpInvite);
 const mpChatClean=s=>s.toUpperCase().replace(/Ş/g,'Ș').replace(/Ţ/g,'Ț').replace(/[^A-Z0-9ĂÂÎȘȚ !?.,:'\/+\-]/g,'');
 const MP_BAD=/^(PUL[AĂEI].*|PIZD.*|MUI[EA]|FUT.*|C[AĂ]C[AĂ]T.*|FUCK.*|SHIT.*)$/;
 const mpBad=s=>s.split(' ').map(w=>MP_BAD.test(w.replace(/[^A-ZĂÂÎȘȚ]/g,''))?'*'.repeat([...w].length):w).join(' ');
-function mpSay(){
-  const inp=contInput('ch'),s=mpBad(mpChatClean(inp.value).trim().slice(0,40));if(!s||!MP.ref)return;
+function mpSay(id='ch'){
+  const inp=contInput(id),s=mpBad(mpChatClean(inp.value).trim().slice(0,40));if(!s||!MP.ref)return;
   const now=mpNow();if(now-MP.sayT>=2000)MP.sayN=0;   // 2 secunde de liniște: iar 5
   if(MP.sayN>=5){MP.slow=G.t;sfx.tick();return;}   // 5 la rând, apoi pauză
-  MP.sayN++;MP.sayT=now;inp.value='';sfx.plip();
+  MP.sayN++;MP.sayT=now;inp.value='';sfx.plip();MP.chatUp=0;   // scrii: te întorci jos
   mpMine(c=>{const m=mpMsgs(c).slice(-4);m.push({s,t:now});c.m=m;});
 }
-// Ultimele mesaje din cameră, de la toți
-function mpChat(n){const out=[];
-  for(const u of mpIds()){const p=MP.players[u];for(const o of mpMsgs(p))out.push({name:String(p.name||''),col:MP_COLS[p.col]||'#ffffff',s:mpBad(mpChatClean(o.s).slice(0,40)),t:o.t});}
-  for(const o of MP.notes)out.push({name:'',col:o.col,s:o.s,t:o.t});   // anunțurile: fără nume
-  return out.sort((a,b)=>a.t-b.t).slice(-n);}
-const MP_CHAT_N=3,MP_CHAT_LH=9;
+// Tot chatul din cameră, de când ai intrat (fiecare ține doar ultimele 5 ale lui)
+const MP_LOG_MAX=60;
+function mpChat(){let add=0;
+  const put=(k,o)=>{if(MP.logK[k])return;MP.logK[k]=1;o.at=G.t;MP.log.push(o);add++;};   // at: când a sosit la mine
+  for(const u of mpIds()){const p=MP.players[u];for(const o of mpMsgs(p))put(u+'|'+o.t+'|'+o.s,{name:String(p.name||''),col:MP_COLS[p.col]||'#ffffff',s:mpBad(mpChatClean(o.s).slice(0,40)),t:o.t});}
+  for(const o of MP.notes)put('n|'+o.t+'|'+o.s,{name:'',col:o.col,s:o.s,t:o.t});   // anunțurile: fără nume
+  if(add){MP.log.sort((a,b)=>a.t-b.t);if(MP.log.length>MP_LOG_MAX)MP.log.splice(0,MP.log.length-MP_LOG_MAX);if(MP.chatUp>0)MP.chatUp+=add;}   // citești mai sus: rămâi pe loc
+  MP.chatUp=Math.max(0,Math.min(MP.chatUp,MP.log.length-MP_CHAT_N));return MP.log;}
+const MP_CHAT_N=3,MP_CHAT_LH=9,MP_SB=5;   // MP_SB: lățimea barei
+const mpChatBox=L=>({x:L.x,y:L.chat,w:L.w,h:MP_CHAT_N*MP_CHAT_LH+4});
+// Bara de scroll: șina și mânerul
+function mpSbar(L){const b=mpChatBox(L),n=MP.log.length,max=n-MP_CHAT_N;if(max<=0)return null;
+  const tx=b.x+b.w-MP_SB-2,ty=b.y+2,th=b.h-4,hh=Math.max(6,Math.round(th*MP_CHAT_N/n)),hy=ty+Math.round((th-hh)*(1-MP.chatUp/max));
+  return {tx,ty,tw:MP_SB,th,hy,hh,max};}
 function drawMpChat(L){
-  const h=MP_CHAT_N*MP_CHAT_LH+4,x=L.x,y=L.chat;
+  const {x,y,h}=mpChatBox(L);
   ctx.fillStyle='#120e20';ctx.fillRect(x,y,L.w,h);ctx.fillStyle='#2e2a48';mpFrame(x,y,L.w,h);
-  const msgs=mpChat(MP_CHAT_N);
+  const all=mpChat(),msgs=all.slice(Math.max(0,all.length-MP_CHAT_N-MP.chatUp),all.length-MP.chatUp),sb=mpSbar(L);
   if(!msgs.length)tinyTxt('SPUNE CEVA!',x+5,y+5,'#4a4466');
-  ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,L.w-2,h-2);ctx.clip();
+  if(sb){ctx.fillStyle='#221c38';ctx.fillRect(sb.tx,sb.ty,sb.tw,sb.th);ctx.fillStyle=MP.sbDrag||MP.sbHov?'#ffffff':'#6a6488';ctx.fillRect(sb.tx,sb.hy,sb.tw,sb.hh);}
+  ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,L.w-2-(sb?MP_SB+3:0),h-2);ctx.clip();
   msgs.forEach((o,j)=>{const ly=y+5+j*MP_CHAT_LH;if(!o.name){tinyTxt(o.s,x+5,ly,o.col);return;}
     const nm=o.name.toUpperCase()+':';tinyTxt(nm,x+5,ly,o.col);tinyTxt(o.s,x+5+tinyW(nm+' '),ly,'#d8e4f0');});
   ctx.restore();
-  if(G.t-MP.slow<60){const s='AȘTEAPTĂ PUȚIN';tinyTxt(s,x+L.w-5-tinyW(s),y+5,'#ff6a72');}   // prea repede
+  if(G.t-MP.slow<60){const s='AȘTEAPTĂ PUȚIN';tinyTxt(s,x+L.w-5-(sb?MP_SB+3:0)-tinyW(s),y+5,'#ff6a72');}   // prea repede
 }
 // Cupa: câte curse ai câștigat în camera asta
 const MP_CUP=['#####','.###.','..#..','..#..','.###.'];
@@ -296,3 +305,15 @@ function drawLvlThumb(def,x,y,w,h){
   const img=hop?tkSmall().J.r:tkSmall().RN[Math.floor(G.t/4)%6].r;ctx.drawImage(img,x+28-(img.width>>1),gy-img.height-lift);
   ctx.restore();
 }
+// Chatul: rotița, mânerul tras, clic pe șină
+const mpChatOn=()=>menuOn()&&G.menu==='lobby'&&!!MP.ref;
+function mpPt(e){const r=cv.getBoundingClientRect();return {x:((e.clientX-r.left)/r.width*cv.width-OXV)/KV,y:((e.clientY-r.top)/r.height*cv.height-OYV)/KV};}
+const mpIn=(p,x,y,w,h)=>p.x>=x&&p.x<x+w&&p.y>=y&&p.y<y+h;
+function mpSbTo(py,sb){const f=(py-MP.sbOff-sb.ty)/Math.max(1,sb.th-sb.hh);MP.chatUp=Math.round((1-Math.max(0,Math.min(1,f)))*sb.max);}
+cv.addEventListener('wheel',e=>{if(!mpChatOn())return;const L=mpLayout(),b=mpChatBox(L);if(!mpIn(mpPt(e),b.x,b.y,b.w,b.h))return;e.preventDefault();
+  MP.chatUp=Math.max(0,Math.min(MP.log.length-MP_CHAT_N,MP.chatUp+(e.deltaY<0?1:-1)));},{passive:false});
+cv.addEventListener('pointerdown',e=>{if(!mpChatOn())return;const sb=mpSbar(mpLayout()),p=mpPt(e);if(!sb||!mpIn(p,sb.tx-2,sb.ty,sb.tw+4,sb.th))return;
+  MP.sbOff=p.y>=sb.hy&&p.y<sb.hy+sb.hh?p.y-sb.hy:sb.hh/2;MP.sbDrag=true;mpSbTo(p.y,sb);cv.setPointerCapture(e.pointerId);});   // pe șină: sare acolo
+cv.addEventListener('pointermove',e=>{if(!mpChatOn()){MP.sbHov=false;return;}const sb=mpSbar(mpLayout()),p=mpPt(e);
+  MP.sbHov=!!sb&&mpIn(p,sb.tx-2,sb.ty,sb.tw+4,sb.th);if(MP.sbDrag&&sb)mpSbTo(p.y,sb);});
+addEventListener('pointerup',()=>{MP.sbDrag=false;});

@@ -46,7 +46,7 @@ function explodeRace(e,cx,cy,R){
 }
 function explodeWorld(e,cx,cy,R){
   for(const o of enemies){if(o===e||o.dead||o.remove||o.sink||moleSafe(o))continue;const dx=o.x+o.w/2-cx,dy=o.y+o.h/2-cy;
-    if(dx*dx+dy*dy<R*R){if(o.frozen)shatter(o,300);else if(o.type==='man')killMan(o,2,300);else{if(!o.lit)o.litMax=12;o.lit=o.lit?Math.min(o.lit,12):12;}}}
+    if(dx*dx+dy*dy<R*R){const pts=e.byPlayer?300:0;if(o.frozen)shatter(o,pts);else if(o.type==='man')killMan(o,2,pts);else{if(!o.lit)o.litMax=12;o.lit=o.lit?Math.min(o.lit,12):12;if(e.byPlayer)o.byPlayer=true;}}}   // puncte: doar din bomba pornită de tine
   scareBoys(cx,cy);   // ucenicii fug
   // Boss-ul e mare
   if(bossFighting()){const dx=boss.x+boss.w/2-cx,dy=boss.y+boss.h/2-cy;if(dx*dx+dy*dy<(R+14)*(R+14))bossHit(Math.sign(dx)||1);}

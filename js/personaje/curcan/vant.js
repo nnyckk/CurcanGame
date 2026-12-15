@@ -21,7 +21,7 @@ function windGust(x,y){
 function gustMobs(x,y){
   for(const e of enemies){if(e.dead||e.remove||e.sink||e.enter||e.thrown||!e.active||(e.mole&&moleUnder(e)))continue;
     const dx=e.x+e.w/2-x,dy=e.y+e.h-y;if(Math.abs(dx)>GUST_R||Math.abs(dy)>2*TS)continue;
-    const s=Math.sign(dx)||1,k=1-Math.abs(dx)/GUST_R;e.gust=GUST_T;e.gvx=s*(1+GUST_V*k);e.vy=-1.2-1.4*k;e.onGround=false;e.plat=null;
+    const s=Math.sign(dx)||1,k=1-Math.abs(dx)/GUST_R;e.gust=GUST_T;e.windT=G.t;e.gvx=s*(1+GUST_V*k);e.vy=-1.2-1.4*k;e.onGround=false;e.plat=null;
     if(typeof e.dir==='number')e.dir=-s;}   // se uită spre tine
 }
 // Mobul împins: zboară înapoi, alunecă, apoi își vede de drum

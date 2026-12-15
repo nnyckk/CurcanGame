@@ -151,7 +151,7 @@ function updateMole(e){
   }
   e.vy=Math.min(e.vy+0.4,7);
   const moving=e.vx!==0,x0=e.x;moveX(e);if(e.hitWall&&e.ph==='walk')e.dir*=-1;moveY(e);
-  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,400);mobSfx(e,'stomp');return;}
+  if(e.onGround&&standsOnSpikes(e)){killMan(e,2,mobPushed(e)?400:0);mobSfx(e,'stomp');return;}
   if(moving)e.dist=(e.dist||0)+Math.abs(e.x-x0);   // cadrele de mers merg după drum
   if(e.y>H+20){if(e.key)keyDrop(e,true);e.remove=true;}
 }

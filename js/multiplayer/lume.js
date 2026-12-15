@@ -121,6 +121,7 @@ function worldMobAsk(ev){
     if(ev.how==='stomp'){if(e.frozen)shatter(e,0);else if(e.type==='man'){killMan(e,1,0);remLoud(e.x,()=>sfx.stomp());}else{if(!e.sit||e.slideDir)sitBomb(e);else kickBomb(e,ev.dir||1);}}
     else if(ev.how==='kick'){if(!e.kickT)kickBomb(e,ev.dir||1);}
     else if(ev.how==='ice'){freeze(e);}
+    else if(ev.how==='tite'){if(e.frozen)shatter(e,0);else if(e.type==='man')killMan(e,2,0);else lightBomb(e);}   // țurțurele căzut la altul
     else if(ev.how==='fire'){if(e.frozen)shatter(e,0);else if(e.type==='man'){killMan(e,2,0);remLoud(e.x,()=>sfx.burn());}else if(!e.sit)sitBomb(e);}
   }finally{WORLD.mute=false;}
 }
@@ -132,6 +133,8 @@ function worldStomp(e){
   if(e.frozen||e.type==='man'){const pts=[200,400,800,1600,3200][Math.min(p.combo,4)];worldLocalKill(e,1);addScore(e.boy?pts/2:pts,e.x+5,e.y-4);p.combo++;G.race.st.k++;}
   worldAskMob(e,'stomp',{dir:p.face});
 }
+// Țurțurele cade pe un mob la tine: îl vezi mort pe loc, gazda îl omoară la toți
+function worldTiteHit(e,mine){if(e.askT>mpNow())return;e.askT=mpNow()+300;if(e.frozen||e.type==='man'){worldLocalKill(e,2);if(mine){addScore(e.boy?100:200,e.x+5,e.y-4);G.race.st.k++;}}worldAskMob(e,'tite');}   // mine: l-ai pornit tu
 // Pana ta lovește o păpușă: focul o arde aici pe loc, gheața o îngheață gazda
 function worldFeatherHit(e,f){
   if(!f.ice&&(e.frozen||e.type==='man')){worldLocalKill(e,2);addScore(e.boy?100:200,e.x+5,e.y-4);G.race.st.k++;sfx.burn();}
@@ -159,6 +162,7 @@ function worldEvent(ev){
     else if(ev.k==='boom'){boomFx(ev.x,ev.y);worldBoomHit(ev.x,ev.y);}
     else if(ev.k==='bump'&&worldHost()){bumpMobs(ev.x,ev.y);}
     else if(ev.k==='plat'){const p=plats[ev.i];if(p&&p.kind==='fall'&&p.st===0){p.st=1;p.t=0;remLoud(p.x+p.w/2,()=>sfx.creak());}}   // altul a călcat pe scândura care cade
+    else if(ev.k==='tite'){const s=under&&caveDeco().falls[ev.i];if(s&&s.st==='wait'){if(inUnder()){s.st='shake';s.t=0;remLoud(s.x,()=>sfx.bump());}else s.st='gone';}}   // țurțurele din peșteră, pornit de altul
     else if(ev.k==='coin'){if(coins[ev.i]==null)coins[ev.i]={x:ev.x,y:ev.y,taken:false};}
   }finally{WORLD.replay=false;WORLD.mute=false;}
 }
