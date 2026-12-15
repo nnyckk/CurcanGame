@@ -53,7 +53,7 @@ function mpInvite(){
 }
 CLOUD.subs.push(mpInvite);
 // Chatul: litere mari, doar ce desenează fontul, fără cuvinte urâte
-const mpChatClean=s=>s.toUpperCase().replace(/Ş/g,'Ș').replace(/Ţ/g,'Ț').replace(/[^A-Z0-9ĂÂÎȘȚ !?.,:'\/+\-]/g,'');
+const mpChatClean=s=>s.toUpperCase().replace(/Ş/g,'Ș').replace(/Ţ/g,'Ț').replace(/[^A-Z0-9ĂÂÎȘȚ !?.,:;'"\/+\-()<>*_@=%#^]/g,'');   // doar ce are fontul
 const MP_BAD=/^(PUL[AĂEI].*|PIZD.*|MUI[EA]|FUT.*|C[AĂ]C[AĂ]T.*|FUCK.*|SHIT.*)$/;
 const mpBad=s=>s.split(' ').map(w=>MP_BAD.test(w.replace(/[^A-ZĂÂÎȘȚ]/g,''))?'*'.repeat([...w].length):w).join(' ');
 function mpSay(id='ch'){
