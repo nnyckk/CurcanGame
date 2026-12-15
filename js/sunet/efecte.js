@@ -84,7 +84,7 @@ const sfx={
   drip(){if(!AC)return;const t=AC.currentTime;tone('sine',1500+Math.random()*400,t,0.09,0.05,sfxG,600);tone('sine',900,t+0.1,0.06,0.015,sfxG,500);},
   // Gheața: trosnet scurt când mai crapă un pic
   crack(){if(!AC)return;const t=AC.currentTime;noise(t,0.09,0.3,sfxG,3200);tone('square',1400,t,0.05,0.05,sfxG,500);},
-  iceBreak(){if(!AC)return;const t=AC.currentTime;noise(t,0.45,0.4,sfxG,2600);tone('triangle',1200,t,0.3,0.12,sfxG,180);},
+  iceBreak(){if(!AC)return;const t=AC.currentTime;noise(t,0.35,0.16,sfxG,2600);tone('triangle',1200,t,0.25,0.05,sfxG,180);},   // mai încet
   freeze(){arp([86,93,98],0.05,0.05,'triangle');},
   // Puterea de gheață: urcare cristalină la afină
   iceUp(){arp([72,76,79,84,79,84,88,91,88,91,96],0.04,0.09,'triangle');},
@@ -122,7 +122,7 @@ const sfx={
   rattle(){if(!AC)return;const t=AC.currentTime;for(let i=0;i<3;i++){tone('square',1100-i*120,t+i*0.07,0.03,0.05,sfxG);noise(t+i*0.07,0.03,0.1,sfxG,3000);}},
 };
 // Pitch diferit la fiecare redare (±10%); melodiile rămân exacte
-const SFX_VARY={coin:0.03,jump:0.1,fwip:0.1,fwipIce:0.1,pound:0.1,poundUp:0.1,stab:0.1,burn:0.1,stomp:0.1,bump:0.03,brk:0.03,kick:0.1,splash:0.1,crack:0.1,shatter:0.1,thud:0.1};   // bănuțul rămâne exact
+const SFX_VARY={jump:0.1,fwip:0.1,fwipIce:0.1,pound:0.1,poundUp:0.1,stab:0.1,burn:0.1,stomp:0.1,bump:0.03,brk:0.03,kick:0.1,splash:0.1,crack:0.1,shatter:0.1,thud:0.1};   // bănuțul rămâne exact
 for(const k in SFX_VARY){const f=sfx[k],v=SFX_VARY[k];sfx[k]=()=>{SFX_P=1+(Math.random()*2-1)*v;try{f();}finally{SFX_P=1;}};}
 // Sunetul unui mob: tare cât se vede pe ecran, apoi tot mai încet, iar foarte departe deloc
 const SFX_NEAR=W/2+16,SFX_FAR=W/2+300;

@@ -80,6 +80,7 @@ let tool={mode:'pointer',el:'D'},view={cam:0,view:25,cols:L.w,state:'edit'},play
 // O acțiune nouă: ce era înainte intră în istoria de anulare, la prima schimbare
 const begin=()=>{pending=JSON.stringify(L);};
 function commit(){
+  if(L.slick)L.slick=L.slick.filter(s=>edSlickOk(L,s[0],s[1]));   // fără blocul de sub el, stratul pleacă
   if(pending!==null){undo.push(pending);if(undo.length>100)undo.shift();redo=[];pending=null;}
   changed();
 }
@@ -109,6 +110,9 @@ function floorRow(z,x,y){if(CSOL.includes(z.grid[y][x]))return null;let r=y;whil
 // Cristalul din pătrățelul (x, y)
 function gemAt(c,x,y){return c.gems.find(g=>typeof g==='number'?g===x&&y>=7:g[0]==='C'?g[1]===x&&(y===g[2]||y===g[2]+1):g[0]==='F'?g[1]===x&&(y===g[2]-1||y===g[2]-2):g[1]===y&&((g[0]==='L'&&x<=1)||(g[0]==='R'&&x>=c.w-2)));}
 const allGolds=()=>L.golds.length+(L.cave?L.cave.golds.length:0);
+// Stratul de gheață: pe blocul din click sau pe cel chiar de sub el
+const hasSlick=(x,y)=>!!(L.slick&&L.slick.some(s=>s[0]===x&&s[1]===y));
+function slickRow(x,y){if(!inMain()||y>=ED_ROWS)return null;if(edSlickOk(L,x,y))return y;return L.grid[y][x]==='.'&&y+1<ED_ROWS&&edSlickOk(L,x,y+1)?y+1:null;}
 function setT(z,x,y,c){const r=z.grid[y];if(r[x]===c)return false;z.grid[y]=r.slice(0,x)+c+r.slice(x+1);return true;}
 // Rândul pe care stă curcanul la start
 function startRow(x,z=L){let gy=12;const top=z.sky?-ED_SKY:0;while(gy>top&&SOLID.includes(z.grid[gy-1][x]))gy--;return gy;}
@@ -187,12 +191,13 @@ function eraseDecor(c,x,y){
   return JSON.stringify([c.gems,c.bats,c.fall,c.pools])!==n;
 }
 function eraseAt(x,y){
+  if(inMain()&&hasSlick(x,y)){L.slick=L.slick.filter(s=>!(s[0]===x&&s[1]===y));return true;}   // întâi stratul de gheață
   const z=zone(),n=z.ents.length+z.coins.length+z.golds.length;
   z.ents=z.ents.filter(m=>!(m.x===x&&(m.y===y||m.y-1===y)));
   z.coins=z.coins.filter(c=>!(c[0]===x&&c[1]===y));
   z.golds=z.golds.filter(g=>!(g.x===x&&g.y===y));
   if(z.ents.length+z.coins.length+z.golds.length<n)return true;
-  {const p=hitPlat(x,y);if(p){z.plats=z.plats.filter(q=>q!==p);return true;}}
+  {const p=hitPlat(x,y);if(p){if(p.ice){delete p.ice;return true;}z.plats=z.plats.filter(q=>q!==p);return true;}}   // întâi gheața de pe ea
   if(hitCage(x,y)){z.cage=null;return true;}
   {const i=hitCp(x,y);if(i>=0){z.cps.splice(i,1);return true;}}
   if(!inMain()&&L.cstart===x){const sr=startRow(x,z);if(y>=sr-1&&y<=sr){L.cstart=null;status('Startul s-a întors pe drum.');return true;}}
@@ -209,7 +214,7 @@ function cageGuard(x,y,erase){
   const b=edCageBox(c.x,c.y),gx=x>=b.x0&&x<=c.x;
   if(erase)return gx&&y===c.y;   // guma: doar pământul de sub ea
   if(x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)return true;
-  if(gx&&(tool.el==='water'||tool.el==='I')&&c.y>=12)return true;
+  if(gx&&(tool.el==='water'||(tool.el==='I'&&slickRow(x,y)===null))&&c.y>=12)return true;
   return gx&&y===c.y&&!(ED_TILES.includes(tool.el)&&ED_CAGE_GROUND.includes(tool.el));
 }
 // Găurile peșterii și aerul de deasupra: bănuții au voie
@@ -221,7 +226,8 @@ function holeGuard(x,y,erase){
 // Drumul platformelor: bănuții au voie, restul nu
 function platGuard(x,y,erase){
   const e=tool.el;if(erase||e==='coin'||e==='water'||e==='mvx'||e==='mvy'||e==='fall')return false;
-  const ty=e==='I'?12:y;
+  if(e==='I'&&hitPlat(x,y))return false;   // gheața se pune pe platformă
+  const ty=e==='I'&&slickRow(x,y)===null?12:y;
   return zone().plats.some(p=>{const b=edPlatBox(p);return x>=b.x0&&x<=b.x1&&ty>=b.y0&&ty<=b.y1;});
 }
 // first = click, nu trasul mai departe
@@ -236,7 +242,10 @@ function applyAt(x,y,erase,first){
   if(erase)return eraseAt(x,y);
   const e=tool.el,o=OPT[e]||{};
   if(!inMain()&&!CAVE_EL.has(e))return false;
-  if(e==='I'){if(!isSnow())return false;const a=setT(z,x,12,'I');return setT(z,x,13,'.')||a;}   // gheața: doar pe rândul solului, cu apă dedesubt
+  if(e==='I'){if(!isSnow())return false;
+    {const p=inMain()&&hitPlat(x,y);if(p){if(p.ice)return false;p.ice=true;return true;}}   // pe platformă
+    const sy=slickRow(x,y);if(sy!==null){if(hasSlick(x,sy))return false;(L.slick=L.slick||[]).push([x,sy]);return true;}   // strat pe bloc
+    if(y<12||L.grid[12][x]!=='.')return false;const a=setT(z,x,12,'I');return setT(z,x,13,'.')||a;}   // pe apă: gheața lacului
   if(e==='water'){const a=setT(z,x,12,'.');return setT(z,x,13,'.')||a;}   // apa: scoate solul din coloană
   if(e==='H'){const k=o.kind||'normal',a=setT(z,x,y,POWER[k]),b=k==='normal'?setBox(z,x,y,o.small,o.big):setBox(z,x,y);return a||b;}   // și ce iese din el
   if(e==='^')return setT(z,x,y,ED_SPIKES[o.dir||'up']);   // țepii, întorși cum ai ales   // blocul cu puterea aleasă
@@ -322,6 +331,7 @@ function elAt(x,y){
     if(['plat','pwidth','range'].includes(d.k))return d.o.kind==='fall'?'fall':d.o.ax==='x'?'mvx':'mvy';
     if(d.k==='wind'||d.k==='wsize')return 'wind';
     if(d.k==='hole')return d.h==='x'?'cavein':'caveout';if(d.k==='goal')return L.goal.type==='sign'?'sign':'rest';return d.k;}
+  if(inMain()&&hasSlick(x,y))return 'I';
   const c=z.grid[y][x];if(c!=='.')return c==='A'||c==='R'||c==='Q'?'H':'v<>'.includes(c)?'^':c;
   return inMain()&&y>=12&&z.grid[12][x]==='.'&&z.grid[13][x]==='.'?'water':null;
 }
@@ -349,7 +359,8 @@ const inR=(r,x,y)=>r&&x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1;
 const normR=(a,b)=>({x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)});
 // Scoate din zonă tot ce e în dreptunghi și ține minte ce era
 function cutR(r){
-  const z=zone(),it={tiles:[],coins:[],ents:[],golds:[],plats:[]};
+  const z=zone(),it={tiles:[],coins:[],ents:[],golds:[],plats:[],slick:[]};
+  if(inMain()&&L.slick)L.slick=L.slick.filter(s=>inR(r,s[0],s[1])?(it.slick.push(s),false):true);
   for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){const c=z.grid[y][x];if(c==='.')continue;if(!inMain()&&(x===0||x===z.w-1))continue;it.tiles.push([x,y,c]);setT(z,x,y,'.');}
   z.coins=z.coins.filter(c=>inR(r,c[0],c[1])?(it.coins.push(c),false):true);
   z.ents=z.ents.filter(e=>inR(r,e.x,e.y)?(it.ents.push(e),false):true);
@@ -365,6 +376,7 @@ function pasteR(it,dx,dy){
   for(const e of it.ents)if(ok(e.x+dx,e.y+dy))z.ents.push({t:e.t,x:e.x+dx,y:e.y+dy});
   for(const g of it.golds)if(ok(g.x+dx,g.y+dy))z.golds.push({x:g.x+dx,y:g.y+dy,kind:g.kind});
   for(const p of it.plats)if(ok(p.x+dx,p.y+dy))z.plats.push(Object.assign({},p,{x:p.x+dx,y:p.y+dy}));
+  if(inMain())for(const s of it.slick||[])if(ok(s[0]+dx,s[1]+dy))(L.slick=L.slick||[]).push([s[0]+dx,s[1]+dy]);
 }
 function startChunk(x,y){const before=JSON.stringify(L),it=cutR(selR);chunk={base:JSON.stringify(L),it,x,y,r:selR,before};L=edSkyFix(JSON.parse(before));}
 function dragChunk(x,y){
@@ -432,7 +444,7 @@ const nameIn=$('#name');
 nameIn.addEventListener('input',()=>{L.name=nameIn.value.toUpperCase();changed();});
 $('#biome').addEventListener('click',e=>{const b=e.target.closest('[data-biome]');if(!b||b.disabled||playing||L.biome===b.dataset.biome)return;
   begin();L.biome=b.dataset.biome;
-  if(L.biome!=='iarna')for(let x=0;x<L.w;x++)if(L.grid[12][x]==='I')setT(L,x,12,'.');   // gheața există doar iarna
+  if(L.biome!=='iarna'){for(let x=0;x<L.w;x++)if(L.grid[12][x]==='I')setT(L,x,12,'.');L.slick=[];L.plats.forEach(p=>delete p.ice);}   // gheața există doar iarna
   if(!isSnow()&&tool.el==='I')setTool(null,'D');
   commit();});
 $('#look').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b||b.disabled||playing)return;const v=b.dataset.look;if((L.look||'')===v)return;
@@ -445,7 +457,7 @@ function resize(w){
   L.sky=L.sky.map(r=>w>L.w?r+'.'.repeat(w-L.w):r.slice(0,w));edSkyFix(L);   // și rândurile de sus
   L.w=w;const inW=x=>x<w;
   L.coins=L.coins.filter(c=>inW(c[0]));L.ents=L.ents.filter(m=>inW(m.x));L.golds=L.golds.filter(g=>inW(g.x));L.cps=L.cps.filter(c=>inW(cpX(c)));
-  L.plats=L.plats.filter(p=>inW(p.x));if(L.start>=w)L.start=w-1;
+  L.plats=L.plats.filter(p=>inW(p.x));if(L.start>=w)L.start=w-1;L.slick=(L.slick||[]).filter(s=>inW(s[0]));
   L.winds=(L.winds||[]).filter(c=>inW(c.x));L.winds.forEach(c=>c.w=Math.min(c.w,w-c.x));
   if(L.cage&&!inW(L.cage.x))L.cage=null;if(L.goal&&!inW(L.goal.x))L.goal=null;if(L.cafe&&!inW(L.cafe.x))L.cafe=null;
   if(L.cave){L.cave.x=Math.min(L.cave.x,w-2);L.cave.x2=Math.min(L.cave.x2,w-2);if(Math.abs(L.cave.x-L.cave.x2)<2)L.cave.x2=Math.max(0,L.cave.x-3);}
@@ -609,6 +621,7 @@ function paintThumb(cv,l){
       if(c==='Y'){cell(x,y,1,1,'rgba(20,10,10,.6)');continue;}
       if(c==='='||c==='I'){cell(x,y,1,0.4,TILE_COL[c]);continue;}
       cell(x,y,1,1,TILE_COL[c]||'#888');}}
+  for(const [x,y] of l.slick||[])if(x>=x0&&x<x0+n&&y>=0)cell(x,y,1,0.3,TILE_COL.I);
   for(const [x,y] of l.coins)if(x>=x0&&x<x0+n)cell(x+0.3,y+0.3,0.4,0.4,'#ffd23f');
   for(const m of l.ents)if(m.x>=x0&&m.x<x0+n)cell(m.x+0.2,m.y-0.7,0.6,0.7,m.t==='man'?'#ff4a4a':m.t==='bomb'?'#202020':m.t==='racc'?'#8a9096':'#f4f4f4');
   if(l.start>=x0&&l.start<x0+n){let r=12;while(r>0&&'DBMHXI^'.includes(l.grid[r-1][l.start]))r--;cell(l.start+0.15,r-1,0.7,1,'#ffffff');cell(l.start+0.45,r-1.25,0.3,0.3,'#e8323e');}
@@ -724,7 +737,7 @@ addEventListener('keydown',e=>{
 // ---- Panoul din dreapta: poza elementului, ce face, setările lui ----
 const DESC={D:'Pământ. Iarba, marginile și colțurile se pun singure.',Z:'Deal din spate, mai închis: pe iarba lui de sus se poate sta.',
   W:'Deal și mai din spate. Se pune după cele din față.',Y:'Pasaj prin deal: scobit în pământ, treci prin el.',X:'Piatră: bloc tare, pentru trepte.',
-  I:'Gheață peste apă, pe rândul solului. Crapă dacă stai pe ea.',water:'Groapă cu apă: scoate solul din toată coloana.',
+  I:'Gheață. Pe apă: crapă dacă stai pe ea. Pe pământ, piatră, blocuri sau platforme: un strat pe care aluneci.',water:'Groapă cu apă: scoate solul din toată coloana.',
   '^':'Țepi: te rănesc dacă îi atingi pe partea cu vârfuri. Îi poți întoarce: pe tavan sau pe pereți.','=':'Scândură: stai pe ea, treci prin ea de dedesubt.',B:'Cărămidă: o spargi doar când ești mare.',
   M:'Bloc M: lovit de dedesubt, dă un bănuț.',H:'Bloc cu putere: dă grăunte, ardei iute sau afină de gheață.',coin:'Bănuț în aer. La 100 primești o viață.',
   cp:'Checkpoint: dacă mori, reapari aici.',start:'De aici pornește curcanul.',gopen:'Pană de aur la vedere, greu de luat.',
@@ -925,6 +938,7 @@ function drawMap(){
       if(c==='I'){cell(x,y,1,0.4,TILE_COL[c]);cell(x,13,1,1,th.water);continue;}
       cell(x,y,1,1,TILE_COL[c]||'#888');}
   }
+  if(!cave)for(const [x,y] of L.slick||[])cell(x,y,1,0.3,TILE_COL.I);   // stratul de gheață
   if(th.night&&!cave){mg.fillStyle='rgba(12,18,56,.4)';mg.fillRect(0,0,Wd,Hd);}
   // Lucrurile puse
   const dot=(x,y,c,r)=>{mg.fillStyle=c;mg.beginPath();mg.arc((x+0.5)*sx,(y+0.5-R0)*rh,Math.max(1.5*dpr,rh*(r||0.35)),0,Math.PI*2);mg.fill();};

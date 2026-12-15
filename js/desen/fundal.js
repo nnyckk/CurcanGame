@@ -146,7 +146,7 @@ function drawTiles(cx,mid){
       continue;}
     // Blocul-slot se desenează o singură dată
     if(c==='S'||c==='E'){if(at(tx-1,ty)!==c&&at(tx,ty-1)!==c)drawSlotBlock(tx*TS-cx,ty*TS,c==='E');continue;}
-    let img=(c==='M'||c==='H')?mf:c==='A'?tiles.A[fi]:c==='R'?tiles.R[fi]:c==='Q'?tiles.Q[fi]:c==='P'?tiles.B:c==='F'&&at(tx,ty-1)==='F'?tiles.F2:tiles[c];   // V nu are desen
+    let img=(c==='M'||c==='H')?mf:c==='A'?tiles.A[fi]:c==='R'?tiles.R[fi]:c==='Q'?tiles.Q[fi]:c==='B'||c==='P'?(tiles.Bv?pickVar(tiles.Bv,tx,ty):tiles.B):c==='F'&&at(tx,ty-1)==='F'?tiles.F2:c==='X'&&tiles.Xv?pickVar(tiles.Xv,tx,ty):tiles[c];   // V nu are desen
     if(c==='G'||c==='D')img=earthBase(c,tx,ty);else if(c==='Z')img=zImg(tx,ty);else if(c==='W')img=wImg(tx,ty);
     if(c==='Y'){drawTunnel(tx,ty,cx);continue;}
     if(c==='G'||c==='D'){const u=behindEarth(tx,ty);if(u)ctx.drawImage(u,tx*TS-cx,ty*TS);}
@@ -159,6 +159,7 @@ function drawTiles(cx,mid){
     if(!img)continue;let oy=0;for(const b of bumps)if(b.tx===tx&&b.ty===ty)oy=b.dn?BUMPY[b.t]>>1:-BUMPY[b.t];   // lovit de sus: se lasă puțin în jos
     ctx.drawImage(img,tx*TS-cx,ty*TS+oy);
     // Iarna: puțină zăpadă pe blocuri, platforme și trepte
-    if(theme.snow&&!inUnder()&&SNOW_CAPPED.includes(c)){const up=at(tx,ty-1);if(!solid(up)&&up!=='=')ctx.drawImage(tiles.cap,tx*TS-cx,ty*TS+oy);}}}}
+    if(theme.snow&&!inUnder()&&SNOW_CAPPED.includes(c)){const up=at(tx,ty-1);if(!solid(up)&&up!=='=')ctx.drawImage(tiles.cap,tx*TS-cx,ty*TS+oy);}
+    if(onSlick(tx,ty)&&!solid(at(tx,ty-1)))drawSlick(tx,ty,tx*TS-cx,ty*TS+oy);}}}   // stratul de gheață
   drawEarthShade(cx);
 }
