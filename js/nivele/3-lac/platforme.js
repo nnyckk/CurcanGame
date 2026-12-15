@@ -9,7 +9,7 @@ const PLANK_WORN=[
 const PLAT_H=6,PLAT_SHAKE=45,PLAT_BACK=180;
 function makePlat(d){
   const p={kind:d.kind,x:d.x*TS,y:d.y*TS,w:d.w*TS,h:PLAT_H,x0:d.x*TS,y0:d.y*TS,ax:d.ax,range:(d.range||0)*TS,
-    period:d.period||240,phase:d.phase||0,dx:0,dy:0,solid:true,st:0,t:0,vy:0,alpha:1,wet:false};
+    period:d.period||240,phase:d.phase||0,dx:0,dy:0,solid:true,st:0,t:0,vy:0,alpha:1,wet:false,ice:!!d.ice};
   platMove(p);return p;
 }
 // Poziția platformei care se mișcă la cadrul de acum
@@ -63,7 +63,7 @@ function drawPlats(cx){
     if(x>W+4||x+p.w<-4)continue;
     if(p.st===1){x+=(p.t>>1)%2?1:-1;y+=(p.t>>2)%2;}   // tremură
     if(p.alpha<1)ctx.globalAlpha=p.alpha;
-    drawPlank(x,y,p.w,p.kind);
+    drawPlank(x,y,p.w,p.kind);if(p.ice)drawPlatIce(p,x,y);
     ctx.globalAlpha=1;
   }
 }

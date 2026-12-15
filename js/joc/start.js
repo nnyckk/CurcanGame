@@ -21,7 +21,7 @@ function startLevel(quiet){
   grid=m.grid;cols=m.w;topRow=m.tall?-SKY_ROWS:0;botRow=m.grid.length;cam.y=0;   // sus: doar în nivelurile înalte (editorul îl pune și el)
   theme=THEMES[def.theme];tiles=getTiles(def.theme);bg=getBG(def.theme);goal=m.goalDef;if(goal){goal.hit=-1;goal.best=0;goal.bell=false;goal.swing=0;}
   enemies=m.ents.map(d=>makeEnemy(d.type,d.x,d.y));raccTrash=[];boxMap=new Map((m.boxes||[]).map(b=>[b[0]+','+b[1],b]));   // ce iese din blocuri   // raccTrash: gunoaiele ratonilor
-  if(G.duck){G.duck=false;applyAudio();}G.frame=0;plats=m.plats.map(makePlat);currents=(m.winds||[]).map(c=>({...c}));boss=m.bossDef?makeBoss(m.bossDef):null;cafe=m.cafeDef?makeCafe(m.cafeDef):null;under=m.underDef?makeUnder(m.underDef):null;G.inUnder=false;G.subT=0;G.doorT=0;G.inCafe=false;G.talk=null;G.lift=0;golds=makeGolds(m);
+  if(G.duck){G.duck=false;applyAudio();}G.frame=0;plats=m.plats.map(makePlat);currents=(m.winds||[]).map(c=>({...c}));slickInit(m);boss=m.bossDef?makeBoss(m.bossDef):null;cafe=m.cafeDef?makeCafe(m.cafeDef):null;under=m.underDef?makeUnder(m.underDef):null;G.inUnder=false;G.subT=0;G.doorT=0;G.inCafe=false;G.talk=null;G.lift=0;golds=makeGolds(m);
   // Mobii puși pe o platformă care se mișcă stau pe ea de la început
   for(const e of enemies){const p=plats.find(p=>Math.abs(p.y-(e.y+e.h))<1&&e.x+e.w>p.x&&e.x<p.x+p.w);if(p)e.plat=p;}
   makeCage(m);   // colivia și cine are cheia

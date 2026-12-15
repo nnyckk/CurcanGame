@@ -66,13 +66,18 @@ function edIcons(){
   ED.iconTheme=CUSTOM.theme;
   const u=c=>c?c.toDataURL():'',can=(w,h,f)=>{const [c,g]=mkCanvas(w,h);f(g,c);return c;};
   const draw=(w,h,f)=>can(w,h,g=>{const old=ctx;ctx=g;try{f();}finally{ctx=old;}});   // desenele jocului, pe un canvas mic
-  const sw=(col,h,y)=>can(16,16,g=>{g.fillStyle=col;g.fillRect(0,y||0,16,h||16);});
   const H=can(16,16,g=>{g.drawImage(tiles.M[0],0,0);g.fillStyle='#e8323e';g.fillRect(11,1,4,4);g.fillStyle='#fff';g.fillRect(12,2,2,2);});
+  // Apa: groapă între două maluri, cu valuri și luciu
+  const WAT=can(16,16,g=>{const w=theme.water,p=(c,x,y,a,b)=>{g.fillStyle=c;g.fillRect(x,y,a,b);};
+    g.drawImage(tiles.G,0,0,3,16,0,0,3,16);g.drawImage(tiles.G,13,0,3,16,13,0,3,16);   // malurile
+    p(w.body,3,5,10,6);p(w.deep,3,11,10,5);
+    for(const [x,y] of [[3,4],[4,3],[5,3],[6,4],[7,4],[8,4],[9,3],[10,3],[11,4],[12,4]])p(w.top,x,y,1,1);   // valurile
+    p(w.foam,4,3,2,1);p(w.foam,9,3,2,1);p(w.glint,5,7,3,1);p(w.glint,9,9,2,1);p(w.top,6,12,2,1);});
   const CPI=can(16,16,g=>{g.fillStyle='#cfd3dc';g.fillRect(3,1,2,15);g.fillStyle='#ffcf40';g.fillRect(5,2,9,6);});
   const plank=img=>can(32,8,g=>{g.drawImage(img,0,0);g.drawImage(img,16,0);});
   const Dc=can(16,16,g=>{g.drawImage(tiles.D,0,0);g.fillStyle=theme.dirtL;g.fillRect(0,0,16,1);});   // pământul din peșteră: fără iarbă
   toParent({edIcons:{D:u(tiles.G),Dc:u(Dc),H_ice:u(tiles.A[0]),H_fire:u(tiles.R[0]),H_wind:u(tiles.Q[0]),Z:u(tiles.ZG),W:u(tiles.WG),Y:u(tiles.Yv[0]),X:u(tiles.X),I:u(tiles.I),'^':u(tiles['^']),tk_small:u(TKS.A.r),tk_big:u(TK.A.r),tk_fire:u(TKF.A.r),tk_ice:u(TKI.A.r),tk_wind:u(TKW.A.r),spk_up:u(tiles['^']),spk_down:u(tiles.v),spk_left:u(tiles['<']),spk_right:u(tiles['>']),'=':u(tiles['=']),
-    B:u(tiles.B),M:u(tiles.M[0]),H:u(H),water:u(sw(theme.water.body,11,5)),coin:u(COIN),cp:u(CPI),start:u(TKS.A.r),
+    B:u(tiles.B),M:u(tiles.M[0]),H:u(H),water:u(WAT),coin:u(COIN),cp:u(CPI),start:u(TKS.A.r),
     boy:u(BOY.A.r),man:u(MAN.A.r),mole:u(draw(22,20,()=>{ctx.drawImage(MOLE.A.r,0,0);drawPick(2,0,1,'hold');})),racc:u(RACC.SIT.l),bomb:u(BOMB.A.r),head:u(HEAD),
     gopen:u(GOLD_PANA),gbrick:u(can(16,16,g=>{g.drawImage(tiles.B,0,0);g.drawImage(GOLD_PANA,5,1);})),
     ghidden:u(can(16,16,g=>{g.globalAlpha=0.4;g.drawImage(GOLD_PANA,5,1);g.globalAlpha=1;g.strokeStyle='#ffd23f';g.setLineDash([2,2]);g.strokeRect(0.5,0.5,15,15);})),
@@ -199,7 +204,12 @@ function drawEditMarks(cy){
   if(t.mode==='pointer'){box('#ffffff');return;}
   if(t.mode==='pick'){box('#7fff7f');return;}
   const e=t.el,o=t.opt||{};ctx.globalAlpha=0.6;
-  if(e==='water'||e==='I'){ctx.fillStyle=e==='I'?'#dff4ff':theme.water.body;ctx.fillRect(X,12*TS+(e==='I'?0:5),TS,e==='I'?6:2*TS-5);}
+  const sr=e==='I'&&ED.region==='main'&&L.grid[h.y]?(edSlickOk(L,h.x,h.y)?h.y:h.y+1<ED_ROWS&&L.grid[h.y][h.x]==='.'&&edSlickOk(L,h.x,h.y+1)?h.y+1:null):null;   // strat pe bloc
+  const ip=e==='I'&&ED.region==='main'&&L.plats.find(p=>h.y===p.y&&h.x>=p.x&&h.x<p.x+p.w);   // pe platformă
+  if(ip){ctx.fillStyle='#dff4ff';ctx.fillRect(X,Y-1,TS,4);}
+  else if(sr!==null){ctx.fillStyle='#dff4ff';ctx.fillRect(X,sr*TS-1,TS,5);}
+  else if(e==='I'){if(h.y>=12&&L.grid[12]&&L.grid[12][h.x]==='.'){ctx.fillStyle='#dff4ff';ctx.fillRect(X,12*TS,TS,6);}}   // pe apă: gheața lacului
+  else if(e==='water'){ctx.fillStyle=theme.water.body;ctx.fillRect(X,12*TS+5,TS,2*TS-5);}
   else if(ED_TILES.includes(e)){const img=e==='D'?(ED.region==='cave'?tiles.D:tiles.G):e==='Z'?tiles.ZG:e==='W'?tiles.WG:e==='Y'?tiles.Yv[0]:e==='M'?tiles.M[0]:e==='H'?({ice:tiles.A,fire:tiles.R,wind:tiles.Q}[o.kind]||tiles.M)[0]:e==='^'?tiles[ED_SPIKES[o.dir]||'^']:tiles[e];if(img)ctx.drawImage(img,X,Y);}
   else if(e==='coin')ctx.drawImage(COIN,X+2,Y+2);
   else if(e==='boy'||e==='man')ctx.drawImage((e==='boy'?BOY:MAN).A.r,X,Y+TS-20);

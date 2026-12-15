@@ -104,10 +104,17 @@ function getTiles(ti){
     ".s...w...s....s.",
   ],{W:'#ffffff',w:'#eef4fa',s:'#cfdcea'},false);
   // mud brick
-  [c,g]=mkCanvas(16,16);g.fillStyle='#c98a4b';g.fillRect(0,0,16,16);g.fillStyle='#6a3a1a';
-  g.fillRect(0,7,16,1);g.fillRect(0,15,16,1);g.fillRect(7,0,1,7);g.fillRect(15,0,1,7);g.fillRect(3,8,1,7);g.fillRect(11,8,1,7);
-  g.fillStyle='#e6ae70';g.fillRect(0,0,7,1);g.fillRect(8,0,7,1);g.fillRect(0,8,3,1);g.fillRect(4,8,7,1);g.fillRect(12,8,4,1);
-  g.fillStyle='#a86a34';g.fillRect(5,3,1,1);g.fillRect(12,4,1,1);g.fillRect(8,11,1,1);T.B=c;
+  // Aceleași rosturi; fiecare cărămidă cu nuanța ei, pete fine, uneori un colț ciobit
+  const BR=[[0,1,7,6],[8,1,7,6],[0,9,3,6],[4,9,7,6],[12,9,4,6]],BT=['#c98a4b','#c38447','#ce9052'];
+  T.Bv=[0,1,2,3].map(v=>{const [c,g]=mkCanvas(16,16),r=rng(v*29+11),P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+    P(0,0,16,16,'#c98a4b');
+    BR.forEach(([x,y,w,h],i)=>{P(x,y,w,h,v?BT[(r()*3)|0]:BT[0]);
+      for(let k=0;k<2;k++)P(x+1+(r()*(w-2)|0),y+1+(r()*(h-2)|0),1,1,k?'#a86a34':'#b67840');});   // pete
+    P(0,7,16,1,'#6a3a1a');P(0,15,16,1,'#6a3a1a');P(7,0,1,7,'#6a3a1a');P(15,0,1,7,'#6a3a1a');P(3,8,1,7,'#6a3a1a');P(11,8,1,7,'#6a3a1a');
+    P(0,0,7,1,'#e6ae70');P(8,0,7,1,'#e6ae70');P(0,8,3,1,'#e6ae70');P(4,8,7,1,'#e6ae70');P(12,8,4,1,'#e6ae70');
+    if(v===3){P(14,6,1,1,'#6a3a1a');P(13,6,1,1,'#8a5228');P(14,5,1,1,'#8a5228');}   // colț ciobit
+    return c;});
+  T.B=T.Bv[0];
   // M block frames
   const mBlock=(bases,o,hi,sh,dk)=>bases.map(base=>{const [c,g]=mkCanvas(16,16);
     g.fillStyle=o;g.fillRect(0,0,16,16);g.fillStyle=base;g.fillRect(1,1,14,14);
@@ -122,9 +129,16 @@ function getTiles(ti){
   T.Q=mBlock(['#eaf2f8','#f1f6fa','#f8fbfd'],'#7890a8','#ffffff','#c2d0dc','#5a7088');   // blocul cu păpădie
   [c,g]=mkCanvas(16,16);g.fillStyle='#4a2a10';g.fillRect(0,0,16,16);g.fillStyle='#9a6030';g.fillRect(1,1,14,14);
   g.fillStyle='#b07840';g.fillRect(1,1,14,1);g.fillStyle='#4a2a10';[[2,2],[13,2],[2,13],[13,13]].forEach(([x,y])=>g.fillRect(x,y,1,1));T.U=c;
-  [c,g]=mkCanvas(16,16);g.fillStyle='#3a3a48';g.fillRect(0,0,16,16);g.fillStyle='#8a8fa0';g.fillRect(1,1,14,14);
-  g.fillStyle='#b8bccc';g.fillRect(1,1,14,2);g.fillRect(1,1,2,14);g.fillStyle='#5a5e6e';g.fillRect(1,13,14,2);g.fillRect(13,1,2,14);
-  g.fillStyle='#6a6e7e';g.fillRect(6,5,1,3);g.fillRect(7,8,1,2);g.fillRect(8,10,2,1);T.X=c;
+  // Piatra: aceeași ramă, fața cu pete fine și câte o fisură sau ciobitură diferită
+  const XD=[[[6,5],[6,6],[6,7],[7,8],[7,9],[8,10],[9,10]],[[10,4],[10,5],[9,6],[9,7],[8,8]],[[4,9],[5,10],[6,10],[7,11]],[]];
+  T.Xv=XD.map((cr,v)=>{const [c,g]=mkCanvas(16,16),r=rng(v*17+5),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1);};
+    g.fillStyle='#3a3a48';g.fillRect(0,0,16,16);g.fillStyle='#8a8fa0';g.fillRect(1,1,14,14);
+    for(let i=0;i<9;i++)P(3+(r()*10|0),3+(r()*10|0),i%3?'#7e8394':'#979cad');   // pete
+    g.fillStyle='#b8bccc';g.fillRect(1,1,14,2);g.fillRect(1,1,2,14);g.fillStyle='#5a5e6e';g.fillRect(1,13,14,2);g.fillRect(13,1,2,14);
+    for(const [x,y] of cr){P(x,y,'#6a6e7e');if(x+1<13)P(x+1,y,'#9da2b2');}   // fisura, cu marginea luminată
+    if(v===3){P(9,6,'#6a6e7e');P(10,6,'#6a6e7e');P(9,5,'#a4a9b8');P(10,5,'#a4a9b8');P(5,10,'#7e8394');}   // ciobitură mică
+    return c;});
+  T.X=T.Xv[0];
   // Podeaua cafenelei: scânduri vechi de lemn închis
   [c,g]=mkCanvas(16,16);g.fillStyle='#5a3a26';g.fillRect(0,0,16,16);g.fillStyle='#8a5c3a';g.fillRect(0,0,16,1);
   g.fillStyle='#6e4a30';g.fillRect(0,1,16,1);g.fillStyle='#462c1c';g.fillRect(0,6,16,1);g.fillRect(0,11,16,1);
