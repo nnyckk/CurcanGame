@@ -191,9 +191,9 @@ const CLOCK_ICON=["..###..",".#...#.","#..#..#","#..##.#","#.....#",".#...#.",".
 const STAR_ICON=["...#...","..###..","#######",".#####.","..###..",".##.##.",".#...#."];
 function drawClearCard(){
   const a=Math.min(1,(G.stateT-60)/14),e=1-(1-a)**3,dy=Math.round((1-e)*-18);
-  txtCute(G.final?'AI AJUNS!':'NIVEL TERMINAT!',W/2,42+dy,2,'#e8323e','#000000');
+  txtCute(G.final?'AI AJUNS!':G.secretOut?'DRUM SECRET!':'NIVEL TERMINAT!',W/2,42+dy,2,'#e8323e','#000000');
   // Sclipiri, pe lângă capetele titlului
-  const half=G.final?78:122;
+  const half=G.final?78:G.secretOut?100:122;
   for(const [sx,sy,ph] of [[-half-4,40,0],[half,52,16],[-half+10,60,30],[half-12,34,8]]){
     const t=(G.t+ph)%48;if(t>=24)continue;
     const r=t<6||t>=18?1:2,x=W/2+sx,y=sy+dy;
@@ -249,7 +249,7 @@ function drawIntro(){
   ctx.drawImage(img,100-(img.width>>1),192-img.height);
   if(th.snow)drawSnowfall();
   // „NIVELUL n” și numele nivelului
-  const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':'NIVELUL '+levelLabel(G.level),pw=[...lbl].length*6+13;
+  const own=!!def.custom,st=own&&!!G.story,lbl=st?(G.story.items[G.storyIdx].bonus?'NIVEL BONUS':'NIVELUL '+storyNum()):own?'NIVELUL TĂU':def.bonus?'NIVEL BONUS':def.secret?'NIVEL SECRET':'NIVELUL '+levelLabel(G.level),pw=[...lbl].length*6+13;
   uiBox(Math.round(W/2-pw/2),12+dy,pw,15);txt(lbl,W/2,16+dy,'#ffffff',1,'c',null);
   {const nm=own?custName():def.name||th.name,sm=(own||!!def.name)&&[...nm].length>12;txtCute(nm,W/2,sm?46+dy:40+dy,sm?2:3,'#e8323e','#000000');}
   if(!own&&G.mapRun)mapIntroInfo(92+dy);   // harta: lumea și penele nivelului

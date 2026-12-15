@@ -108,6 +108,7 @@ function updatePlay(){
     if(goal.type==='sign'){gateTrack();if(player.x+player.w>goal.x*TS+34){if(G.race)raceFinish();else{gateScore();luckyBreak();levelClear(false);}}}   // poarta: cât de sus treci
     else if(goal.type==='restaurant'&&restAtDoor()&&upPressed())levelClear(true);   // intri doar cu sus
   }
+  updateDoor();   // ușa secretă
   pm();updateFx();pm('uFX');updateCam();
 }
 // Mobii: fiecare cadru. Cursa: doar la gazdă, iar fiecare mob se uită după cel mai apropiat jucător
@@ -140,7 +141,9 @@ function updateDying(){
 }
 function updateClear(){
   G.stateT++;
-  if(!G.final){player.face=1;player.vx=1.3;player.vy=Math.min(player.vy+0.42,7);moveX(player);moveY(player);player.anim+=0.3;}
+  if(G.secretOut){const tx=sdoor.x+(DOOR_W-player.w)/2;player.x+=Math.sign(tx-player.x)*Math.min(0.8,Math.abs(tx-player.x));player.anim+=0.2;   // intră pe ușa secretă
+    if(G.stateT>25)player.alpha=Math.max(0,player.alpha-0.04);}
+  else if(!G.final){player.face=1;player.vx=1.3;player.vy=Math.min(player.vy+0.42,7);moveX(player);moveY(player);player.anim+=0.3;}
   else{const d=doorRect(),tx=d.x+d.w/2-player.w/2;player.x+=Math.sign(tx-player.x)*Math.min(0.8,Math.abs(tx-player.x));player.anim+=0.2;
     if(G.stateT>25)player.alpha=Math.max(0,player.alpha-0.04);}
   updateCam();

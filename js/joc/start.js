@@ -25,6 +25,7 @@ function startLevel(quiet){
   // Mobii puși pe o platformă care se mișcă stau pe ea de la început
   for(const e of enemies){const p=plats.find(p=>Math.abs(p.y-(e.y+e.h))<1&&e.x+e.w>p.x&&e.x<p.x+p.w);if(p)e.plat=p;}
   makeCage(m);   // colivia și cine are cheia
+  makeDoor(m);   // ușa secretă
   sleepInit();   // noaptea, unii fermieri dorm
   coins=m.coins.map(([x,y])=>({x:x*TS+8,y:y*TS+8,taken:false}));G.lvlCoins=0;   // bănuții luați acum
   for(const it of items)if(it.ghost)G.stash=it.type;   // pica din traistă când ai murit: se întoarce
@@ -57,5 +58,5 @@ function startLevel(quiet){
   playSong(G.inUnder?'cave':def.song||'main');
   applyAudio();
 }
-function levelClear(final){player.glide=false;goldSaveLevel();cageSaveLevel();achLevelClear();G.carryBig=player.big;G.carryFire=player.fire;G.carryIce=player.ice;G.carryWind=player.wind;feathers=[];G.state='clear';G.final=final;G.stateT=0;G.tally=0;G.clearTime=G.time;stopSong();playSong('clear');player.vx=0;
+function levelClear(final){player.glide=false;G.secretOut=false;goldSaveLevel();cageSaveLevel();achLevelClear();G.carryBig=player.big;G.carryFire=player.fire;G.carryIce=player.ice;G.carryWind=player.wind;feathers=[];G.state='clear';G.final=final;G.stateT=0;G.tally=0;G.clearTime=G.time;stopSong();playSong('clear');player.vx=0;
   if(G.mapRun)mapCleared();}   // harta: nivelul trecut se ține minte pe loc

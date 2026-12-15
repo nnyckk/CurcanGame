@@ -19,6 +19,7 @@ const mapLvlNode=n=>(n.t==='lvl'||n.t==='bonus'||n.t==='secret')&&!!mapDef(n.lvl
 const mapPassed=n=>n.t==='start'||!!MAPS.done[n.id];
 function mapLinkOpen(l){if(ALL_OPEN||G.mapAll)return true;
   if(l.secret?MAPS.done[l.a.id]!=='s'&&MAPS.done[l.b.id]!=='s':!mapPassed(l.a)&&!mapPassed(l.b))return false;
+  {const s=l.a.t==='secret'?l.a:l.b.t==='secret'?l.b:null;if(s&&!l.secret&&!mapPassed(s))return false;}   // drumul de după nivelul secret: doar după ce l-ai trecut
   return !l.lock||l.secret||!!MAPS.open[lockKey(l.lock)];}   // pe drumul secret lacătul nu contează
 // Ce e deschis și unde poți ajunge, de la start
 function mapCalc(){

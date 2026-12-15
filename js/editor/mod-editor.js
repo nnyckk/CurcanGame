@@ -81,7 +81,7 @@ function edIcons(){
     boy:u(BOY.A.r),man:u(MAN.A.r),mole:u(draw(22,20,()=>{ctx.drawImage(MOLE.A.r,0,0);drawPick(2,0,1,'hold');})),racc:u(RACC.SIT.l),bomb:u(BOMB.A.r),head:u(HEAD),
     gopen:u(GOLD_PANA),gbrick:u(can(16,16,g=>{g.drawImage(tiles.B,0,0);g.drawImage(GOLD_PANA,5,1);})),
     ghidden:u(can(16,16,g=>{g.globalAlpha=0.4;g.drawImage(GOLD_PANA,5,1);g.globalAlpha=1;g.strokeStyle='#ffd23f';g.setLineDash([2,2]);g.strokeRect(0.5,0.5,15,15);})),
-    cage:u(draw(32,40,()=>drawCageBars(16,40,false,0))),
+    cage:u(draw(32,40,()=>drawCageBars(16,40,false,0))),door:u(doorImg(false,false)),
     mvx:u(plank(tiles['='])),mvy:u(plank(tiles['='])),fall:u(plank(PLANK_WORN[0])),
     wind:u(can(16,16,g=>{g.fillStyle='#cfe8f8';g.fillRect(0,0,16,16);g.fillStyle='#ffffff';for(const [x,y] of [[3,9],[8,4],[12,10],[6,13]])g.fillRect(x,y,1,3);g.fillStyle='#4a78a0';g.fillRect(7,2,2,9);g.fillRect(5,4,6,1);g.fillRect(6,3,4,1);})),
     capt:CAPT.map(s=>u(s.L.r)),
@@ -224,6 +224,7 @@ function drawEditMarks(cy){
   else if(e==='gbrick'){ctx.drawImage(tiles.B,X,Y);ctx.drawImage(GOLD_PANA,X+5,Y+1);}
   else if(e==='ghidden')ctx.drawImage(GOLD_PANA,X+5,Y+1);
   else if(e==='cage'){const cy=Math.min(13,h.y+1),CZ=ED.region==='main'?L:L.cave,bad=!!edCageWhy(CZ,h.x-edZone().a,cy);edCageZone(h.x,cy,cx,bad);ctx.globalAlpha=0.75;drawCageBars(X+8,cy*TS,false,0);}
+  else if(e==='door'){const cy=Math.min(13,h.y+1),CZ=ED.region==='main'?L:L.cave,bad=!!edDoorWhy(CZ,h.x-edZone().a,cy);edBox({x0:h.x,x1:h.x,y0:cy-2,y1:cy-1},cx,bad,true);ctx.globalAlpha=0.75;ctx.drawImage(doorImg(false,ED.region==='main'&&!!theme.snow),X,cy*TS-DOOR_H);}
   else if(e==='wind'){ctx.globalAlpha=1;const dr=d&&d.b!==2,za=edZone().a;   // cât tragi, atât de mare
     edWindBox({x:(dr?Math.min(d.x,h.x):h.x)-za,y:dr?Math.min(d.y,h.y):h.y,w:dr?Math.abs(h.x-d.x)+1:1,h:dr?Math.abs(h.y-d.y)+1:1,dir:o.dir||'up',speed:o.speed||3},za,cx,true);}
   else if(e==='mvx'||e==='mvy'||e==='fall'){

@@ -31,7 +31,8 @@ function drawWorld(){pm();
     if(goal){if(goal.type==='sign')drawSign(cx);else drawRestaurant(cx);}
     for(const cp of cps)drawCP(cp,cx);
     for(const it of items)if(!it.ghost&&(!night||it.rise>0))drawItem(it);   // din traistă: în față, mai jos
-    if(cafe)drawCafeHouse(cx);});
+    if(cafe)drawCafeHouse(cx);
+    drawDoor(cx);});
   pm('dTER');
   drawScorches(cx);
   for(const e of enemies)drawMoleSink(e,cx);   // cârtița care intră/iese: tăiată la sol
@@ -99,7 +100,7 @@ function drawWorld(){pm();
   ctx.globalAlpha=0.75;for(const p of popups){const s=String(p.s).toUpperCase(),x=Math.round(p.x-cx-tinyW(s)/2),y=Math.round(p.y);tinyTxt(s,x+1,y+1,'#000');tinyTxt(s,x,y,p.c);}ctx.globalAlpha=1;
   drawRemoteTags(cx);
   if(cafe)drawCafeHints(cx);
-  drawCageHint(cx);drawRestHint(cx);
+  drawCageHint(cx);drawRestHint(cx);drawDoorHint(cx);
   if(TEST&&G.showHB)drawHitboxes(cx);
   if(inCafe())drawCafeMask(cx);   // nimic din nivel nu se vede în jurul cafenelei
   ctx.restore();pm('dFX');

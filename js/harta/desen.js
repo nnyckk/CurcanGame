@@ -387,7 +387,7 @@ function mapLife(P,cx){const vis=x=>x>cx-40&&x<cx+W+40,HP=MAP_ROWS*TS;
     ctx.globalAlpha=1;}
   // Fulgi, doar peste iarnă
   const zs=MAP.h.zones[0],ze=MAP.h.zones[1]||MAP.h.w;
-  if(zs!=null&&ze>zs)for(let i=0;i<70;i++){const x0=zs*TS+vhash(i,11)%((ze-zs)*TS),y=Math.floor((vhash(i,12)%HP+G.t*(0.25+(i%3)*0.12))%HP),x=Math.round(x0+Math.sin(G.t*0.02+i)*3);
+  if(zs!=null&&ze>zs)for(let i=0,n=Math.round((ze-zs)*3.5);i<n;i++){const x0=zs*TS+vhash(i,11)%((ze-zs)*TS),y=Math.floor((vhash(i,12)%HP+G.t*(0.25+(i%3)*0.12))%HP),x=Math.round(x0+Math.sin(G.t*0.02+i)*3);
     if(!vis(x)||mapZone(x,y)!==1)continue;const s=i%5===0?2:1;ctx.fillStyle=i%4?'#ffffff':'#c4d4e2';ctx.fillRect(x,y,s,s);}
 }
 // ===== Punctele, lacătele, curcanul =====

@@ -7,17 +7,19 @@ const MAP_BLD={barn:[2,2],mill:[2,2],field:[3,2],house:[2,2],cabin:[2,2],snowman
 // Terenul pictat: iarbă, zăpadă, nisip, apă, gheață ('.': al lumii)
 const MAP_TER='gznwi';
 // Harta de pornire, cu nivelurile de acum
-const HARTA_START=(()=>{const w=76,g=Array.from({length:MAP_ROWS},()=>Array(w).fill('.'));
+const HARTA_START=(()=>{const w=112,g=Array.from({length:MAP_ROWS},()=>Array(w).fill('.'));
   // Drum drept, din colț în colț
   const seg=(c,...p)=>{for(let i=1;i<p.length;i++){let [x,y]=p[i-1];const [x2,y2]=p[i];
     for(;;){g[y][x]=c;if(x===x2&&y===y2)break;x+=Math.sign(x2-x);y+=Math.sign(y2-y);}}};
-  seg('#',[2,6],[5,6],[5,3],[12,3],[12,7],[17,7],[17,4],[25,4],[25,8],[30,8],[30,3],[43,3],[43,7],[52,7]);
-  seg('#',[30,8],[37,8],[37,10]);   // spre cafenea
-  seg('s',[17,8],[17,11],[37,11]);   // drumul secret
+  seg('#',[2,6],[5,6],[5,3],[12,3],[12,7],[17,7],[17,4],[25,4],[25,8],[30,8],[30,3],[44,3],[44,7],[49,7],[49,3],[56,3],[56,8],[63,8],[63,4],[76,4],[76,8],[84,8]);
+  seg('#',[30,8],[34,8],[34,11]);   // spre cafeneaua de la fermă
+  seg('#',[63,8],[67,8]);   // spre cafeneaua din nămeți
+  seg('s',[49,8],[49,12],[58,12]);   // drumul secret, din 2-2
+  seg('#',[58,12],[70,12],[70,4]);   // scurtătura: de la nivelul secret la steag
   // Râul, iazul, lacul înghețat, oaza
   const t=Array.from({length:MAP_ROWS},()=>Array(w).fill('.')),box=(c,x,y,bw,bh)=>{for(let j=y;j<y+bh;j++)for(let i=x;i<x+bw;i++)t[j][i]=c;};
-  box('w',19,0,1,8);box('w',20,7,1,9);box('w',4,8,4,2);box('i',45,12,4,2);box('w',72,8,3,1);
-  return {v:1,w,zones:[37,57],grid:g.map(r=>r.join('')),ter:t.map(r=>r.join('')),
+  box('w',19,0,1,8);box('w',20,7,1,9);box('w',4,8,4,2);box('i',39,9,4,2);box('i',78,11,5,2);box('w',100,8,3,1);
+  return {v:1,w,zones:[37,92],grid:g.map(r=>r.join('')),ter:t.map(r=>r.join('')),
     nodes:[{id:'start',x:2,y:6,t:'start'},
       {id:'n1',x:5,y:6,t:'lvl',label:'1-1',lvl:'ferma'},
       {id:'n2',x:9,y:3,t:'lvl',label:'1-2',lvl:'noapte'},
@@ -25,11 +27,18 @@ const HARTA_START=(()=>{const w=76,g=Array.from({length:MAP_ROWS},()=>Array(w).f
       {id:'n3',x:17,y:7,t:'lvl',label:'1-3',lvl:'dealuri'},
       {id:'n4',x:25,y:4,t:'lvl',label:'1-4',lvl:'pestera'},
       {id:'n5',x:30,y:8,t:'lvl',label:'1-5',lvl:'lac'},
-      {id:'b1',x:37,y:10,t:'bonus',lvl:'bonus'},
+      {id:'b1',x:34,y:11,t:'bonus',lvl:'bonus'},
       {id:'cp2',x:38,y:3,t:'cp'},
-      {id:'n6',x:43,y:3,t:'lvl',label:'2-1',lvl:'padure'},
-      {id:'n7',x:52,y:7,t:'lvl',label:'2-2',lvl:'iarna'}],
-    locks:[{x:33,y:8,n:6}]};
+      {id:'n6',x:44,y:3,t:'lvl',label:'2-1',lvl:'iarna-1'},
+      {id:'n7',x:49,y:7,t:'lvl',label:'2-2',lvl:'iarna-2'},
+      {id:'s2',x:58,y:12,t:'secret',lvl:'iarna-secret'},
+      {id:'n8',x:56,y:3,t:'lvl',label:'2-3',lvl:'iarna-3'},
+      {id:'n9',x:63,y:8,t:'lvl',label:'2-4',lvl:'iarna-4'},
+      {id:'b2',x:67,y:8,t:'bonus',lvl:'iarna-bonus'},
+      {id:'cp3',x:70,y:4,t:'cp'},
+      {id:'n10',x:76,y:4,t:'lvl',label:'2-5',lvl:'iarna-5'},
+      {id:'n11',x:84,y:8,t:'lvl',label:'2-6',lvl:'iarna'}],
+    locks:[{x:32,y:8,n:6},{x:65,y:8,n:18}]};
 })();
 let HARTA=HARTA_START;
 // O hartă venită din editor sau dintr-un cod: curățată

@@ -21,7 +21,7 @@ const ELS=[
   {g:'blocuri',id:'B',name:'Cărămidă'},{g:'blocuri',id:'M',name:'Bloc M'},{g:'blocuri',id:'H',name:'Bloc cu putere'},
   {g:'obiecte',id:'coin',name:'Bănuț'},{g:'obiecte',id:'cp',name:'Checkpoint'},{g:'obiecte',id:'start',name:'Start'},
   {g:'obiecte',id:'gopen',name:'Pană vizibilă'},{g:'obiecte',id:'gbrick',name:'Pană în cărămidă'},{g:'obiecte',id:'ghidden',name:'Pană ascunsă'},
-  {g:'obiecte',id:'cage',name:'Colivie'},
+  {g:'obiecte',id:'cage',name:'Colivie'},{g:'obiecte',id:'door',name:'Ușă secretă'},
   {g:'final',id:'sign',name:'Poartă de final',px:'sign'},{g:'final',id:'rest',name:'Restaurant',px:'rest'},{g:'final',id:'cafe',name:'MesoCafé',px:'cafe'},
   {g:'platforme',id:'=',name:'Scândură'},{g:'platforme',id:'mvx',name:'Se mișcă ↔'},{g:'platforme',id:'mvy',name:'Se mișcă ↕'},{g:'platforme',id:'fall',name:'Cade'},{g:'platforme',id:'wind',name:'Curent de aer'},
   {g:'inamici',id:'boy',name:'Ucenic'},{g:'inamici',id:'man',name:'Fermier'},{g:'inamici',id:'bomb',name:'Bombă'},{g:'inamici',id:'mole',name:'Cârtița miner'},{g:'inamici',id:'racc',name:'Raton'},
@@ -33,7 +33,7 @@ const CATS=[
   {id:'teren',name:'Teren',icon:'D',zone:'main',tip:'Pământ, dealuri, tunel, apă, țepi.'},
   {id:'cteren',name:'Teren',icon:'Dc',zone:'cave',tip:'Pământul peșterii, piatră, țepi, țurțuri care cad, tunel.'},
   {id:'blocuri',name:'Blocuri',icon:'M',tip:'Cărămizi, blocuri M și blocuri cu putere.'},
-  {id:'obiecte',name:'Obiecte',icon:'coin',tip:'Bănuți, pene, start, checkpoint, colivie.'},
+  {id:'obiecte',name:'Obiecte',icon:'coin',tip:'Bănuți, pene, start, checkpoint, colivie, ușă secretă.'},
   {id:'inamici',name:'Inamici',icon:'man',tip:'Ucenici, fermieri și bombe.'},
   {id:'platforme',name:'Platforme',icon:'mvx',tip:'Scânduri și platforme care se mișcă sau cad.'},
   {id:'decor',name:'Decor',px:'gem',zone:'cave',tip:'Cristale, lilieci și bălți.'},
@@ -42,10 +42,10 @@ const CATS=[
   {id:'final',name:'Locuri',px:'rest',zone:'main',tip:'Clădirile și semnele: semnul de final, restaurantul și MesoCafé.'}];
 const cat={main:'teren',cave:'cteren'};   // categoria deschisă, pe fiecare zonă
 let gridOn=true;try{gridOn=localStorage.getItem('curcan_editor_grila')!=='0';}catch(e){}
-const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','wind','start','cage','cp','mole','racc']);
+const CAVE_EL=new Set(['D','X','^','=','Y','B','M','H','coin','gopen','gbrick','ghidden','boy','man','bomb','gem','bat','icicle','pool','cin','cout','mvx','mvy','fall','wind','start','cage','cp','mole','racc','door']);
 const CAPT_NAMES=['Doamna Glu-Glu',"Conu' Gușălan",'Nenea Penel','Nenea Țepoșel','Tanti Pufoaica'];
 // Mărimea iconiței în panou
-const ICON_K={boy:2,man:2,bomb:2,mole:2,racc:2,start:2,coin:2,gopen:2,cage:0.85,mvx:1,mvy:1,fall:1,wind:2};
+const ICON_K={boy:2,man:2,bomb:2,mole:2,racc:2,start:2,coin:2,gopen:2,cage:0.85,door:1,mvx:1,mvy:1,fall:1,wind:2};
 // Opțiunile elementelor (lățimea platformei, raza, curcanul din colivie)
 const POWER={normal:'H',ice:'A',fire:'R',wind:'Q'},POWER_NAMES={normal:'Normală',ice:'Gheață',fire:'Foc',wind:'Păpădie'};
 const kindOf=c=>c==='A'?'ice':c==='R'?'fire':c==='Q'?'wind':'normal';
@@ -122,6 +122,8 @@ function hitCp(x,y){const z=zone();if(inMain())return L.cps.findIndex(c=>cpX(c)=
 
 const anyCage=()=>L.cage||(L.cave&&L.cave.cage)||null;   // una singură: pe drum sau în peșteră
 const hitCage=(x,y)=>{const c=zone().cage;return !!c&&x===c.x&&y>=c.y-3&&y<c.y;};
+const anyDoor=()=>L.door||(L.cave&&L.cave.door)||null;   // una singură
+const hitDoor=(x,y)=>{const d=zone().door;return !!d&&x===d.x&&y>=d.y-2&&y<d.y;};
 const hitGoal=(x,y)=>L.goal&&(L.goal.type==='sign'?x>=L.goal.x&&x<=L.goal.x+4&&y>=2&&y<=12:x>=L.goal.x&&x<=L.goal.x+11&&y>=7);
 const hitCafe=(x,y)=>L.cafe&&x>=L.cafe.x&&x<=L.cafe.x+5&&y>=(L.cafe.y??12)-6&&y<=(L.cafe.y??12);
 const hitPlat=(x,y)=>zone().plats.find(p=>y===p.y&&x>=p.x&&x<p.x+p.w);
@@ -136,6 +138,7 @@ function pick(x,y){
   for(const q of z.plats)if(q.kind==='move'){const h=rangeAt(q);if(h.x===x&&h.y===y)return {k:'range',o:q};}
   const p=hitPlat(x,y);if(p)return p.w>1&&x===p.x+p.w-1?{k:'pwidth',o:p}:{k:'plat',o:p,dx:x-p.x};
   if(hitCage(x,y))return {k:'cage'};
+  if(hitDoor(x,y))return {k:'door'};
   {const i=hitCp(x,y);if(i>=0){const v=zone().cps[i];return {k:'cp',v,dy:inMain()?cpR(v)-1-y:0};}}   // dy: ții de steag, nu de podea
   {const c=hitWind(x,y);if(c)return x===c.x+c.w-1&&y===c.y+c.h-1&&c.w*c.h>1?{k:'wsize',o:c}:{k:'wind',o:c,dx:x-c.x,dy:y-c.y};}   // curentul: colțul = mărimea
   if(!inMain()){for(const k of ['in','out']){const H=z[k+'H']||6;if(x>=z[k]&&x<=z[k]+1&&y===H-1)return {k:'shaft',s:k};}   // mânerul puțului
@@ -148,7 +151,7 @@ function pick(x,y){
 }
 function moveTo(d,x,y){
   if(d.k==='shaft'){const z=zone(),H=Math.max(1,Math.min(6,y+1));if(z[d.s+'H']===H)return false;z[d.s+'H']=H;return true;}
-  if(d.k==='cage')return moveTo0(d,x,y);
+  if(d.k==='cage'||d.k==='door')return moveTo0(d,x,y);
   if(!inMain()){const c=L.cave,bad=()=>[c.cage?edCageWhy(c,c.cage.x,c.cage.y):'',...c.plats.map(p=>edPlatWhy(c,p))],was=bad(),keep=d.o?(Array.isArray(d.o)?d.o.slice():{...d.o}):null,cs=L.cstart,cc=c.cps.slice(),cv0=d.v;
     if(!moveTo0(d,x,y))return false;
     const now=bad(),i=now.findIndex((w,k)=>w&&!was[k]);if(i<0)return true;
@@ -169,6 +172,7 @@ function moveTo0(d,x,y){
   if(d.k==='gold'){if((d.o.x===x&&d.o.y===y)||zone().golds.some(g=>g.x===x&&g.y===y))return false;d.o.x=x;d.o.y=y;return true;}
   if(d.k==='start'){if(!inMain()){if(L.cstart===x)return false;L.cstart=x;return true;}if(same(L.start,x))return false;L.start=x;return true;}
   if(d.k==='cage'){const z=zone(),c=z.cage,ny=Math.min(13,y+1);if(!c||(c.x===x&&c.y===ny))return false;const why=edCageWhy(z,x,ny);if(why){status(why,5000);return false;}c.x=x;c.y=ny;return true;}
+  if(d.k==='door'){const z=zone(),o=z.door,ny=Math.min(13,y+1);if(!o||(o.x===x&&o.y===ny))return false;const why=edDoorWhy(z,x,ny);if(why){status(why,5000);return false;}o.x=x;o.y=ny;return true;}
   if(d.k==='range'){const p=d.o,W=zone().w,r=Math.max(1,p.ax==='x'?Math.min(x-(p.x+p.w-1),W-p.x-p.w):Math.min(y-p.y,13-p.y));if(r===p.range)return false;p.range=r;return true;}
   if(d.k==='pwidth'){const p=d.o,W=zone().w,w=Math.max(1,Math.min(x-p.x+1,W-p.x));if(w===p.w)return false;p.w=w;if(p.kind==='move'&&p.ax==='x')p.range=Math.max(1,Math.min(p.range,W-p.x-w));return true;}
   if(d.k==='wind'){const c=d.o,W=zone().w,nx=Math.max(0,Math.min(W-c.w,x-d.dx)),ny=Math.max(zTop(),Math.min(ED_ROWS-c.h,y-d.dy));if(c.x===nx&&c.y===ny)return false;c.x=nx;c.y=ny;return true;}
@@ -199,6 +203,7 @@ function eraseAt(x,y){
   if(z.ents.length+z.coins.length+z.golds.length<n)return true;
   {const p=hitPlat(x,y);if(p){if(p.ice){delete p.ice;return true;}z.plats=z.plats.filter(q=>q!==p);return true;}}   // întâi gheața de pe ea
   if(hitCage(x,y)){z.cage=null;return true;}
+  if(hitDoor(x,y)){z.door=null;return true;}
   {const i=hitCp(x,y);if(i>=0){z.cps.splice(i,1);return true;}}
   if(!inMain()&&L.cstart===x){const sr=startRow(x,z);if(y>=sr-1&&y<=sr){L.cstart=null;status('Startul s-a întors pe drum.');return true;}}
   if(inMain()){
@@ -269,6 +274,7 @@ function applyAt(x,y,erase,first){
     if(a.some(q=>q[0]===x&&q[1]===hr))return false;a.push([x,hr]);return true;}
   if(e==='cin'||e==='cout'){const k=e==='cin'?'in':'out',v=Math.max(1,Math.min(z.w-3,x));if(z[k]===v)return false;z[k]=v;return true;}
   if(e==='cage'){const ny=Math.min(13,y+1),why=edCageWhy(z,x,ny);if(why){status(why,5000);return false;}L.cage=null;if(L.cave)L.cave.cage=null;z.cage={x,y:ny,capt:o.capt|0};return true;}   // una singură
+  if(e==='door'){const ny=Math.min(13,y+1),why=edDoorWhy(z,x,ny);if(why){status(why,5000);return false;}L.door=null;if(L.cave)L.cave.door=null;z.door={x,y:ny};return true;}   // una singură
   if(e==='cp'&&!inMain()){if(z.cps.includes(x)||x<1||x>z.w-2)return false;z.cps.push(x);z.cps.sort((a,b)=>a-b);return true;}
   if(e==='start'&&!inMain()){if(L.cstart===x)return false;L.cstart=x;return true;}
   // De aici: doar pe drum
@@ -347,7 +353,7 @@ function pickAt(x,y){
 }
 function pointAt(x,y){
   const d=pick(x,y);
-  sel=d&&['plat','pwidth','range'].includes(d.k)?{k:'plat',o:d.o}:d&&(d.k==='wind'||d.k==='wsize')?{k:'wind',o:d.o}:d&&d.k==='cage'?{k:'cage'}:d&&d.k==='cafe'?{k:'cafe'}:null;
+  sel=d&&['plat','pwidth','range'].includes(d.k)?{k:'plat',o:d.o}:d&&(d.k==='wind'||d.k==='wsize')?{k:'wind',o:d.o}:d&&d.k==='cage'?{k:'cage'}:d&&d.k==='door'?{k:'door'}:d&&d.k==='cafe'?{k:'cafe'}:null;
   if(!d&&'HAR^v<>'.includes(zone().grid[y][x]))sel={k:'tile',x,y,z:region};
   if(!d&&!inMain()){const g=gemAt(L.cave,x,y);if(g&&typeof g!=='number')sel={k:'gem',o:g};}   // cristalul: îi schimbi mărimea și culoarea   // blocul cu putere: îi schimbi puterea
   insp=elAt(x,y);if(!insp)status('Aici nu e nimic.');
@@ -390,6 +396,7 @@ function marks(){
   if(sel&&sel.k==='plat'&&zone().plats.includes(sel.o)){const p=sel.o;hi={x0:p.x,y0:p.y,x1:p.x+p.w-1,y1:p.y};}
   else if(sel&&sel.k==='wind'&&(zone().winds||[]).includes(sel.o)){const c=sel.o;hi={x0:c.x,y0:c.y,x1:c.x+c.w-1,y1:c.y+c.h-1};}
   else if(sel&&sel.k==='cage'&&zone().cage){const c=zone().cage;hi={x0:c.x,y0:c.y-3,x1:c.x,y1:c.y-1};}
+  else if(sel&&sel.k==='door'&&zone().door){const c=zone().door;hi={x0:c.x,y0:c.y-2,x1:c.x,y1:c.y-1};}
   send('edMarks',{sel:selR,hi:tool.mode==='pointer'?hi:null});
 }
 function clearSel(){if(selR||marq){selR=null;marq=null;marks();}}
@@ -459,7 +466,7 @@ function resize(w){
   L.coins=L.coins.filter(c=>inW(c[0]));L.ents=L.ents.filter(m=>inW(m.x));L.golds=L.golds.filter(g=>inW(g.x));L.cps=L.cps.filter(c=>inW(cpX(c)));
   L.plats=L.plats.filter(p=>inW(p.x));if(L.start>=w)L.start=w-1;L.slick=(L.slick||[]).filter(s=>inW(s[0]));
   L.winds=(L.winds||[]).filter(c=>inW(c.x));L.winds.forEach(c=>c.w=Math.min(c.w,w-c.x));
-  if(L.cage&&!inW(L.cage.x))L.cage=null;if(L.goal&&!inW(L.goal.x))L.goal=null;if(L.cafe&&!inW(L.cafe.x))L.cafe=null;
+  if(L.cage&&!inW(L.cage.x))L.cage=null;if(L.goal&&!inW(L.goal.x))L.goal=null;if(L.cafe&&!inW(L.cafe.x))L.cafe=null;if(L.door&&!inW(L.door.x))L.door=null;
   if(L.cave){L.cave.x=Math.min(L.cave.x,w-2);L.cave.x2=Math.min(L.cave.x2,w-2);if(Math.abs(L.cave.x-L.cave.x2)<2)L.cave.x2=Math.max(0,L.cave.x-3);}
 }
 $$('[data-len]').forEach(b=>b.addEventListener('click',()=>{if(playing)return;begin();resize(L.w+(+b.dataset.len));commit();}));
@@ -682,6 +689,7 @@ godIn.addEventListener('change',()=>send('edGod',{v:godIn.checked}));
 function warnings(){
   const w=[];
   for(const z of [L,L.cave])if(z&&z.cage){const why=edCageWhy(z,z.cage.x,z.cage.y);if(why)w.push(why);}
+  for(const z of [L,L.cave])if(z&&z.door){const why=edDoorWhy(z,z.door.x,z.door.y);if(why)w.push(why);}
   {const why=L.plats.map(p=>edPlatWhy(L,p)).concat(L.cave?L.cave.plats.map(p=>edPlatWhy(L.cave,p)):[]).find(s=>s);if(why)w.push(why);}
   for(const k of ['in','out']){const why=edHoleWhy(L,k);if(why)w.push(why);}
   if(!L.goal)w.push('Nivelul n-are final (semn sau restaurant): îl poți testa, dar nu-l poți termina.');
@@ -712,7 +720,7 @@ $$('[data-clen]').forEach(b=>b.addEventListener('click',()=>{const c=L.cave;if(!
   c.coins=c.coins.filter(q=>keep(q[0])).map(q=>[mv(q[0]),q[1]]);c.ents=c.ents.filter(m=>keep(m.x));c.ents.forEach(m=>m.x=mv(m.x));
   c.golds=c.golds.filter(g=>keep(g.x));c.golds.forEach(g=>g.x=mv(g.x));
   c.gems=c.gems.filter(g=>typeof g!=='number'||keep(g));c.bats=c.bats.filter(q=>keep(q[0]));c.fall=c.fall.filter(q=>keep(q[0]));c.plats=c.plats.filter(p=>keep(p.x));c.plats.forEach(p=>p.x=mv(p.x));c.winds=(c.winds||[]).filter(q=>keep(q.x));c.winds.forEach(q=>{q.x=mv(q.x);q.w=Math.max(1,Math.min(q.w,w-q.x));});
-  if(c.cage){if(keep(c.cage.x))c.cage.x=mv(c.cage.x);else c.cage=null;}c.cps=c.cps.filter(keep).map(mv);if(Number.isInteger(L.cstart)){if(keep(L.cstart))L.cstart=mv(L.cstart);else L.cstart=null;}
+  if(c.cage){if(keep(c.cage.x))c.cage.x=mv(c.cage.x);else c.cage=null;}if(c.door){if(keep(c.door.x))c.door.x=mv(c.door.x);else c.door=null;}c.cps=c.cps.filter(keep).map(mv);if(Number.isInteger(L.cstart)){if(keep(L.cstart))L.cstart=mv(L.cstart);else L.cstart=null;}
   c.pools=c.pools.filter(p=>keep(p[1]));c.in=Math.min(c.in,w-3);c.out=Math.min(c.out,w-3);commit();}));
 // Uneltele
 // Fila elementului ales se deschide singură
@@ -742,7 +750,7 @@ const DESC={D:'Pământ. Iarba, marginile și colțurile se pun singure.',Z:'Dea
   M:'Bloc M: lovit de dedesubt, dă un bănuț.',H:'Bloc cu putere: dă grăunte, ardei iute sau afină de gheață.',coin:'Bănuț în aer. La 100 primești o viață.',
   cp:'Checkpoint: dacă mori, reapari aici.',start:'De aici pornește curcanul.',gopen:'Pană de aur la vedere, greu de luat.',
   gbrick:'Pană de aur într-o cărămidă: iese când o spargi.',ghidden:'Pană de aur într-un bloc invizibil: apare când îl lovești.',
-  cage:'Colivia cu un curcan prins. Cheia o are un ucenic sau un fermier.',sign:'Poarta de final: cu cât treci mai sus, cu atât mai multe puncte. Clopotul de sus dă 5000.',
+  cage:'Colivia cu un curcan prins. Cheia o are un ucenic sau un fermier.',door:'Ușa secretă: cu ↑ la ea termini nivelul pe drumul secret de pe hartă. Doar una pe nivel; pune-o undeva greu de ajuns.',sign:'Poarta de final: cu cât treci mai sus, cu atât mai multe puncte. Clopotul de sus dă 5000.',
   rest:'Restaurantul MESOPOTAMIA: intri pe ușă cu ↑ și termini jocul.',cafe:'MesoCafé: înăuntru, Moș Curcan și mini-jocul ales mai jos.',
   mvx:'Platformă care merge stânga-dreapta.',wind:'Curent de aer: tragi un dreptunghi cât de mare îl vrei. Cu păpădia te poartă; fără ea te împinge mai slab, iar cel în sus doar îți încetinește căderea. Pe sol împinge mai încet.',mvy:'Platformă care urcă și coboară.',fall:'Platformă care se sfărâmă după ce stai pe ea, apoi revine.',
   boy:'Ucenic: se plimbă, nu te urmărește.',man:'Fermier cu furcă: te urmărește și te împunge.',bomb:'Bombă: își aprinde fitilul când te apropii.',racc:'Raton: stă în fund și din când în când se plimbă puțin; sare pe un bloc și coboară treptele, ca fermierii. Când vede curcanul, se așază și aruncă în el cu gunoaie. Nu te vede prin dealuri și pereți. Dacă vii prea aproape, fuge în salturi. Te rănește dacă îl atingi sau te nimerește un gunoi. Îl învingi ca pe un fermier: sărindu-i în cap, cu pene de foc, cu gheață (apoi spargi gheața), cu bombe.',
